@@ -122,9 +122,10 @@ of this branch). Frames are in this folder (ignored by git): `verify-2026-11-11.
 - Found: `/` (the dashboard) scrolls sideways at 1280 px in every combination tried on it (31 px with `comfortable`,
   118 px with `roomy`; "Add new board" ends past the edge). `#board` and `#components` do not. By the diff this is not
   from this harvest: on the dashboard it changes only a background, `capsule` changes only radii, and no density file
-  changed. NOT measured: the same page with the facets from before the harvest (the browser lock refused that run for
-  low memory). Measure `/?palette=violet&depth=lifted&shape=rounded&type=urbanist&density=comfortable` at 1280 px, then
-  let the dashboard's top bar wrap.
+  changed. Measured later the same day (22:15): the default recipe and `violet` + `lifted` + `rounded` + `comfortable`
+  overflow by the same 31 px at 1280 px (`roomy` by 113 px; `compact` and every density at 1440 px do not), so it
+  predates this harvest. What passes the edge is `.ds-topbar__end` (701 to 1296 px) with the "Add new board" button.
+  Left to do, as its own change: let the dashboard's top bar wrap or shed labels under about 1320 px.
 - Found: at 390 px the playground's Mixer pill covers the third tab of the capsule `NavTabs`. Playground chrome only.
 - A frame taken earlier the same day with a 414 px window showed the page cut off on the right. That was the capture
   (headless Edge does not lay out that narrow by window size alone); the frame was replaced.
