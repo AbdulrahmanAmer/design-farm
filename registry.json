@@ -65,7 +65,7 @@
       { "id": "system", "derived": true }
     ],
     "density": [
-      { "id": "comfortable" },
+      { "id": "comfortable", "derived": true, "note": "the x1 base grid of tokens/base.css; not measured from a reference" },
       { "id": "compact", "derived": true },
       { "id": "roomy", "derived": true }
     ]
