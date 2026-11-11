@@ -70,7 +70,7 @@ function App() {
     ) : route === "#board" ? (
       <Board theme={theme} onThemeChange={onThemeChange} />
     ) : route === "#router" ? (
-      <Router />
+      <Router look={name?.startsWith("quiet-") ? "quiet" : "lens"} />
     ) : (
       <Dashboard theme={theme} onThemeChange={onThemeChange} />
     );

@@ -62,15 +62,17 @@ export interface ReadoutGroupProps {
   title: string;
   /** Draws a rule above the group, for when it follows other content on the same surface. */
   divided?: boolean;
+  /** Weight of the numbers: bold reads at a glance, light is quieter and wants a larger size. */
+  figures?: "bold" | "light";
   children: ReactNode;
   className?: string;
 }
 
 /** Figures side by side under one title, split by hairlines. */
-export function ReadoutGroup({ title, divided, children, className }: ReadoutGroupProps) {
+export function ReadoutGroup({ title, divided, figures = "bold", children, className }: ReadoutGroupProps) {
   const id = useId();
   return (
-    <div className={cx("ds-readouts", divided && "ds-readouts--divided", className)}>
+    <div className={cx("ds-readouts", `ds-readouts--${figures}`, divided && "ds-readouts--divided", className)}>
       <p className="ds-readouts__title" id={id}>
         {title}
       </p>

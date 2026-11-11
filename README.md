@@ -53,18 +53,20 @@ applyRecipe(recipes["soft-cobalt"]);                         // or any { palette
 
 | Axis | Options | Roles it sets |
 |---|---|---|
-| palette | `violet` (001) · `violet-night` (derived) · `cobalt-signal` (002) · `nocturne` · `daybreak` · `tide` · `ember` (003) | every colour role (incl. danger and warn), selection/highlight, `--ds-ink`, light physics `--ds-light` / `--ds-shade`, pane body `--ds-glass`, and optionally a wall `--ds-wall` (gradient layers the body paints over the canvas) |
-| depth | `lifted` (001) · `neumorphic` (002) · `flat` (derived) · `glass` (003) | `--ds-shadow-0…3`, `-frame`, `-accent`, `-inset(-sm)`, `-control`, `-tile`, `-selected`, `--ds-filter-1/2` (drop-shadow for SVG shapes), `--ds-track-size`, `--ds-rail-*`; a depth may also re-map surfaces (`glass`: translucent panes, no app frame) |
-| shape | `rounded` (001) · `soft` (002) · `crisp` (derived) · `capsule` (003) | `--ds-radius-xs…2xl` |
+| palette | `violet` (001) · `violet-night` (derived) · `cobalt-signal` (002) · `nocturne` · `daybreak` · `tide` · `ember` (003) · `ink` · `porcelain` · `ember-quiet` · `celadon` (004) | every colour role (incl. danger and warn), selection/highlight, `--ds-ink`, light physics `--ds-light` / `--ds-shade`, pane body `--ds-glass`, and optionally a wall `--ds-wall` (gradient layers the body paints over the canvas) |
+| depth | `lifted` (001) · `neumorphic` (002) · `flat` (derived) · `glass` (003) · `glass-still` (004) | `--ds-shadow-0…3`, `-frame`, `-accent`, `-inset(-sm)`, `-control`, `-tile`, `-selected`, `--ds-filter-1/2` (drop-shadow for SVG shapes), `--ds-track-size`, `--ds-rail-*`; a depth may also re-map surfaces (`glass`, `glass-still`: translucent panes, no app frame) |
+| shape | `rounded` (001) · `soft` (002) · `crisp` (derived) · `capsule` (003, reused by 004) | `--ds-radius-xs…2xl` |
 | type | `urbanist` (001) · `manrope` (002) · `system` (derived) | `--ds-font-sans`, `--ds-font-display` |
 | density | `compact` ×0.8 · `comfortable` ×1 · `roomy` ×1.2 | `--ds-density`, which scales every `--ds-space-*` and control height |
 
-7 × 4 × 4 × 3 × 3 = **1,008 looks** from three references. Named recipes: `planify-light`, `planify-dark`, `soft-cobalt`,
-`lens-nocturne`, `lens-daybreak`, `lens-tide`, `lens-ember`.
+11 × 5 × 4 × 3 × 3 = **1,980 looks** from four references. Named recipes: `planify-light`, `planify-dark`, `soft-cobalt`,
+`lens-nocturne`, `lens-daybreak`, `lens-tide`, `lens-ember`, `quiet-ink`, `quiet-porcelain`, `quiet-ember`, `quiet-celadon`.
 
-The glass facets are paint only: no `backdrop-filter`. Not yet checked in a browser (see `refs/003-lens-glass/notes.md`).
+The glass facets are paint only: no `backdrop-filter`. `glass` (003) is the lit one: specular edges, a solid bead for
+the selected thing. `glass-still` (004) is the quiet one: hairline panes that cast nothing, a tinted hairline for the
+selected thing. Neither has been checked in a browser yet (see the notes in `refs/003-lens-glass` and `refs/004-quiet-glass`).
 
-Base scales (all recipes): type 11 / 12 / 13 / 14 / 16 / 20 / 26 / 40 · spacing on a 4px grid × density ·
+Base scales (all recipes): type 11 / 12 / 13 / 14 / 16 / 20 / 26 / 40 · weights 300 (large figures) / 400 / 500 / 600 / 700 · spacing on a 4px grid × density ·
 controls 28 / 36 / 40 × density.
 
 ## Component map
@@ -74,7 +76,7 @@ controls 28 / 36 / 40 × density.
 | Component | Key props | First seen as (ref 001) |
 |---|---|---|
 | `Icon` | `name`, `size`, `filled`, `label?` | every icon |
-| `Button` | `variant: primary \| inverse \| soft \| ghost \| dashed \| danger \| danger-soft`, `size`, `leadingIcon`, `trailing` | Accept invite · Add new board · Reschedule · Edit/Share/Clear · Export data + `xls` · Restart / Block (ref 003) |
+| `Button` | `variant: primary \| inverse \| soft \| surface \| ghost \| dashed \| danger \| danger-soft`, `size`, `leadingIcon`, `trailing` | Accept invite · Add new board · Reschedule · Edit/Share/Clear · Export data + `xls` · Restart / Block (ref 003) · Refresh as a pane (ref 004) |
 | `IconButton` | `icon`, `label` (required), `variant: ghost \| soft \| surface \| accent`, `dot` | bell, gear, `…`, calendar pager |
 | `Badge` | `tone: accent \| success \| danger \| warn \| neutral`, `variant: solid \| soft`, `size: xs \| sm \| md` | High · Package design · Motion design · NEW · xls · "Wi-Fi will drop" (ref 003) |
 | `StatusDot` | `tone`, `ring` | green "live" dot, amber/green rail dots |
@@ -128,12 +130,12 @@ controls 28 / 36 / 40 × density.
 | `TransportControls`, `MusicPlayer` | `Media.tsx` | ◀ ● ▶ pill | knob is inset when paused, raised while playing |
 | `VerticalMeter`, `MeterGroup` | `Meters.tsx` | Count down: Today / Week / Month / Year | inset 12×128 well; `role="meter"` |
 
-#### Status and facts (ref 003): `Status.tsx`
+#### Status and facts (refs 003, 004): `Status.tsx`
 
 | Component | Reference block | Notes |
 |---|---|---|
 | `StatusBanner` | ✓ Internet is working | tinted icon disc + the state in words; `tone: success \| danger \| warn \| accent \| neutral`; `role="status"` |
-| `ReadoutGroup` + `Readout` | Line speed: Down 5.8 MB/s · Up 0.6 MB/s | a definition list of large tabular figures split by hairlines; `divided` draws a rule above |
+| `ReadoutGroup` + `Readout` | Line speed: Down 5.8 MB/s · Up 0.6 MB/s | a definition list of large tabular figures split by hairlines; `divided` draws a rule above; `figures="light"` (ref 004) sets them in weight 300 |
 | `KeyValueList` | Devices 4 · Router on for 2d 8h 4m · Firmware | label and value rows; put it in a `Card` with `padding="none"` |
 
 ### Layouts: `playground/pages/`
@@ -157,7 +159,7 @@ music    music    meters   meters
 fan      frame    water    water
 ```
 
-**Router** (ref 003, `#router`) has no app frame: cards sit on the canvas and its wall. Wide: `SideRail`
+**Router** (refs 003 and 004, `#router`; opens in `lens-nocturne`, try `?recipe=quiet-ink`) has no app frame: cards sit on the canvas and its wall. Wide: `SideRail`
 beside a capsule `TopBar` and three columns. Below 1180px two columns; below 860px one column, max 568px,
 and the navigation becomes the capsule `NavTabs` under the content.
 

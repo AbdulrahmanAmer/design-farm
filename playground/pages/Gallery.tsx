@@ -152,6 +152,9 @@ export function Gallery({ theme, onThemeChange }: { theme: Theme; onThemeChange:
               <Button variant="danger">Restart</Button>
               <Button variant="danger-soft">Block</Button>
             </Specimen>
+            <Specimen name="Button · surface">
+              <Button variant="surface" leadingIcon="refresh">Refresh</Button>
+            </Specimen>
           </div>
         </Section>
 
@@ -289,6 +292,12 @@ export function Gallery({ theme, onThemeChange }: { theme: Theme; onThemeChange:
             </NotificationItem>
             <Card>
               <StatusBanner tone="warn" icon="alert" title="Wi-Fi will drop" detail="The router restarts. It takes about 2 minutes." />
+            </Card>
+            <Card>
+              <ReadoutGroup title="Line speed · light figures" figures="light">
+                <Readout label="Down" icon="arrowDown" value="5.8" unit="MB/s" />
+                <Readout label="Up" icon="arrowUp" value="0.6" unit="MB/s" />
+              </ReadoutGroup>
             </Card>
           </div>
         </Section>

@@ -1,0 +1,57 @@
+/* Depth · glass-still — still-water glass (refs/004-quiet-glass). The quiet sibling of `glass`.
+   A pane is the palette's --ds-glass colour at 76% inside a hairline rim (half a pixel on dense
+   screens) and casts nothing; only a raised surface gets a shadow, one long soft one. Nothing
+   glows and nothing is a bead: the selected thing is an accent tint inside an accent hairline.
+   Paint only (no backdrop-filter), and no window: the app frame is clear and casts no shadow. */
+[data-depth="glass-still"] {
+  --ds-bg-surface: color-mix(in srgb, var(--ds-glass) 76%, transparent);
+  --ds-bg-app: transparent;
+  --ds-bg-sunken: color-mix(in srgb, var(--ds-text-primary) 5%, transparent);
+  --ds-bg-hover: color-mix(in srgb, var(--ds-text-primary) 8%, transparent);
+  --ds-chart-track: color-mix(in srgb, var(--ds-text-primary) 9%, transparent);
+
+  --still-hair: 1px;
+  --still-rim: inset 0 0 0 var(--still-hair) var(--ds-light);
+  /* pane: an ordinary card. Rim, a faint top light, and an outer hairline for light palettes. */
+  --still-pane: var(--still-rim),
+    inset 0 1px 0 color-mix(in srgb, var(--ds-light) 50%, transparent),
+    0 0 0 var(--still-hair) color-mix(in srgb, var(--ds-shade) 22%, transparent);
+  /* glass: a raised surface. The rim twice, a top light, shade pooled low. */
+  --still-glass: var(--still-rim), var(--still-rim),
+    inset 0 1px 0 var(--ds-light),
+    inset 0 -10px 16px -14px color-mix(in srgb, var(--ds-shade) 44%, transparent);
+  --still-line: inset 0 0 0 var(--still-hair) var(--ds-border-subtle);
+  --still-mark: inset 0 0 0 var(--still-hair) color-mix(in srgb, var(--ds-bg-accent) 30%, transparent);
+
+  --ds-shadow-0: var(--still-pane);
+  --ds-shadow-1: var(--still-pane), 0 1px 2px color-mix(in srgb, var(--ds-shade) 8%, transparent);
+  --ds-shadow-2: var(--still-glass),
+    0 22px 44px -22px color-mix(in srgb, var(--ds-shade) 72%, transparent),
+    0 2px 6px color-mix(in srgb, var(--ds-shade) 28%, transparent);
+  --ds-shadow-3: var(--still-glass),
+    0 24px 60px -18px color-mix(in srgb, var(--ds-shade) 64%, transparent),
+    0 2px 8px color-mix(in srgb, var(--ds-shade) 36%, transparent);
+  --ds-shadow-frame: none;
+  --ds-shadow-accent: none;
+  --ds-filter-1: drop-shadow(0 2px 6px color-mix(in srgb, var(--ds-shade) 28%, transparent));
+  --ds-filter-2: drop-shadow(0 16px 28px color-mix(in srgb, var(--ds-shade) 50%, transparent));
+
+  --ds-shadow-inset: var(--still-line);
+  --ds-shadow-inset-sm: var(--still-line);
+  --ds-shadow-control: var(--still-line);
+  --ds-shadow-tile: var(--still-pane);
+  --ds-shadow-selected: var(--still-mark);
+  --ds-track-size: 4px;
+
+  /* the rail and the capsule bar are solid glass (their shapes overlap, so no alpha);
+     the active item is a tint inside a hairline, in the accent */
+  --ds-rail-fill: var(--ds-glass);
+  --ds-rail-fg: var(--ds-text-secondary);
+  --ds-rail-active-bg: var(--ds-bg-accent-subtle);
+  --ds-rail-active-fg: var(--ds-text-accent);
+  --ds-rail-active-shadow: var(--still-mark);
+  --ds-rail-filter: drop-shadow(0 16px 28px color-mix(in srgb, var(--ds-shade) 50%, transparent));
+}
+@media (min-resolution: 2dppx) {
+  [data-depth="glass-still"] { --still-hair: 0.5px; }
+}

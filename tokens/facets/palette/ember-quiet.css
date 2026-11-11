@@ -1,0 +1,61 @@
+/* Palette · ember-quiet — from refs/004-quiet-glass (its theme "Ember").
+   Brown-black, one peach accent, a slow turn of ember orange on the wall. Dark.
+   Named ember-quiet because refs/003 already holds "ember" (wine and amber). */
+[data-palette="ember-quiet"] {
+  color-scheme: dark;
+
+  --ds-bg-canvas: #0b0706;
+  --ds-bg-app: #130c0a;
+  --ds-bg-surface: #1d1310;
+  --ds-bg-sunken: rgba(255, 255, 255, 0.05);
+  --ds-bg-hover: rgba(255, 255, 255, 0.08);
+  --ds-bg-inverse: #f6f0ea;
+  --ds-bg-accent: #f2b190;
+  --ds-bg-accent-hover: #f8cbb2;
+  --ds-bg-accent-soft: rgba(242, 177, 144, 0.14);
+  --ds-bg-accent-subtle: rgba(242, 177, 144, 0.08);
+  --ds-bg-success: #78d09c;
+  --ds-bg-success-soft: rgba(120, 208, 156, 0.13);
+  --ds-bg-danger: #f0625b;
+  --ds-bg-danger-soft: rgba(255, 140, 132, 0.13);
+  --ds-bg-warn-soft: rgba(243, 200, 120, 0.08);
+
+  --ds-text-primary: #f6f0ea;
+  --ds-text-secondary: #d9cbc2;
+  --ds-text-muted: #a08e84;
+  --ds-text-inverse: #0b0706;
+  --ds-text-on-accent: #24100a;
+  --ds-text-accent: #f8cbb2;
+  --ds-text-success: #93d8ad;
+  --ds-text-danger: #ffa197;
+  --ds-text-on-danger: #230605;
+  --ds-text-warn: #f3c878;
+
+  --ds-border-subtle: rgba(255, 255, 255, 0.09);
+  --ds-border-default: rgba(255, 255, 255, 0.18);
+  --ds-border-dashed: rgba(242, 177, 144, 0.4);
+  --ds-border-focus: #f8cbb2;
+
+  --ds-status-online: #78d09c;
+  --ds-status-new: #78d09c;
+  --ds-status-attention: #f3c878;
+  --ds-chart-track: rgba(255, 255, 255, 0.09);
+
+  --ds-bg-selected: var(--ds-bg-accent);
+  --ds-text-on-selected: var(--ds-text-on-accent);
+  --ds-bg-highlight: #f48a48;
+  --ds-text-on-highlight: #24100a;
+  --ds-ink: #24100a;
+  --ds-promo-cta-bg: #24100a;
+  --ds-promo-cta-fg: #ffffff;
+
+  --ds-light: rgba(255, 240, 228, 0.1);
+  --ds-shade: rgba(0, 0, 0, 0.95);
+  --ds-glass: #180e0b;
+
+  /* Wall: the reference's two gradients (its engraved rings stay in the reference), the turn
+     of colour at x0.6 so that primary and secondary text hold 4.5:1 anywhere on the bare wall */
+  --ds-wall:
+    radial-gradient(ellipse 130% 38% at 28% 27%, rgba(244, 138, 72, 0.492) 0%, rgba(188, 78, 34, 0.348) 26%, rgba(104, 36, 18, 0.216) 52%, rgba(40, 14, 8, 0) 82%),
+    linear-gradient(176deg, #090505 0%, #150a08 46%, #241009 100%);
+}

@@ -32,9 +32,12 @@ const devices = [
  * The home-router app rebuilt from the two glass references (refs/003, refs/004), using only
  * library components: Home, Devices and the restart confirmation side by side on a wide screen,
  * stacked on a phone. Navigation is the SideRail when wide and the capsule NavTabs when narrow.
+ * `look` picks the variants each reference uses: Lens has bold figures and a tinted Refresh,
+ * Quiet has light figures and Refresh as a pane with an accent label.
  */
-export function Router() {
+export function Router({ look = "lens" }: { look?: "lens" | "quiet" }) {
   const [tab, setTab] = useState<TabId>("home");
+  const quiet = look === "quiet";
 
   return (
     <div className="rt-canvas">
@@ -66,7 +69,7 @@ export function Router() {
               </h2>
               <Card elevation={2} radius="2xl">
                 <StatusBanner icon="check" title="Internet is working" />
-                <ReadoutGroup title="Line speed" divided>
+                <ReadoutGroup title="Line speed" divided figures={quiet ? "light" : "bold"}>
                   <Readout label="Down" icon="arrowDown" value="5.8" unit="MB/s" />
                   <Readout label="Up" icon="arrowUp" value="0.6" unit="MB/s" />
                 </ReadoutGroup>
@@ -74,7 +77,7 @@ export function Router() {
               <Card padding="none">
                 <KeyValueList label="Router" rows={facts} />
               </Card>
-              <Button variant="soft" size="lg" fullWidth leadingIcon="refresh">
+              <Button variant={quiet ? "surface" : "soft"} size="lg" fullWidth leadingIcon="refresh">
                 Refresh
               </Button>
             </section>

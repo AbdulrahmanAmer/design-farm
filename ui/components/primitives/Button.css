@@ -28,6 +28,10 @@
 .ds-btn--soft { background: var(--ds-bg-accent-soft); color: var(--ds-text-primary); box-shadow: var(--ds-shadow-control); }
 .ds-btn--soft:hover { background: var(--ds-bg-accent-soft-hover); }
 
+/* surface = a quiet action on its own pane: the surface colour, the card edge, an accent label */
+.ds-btn--surface { background: var(--ds-bg-surface); color: var(--ds-text-accent); box-shadow: var(--ds-shadow-1); }
+.ds-btn--surface:hover { background: linear-gradient(var(--ds-bg-hover), var(--ds-bg-hover)), var(--ds-bg-surface); }
+
 .ds-btn--ghost { background: transparent; color: var(--ds-text-secondary); padding-inline: var(--ds-space-2); }
 .ds-btn--ghost:hover { color: var(--ds-text-primary); background: var(--ds-bg-hover); }
 

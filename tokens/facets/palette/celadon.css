@@ -1,0 +1,60 @@
+/* Palette · celadon — from refs/004-quiet-glass.
+   Pale grey-green glaze, one deep green accent, a slow turn of jade on the wall. Light. */
+[data-palette="celadon"] {
+  color-scheme: light;
+
+  --ds-bg-canvas: #e9eeea;
+  --ds-bg-app: #eef2ee;
+  --ds-bg-surface: #f6f8f5;
+  --ds-bg-sunken: rgba(16, 27, 23, 0.045);
+  --ds-bg-hover: rgba(16, 27, 23, 0.07);
+  --ds-bg-inverse: #101b17;
+  --ds-bg-accent: #125a45;
+  --ds-bg-accent-hover: #0f4d3b;
+  --ds-bg-accent-soft: rgba(18, 90, 69, 0.1);
+  --ds-bg-accent-subtle: rgba(18, 90, 69, 0.06);
+  --ds-bg-success: #2e9d6c;
+  --ds-bg-success-soft: rgba(21, 106, 71, 0.11);
+  --ds-bg-danger: #a52838;
+  --ds-bg-danger-soft: rgba(165, 40, 56, 0.09);
+  --ds-bg-warn-soft: rgba(180, 124, 20, 0.14);
+
+  --ds-text-primary: #101b17;
+  --ds-text-secondary: #3c4d45;
+  --ds-text-muted: #5b6b65;
+  --ds-text-inverse: #e9eeea;
+  --ds-text-on-accent: #ffffff;
+  --ds-text-accent: #125a45;
+  --ds-text-success: #156a47;
+  --ds-text-danger: #a52838;
+  --ds-text-on-danger: #ffffff;
+  --ds-text-warn: #754a00;
+
+  --ds-border-subtle: rgba(16, 27, 23, 0.1);
+  --ds-border-default: rgba(16, 27, 23, 0.2);
+  --ds-border-dashed: rgba(18, 90, 69, 0.4);
+  --ds-border-focus: #125a45;
+
+  --ds-status-online: #2e9d6c;
+  --ds-status-new: #2e9d6c;
+  --ds-status-attention: #b47c14;
+  --ds-chart-track: rgba(16, 27, 23, 0.1);
+
+  --ds-bg-selected: var(--ds-bg-accent);
+  --ds-text-on-selected: var(--ds-text-on-accent);
+  --ds-bg-highlight: #b47c14;
+  --ds-text-on-highlight: #101b17;
+  --ds-ink: #101b17;
+  --ds-promo-cta-bg: #101b17;
+  --ds-promo-cta-fg: #ffffff;
+
+  --ds-light: rgba(255, 255, 255, 0.95);
+  --ds-shade: rgba(36, 78, 62, 0.6);
+  --ds-glass: #ffffff;
+
+  /* Wall: the reference's two gradients (its engraved rings stay in the reference), the turn
+     of colour at x0.65 so that primary and secondary text hold 4.5:1 anywhere on the bare wall */
+  --ds-wall:
+    radial-gradient(ellipse 92% 50% at 100% 24%, rgba(20, 128, 94, 0.403) 0%, rgba(96, 172, 142, 0.221) 36%, rgba(180, 214, 198, 0) 78%),
+    linear-gradient(172deg, #f0f4f0 0%, #e3ebe5 50%, #cfddd5 100%);
+}

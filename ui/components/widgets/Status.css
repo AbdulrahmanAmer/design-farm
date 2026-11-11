@@ -79,6 +79,11 @@
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
+.ds-readouts--light .ds-readout__value {
+  font-size: calc(var(--ds-text-display) * 1.1);
+  font-weight: var(--ds-weight-light);
+  letter-spacing: -0.03em;
+}
 .ds-readout__unit {
   font-family: var(--ds-font-sans);
   font-size: var(--ds-text-md);
@@ -86,6 +91,9 @@
   letter-spacing: 0;
   color: var(--ds-text-secondary);
 }
+.ds-readouts--light .ds-readout__unit,
+.ds-readouts--light .ds-readout__label,
+.ds-readouts--light .ds-readouts__title { font-weight: var(--ds-weight-medium); }
 
 /* KeyValueList */
 .ds-kv {

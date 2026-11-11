@@ -7,10 +7,15 @@
 @import "./facets/palette/daybreak.css";
 @import "./facets/palette/tide.css";
 @import "./facets/palette/ember.css";
+@import "./facets/palette/ink.css";
+@import "./facets/palette/porcelain.css";
+@import "./facets/palette/ember-quiet.css";
+@import "./facets/palette/celadon.css";
 @import "./facets/depth/lifted.css";
 @import "./facets/depth/neumorphic.css";
 @import "./facets/depth/flat.css";
 @import "./facets/depth/glass.css";
+@import "./facets/depth/glass-still.css";
 @import "./facets/shape/rounded.css";
 @import "./facets/shape/soft.css";
 @import "./facets/shape/crisp.css";

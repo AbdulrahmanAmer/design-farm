@@ -1,0 +1,61 @@
+/* Palette · ink — from refs/004-quiet-glass (the night theme of the Quiet family).
+   Blue-black ink, one brass accent, a slow turn of teal on the wall. Dark. */
+[data-palette="ink"] {
+  color-scheme: dark;
+
+  --ds-bg-canvas: #06080c;
+  --ds-bg-app: #0b1018;
+  --ds-bg-surface: #121923;
+  --ds-bg-sunken: rgba(255, 255, 255, 0.05);
+  --ds-bg-hover: rgba(255, 255, 255, 0.08);
+  --ds-bg-inverse: #f2f1ed;
+  --ds-bg-accent: #e6c48a;
+  --ds-bg-accent-hover: #ecd09d;
+  --ds-bg-accent-soft: rgba(230, 196, 138, 0.14);
+  --ds-bg-accent-subtle: rgba(230, 196, 138, 0.08);
+  --ds-bg-success: #6fd3a0;
+  --ds-bg-success-soft: rgba(111, 211, 160, 0.13);
+  --ds-bg-danger: #f0625b;
+  --ds-bg-danger-soft: rgba(255, 140, 132, 0.13);
+  --ds-bg-warn-soft: rgba(243, 200, 120, 0.08);
+
+  --ds-text-primary: #f2f1ed;
+  --ds-text-secondary: #c5ccd6;
+  --ds-text-muted: #8b95a3;
+  --ds-text-inverse: #06080c;
+  --ds-text-on-accent: #1b1407;
+  --ds-text-accent: #ecd09d;
+  --ds-text-success: #8bdbb2;
+  --ds-text-danger: #ffa39c;
+  --ds-text-on-danger: #230605;
+  --ds-text-warn: #f3c878;
+
+  --ds-border-subtle: rgba(255, 255, 255, 0.09);
+  --ds-border-default: rgba(255, 255, 255, 0.18);
+  --ds-border-dashed: rgba(230, 196, 138, 0.4);
+  --ds-border-focus: #ecd09d;
+
+  --ds-status-online: #6fd3a0;
+  --ds-status-new: #6fd3a0;
+  --ds-status-attention: #f3c878;
+  --ds-chart-track: rgba(255, 255, 255, 0.09);
+
+  --ds-bg-selected: var(--ds-bg-accent);
+  --ds-text-on-selected: var(--ds-text-on-accent);
+  --ds-bg-highlight: #62cad4;
+  --ds-text-on-highlight: #06080c;
+  --ds-ink: #1b1407;
+  --ds-promo-cta-bg: #1b1407;
+  --ds-promo-cta-fg: #ffffff;
+
+  /* Light physics consumed by depth facets; --ds-glass is the body colour of a pane */
+  --ds-light: rgba(255, 255, 255, 0.1);
+  --ds-shade: rgba(0, 0, 0, 0.95);
+  --ds-glass: #0d131c;
+
+  /* Wall: the reference's two gradients (its engraved rings stay in the reference), the turn
+     of colour at x0.5 so that primary and secondary text hold 4.5:1 anywhere on the bare wall */
+  --ds-wall:
+    radial-gradient(ellipse 118% 66% at 90% 6%, rgba(98, 202, 212, 0.4) 0%, rgba(44, 132, 158, 0.3) 22%, rgba(22, 74, 102, 0.19) 46%, rgba(10, 28, 42, 0) 78%),
+    linear-gradient(168deg, #05070b 0%, #08101a 48%, #0c1b27 100%);
+}

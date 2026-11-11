@@ -19,6 +19,7 @@
   --ds-leading-snug: 1.35;
   --ds-leading-normal: 1.5;
 
+  --ds-weight-light: 300;   /* large figures only; falls back to regular where a face has no light cut */
   --ds-weight-regular: 400;
   --ds-weight-medium: 500;
   --ds-weight-semibold: 600;

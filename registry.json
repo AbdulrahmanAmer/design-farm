@@ -29,7 +29,7 @@
       "file": "refs/004-quiet-glass/board.html",
       "origin": "Original concept by Claude Fable 5.2 for the owner's router app (D:\\dg8045-cli/docs/ui/concepts/B-quiet). Own work.",
       "harvested": "2026-11-11",
-      "state": "banked, not yet split into facets"
+      "state": "split into facets and variants; shares playground page #router with 003; browser check pending"
     }
   ],
   "facets": {
@@ -40,13 +40,18 @@
       { "id": "nocturne", "ref": "003-lens-glass" },
       { "id": "daybreak", "ref": "003-lens-glass" },
       { "id": "tide", "ref": "003-lens-glass" },
-      { "id": "ember", "ref": "003-lens-glass" }
+      { "id": "ember", "ref": "003-lens-glass" },
+      { "id": "ink", "ref": "004-quiet-glass" },
+      { "id": "porcelain", "ref": "004-quiet-glass" },
+      { "id": "ember-quiet", "ref": "004-quiet-glass" },
+      { "id": "celadon", "ref": "004-quiet-glass" }
     ],
     "depth": [
       { "id": "lifted", "ref": "001-planify-dashboard" },
       { "id": "neumorphic", "ref": "002-soft-widgets" },
       { "id": "flat", "derived": true },
-      { "id": "glass", "ref": "003-lens-glass" }
+      { "id": "glass", "ref": "003-lens-glass" },
+      { "id": "glass-still", "ref": "004-quiet-glass" }
     ],
     "shape": [
       { "id": "rounded", "ref": "001-planify-dashboard" },
@@ -72,7 +77,11 @@
     "lens-nocturne": { "palette": "nocturne", "depth": "glass", "shape": "capsule", "type": "system", "density": "roomy" },
     "lens-daybreak": { "palette": "daybreak", "depth": "glass", "shape": "capsule", "type": "system", "density": "roomy" },
     "lens-tide": { "palette": "tide", "depth": "glass", "shape": "capsule", "type": "system", "density": "roomy" },
-    "lens-ember": { "palette": "ember", "depth": "glass", "shape": "capsule", "type": "system", "density": "roomy" }
+    "lens-ember": { "palette": "ember", "depth": "glass", "shape": "capsule", "type": "system", "density": "roomy" },
+    "quiet-ink": { "palette": "ink", "depth": "glass-still", "shape": "capsule", "type": "system", "density": "roomy" },
+    "quiet-porcelain": { "palette": "porcelain", "depth": "glass-still", "shape": "capsule", "type": "system", "density": "roomy" },
+    "quiet-ember": { "palette": "ember-quiet", "depth": "glass-still", "shape": "capsule", "type": "system", "density": "roomy" },
+    "quiet-celadon": { "palette": "celadon", "depth": "glass-still", "shape": "capsule", "type": "system", "density": "roomy" }
   },
   "recipeRefs": {
     "planify-light": "001-planify-dashboard",
@@ -81,7 +90,11 @@
     "lens-nocturne": "003-lens-glass",
     "lens-daybreak": "003-lens-glass",
     "lens-tide": "003-lens-glass",
-    "lens-ember": "003-lens-glass"
+    "lens-ember": "003-lens-glass",
+    "quiet-ink": "004-quiet-glass",
+    "quiet-porcelain": "004-quiet-glass",
+    "quiet-ember": "004-quiet-glass",
+    "quiet-celadon": "004-quiet-glass"
   },
   "roles": [
     { "id": "--ds-glass", "axis": "palette", "ref": "003-lens-glass", "note": "body colour of a translucent pane; every palette sets it, glass depths set the alpha" },
@@ -89,11 +102,12 @@
     { "id": "--ds-bg-danger", "axis": "palette", "ref": "003-lens-glass" },
     { "id": "--ds-text-on-danger", "axis": "palette", "ref": "003-lens-glass" },
     { "id": "--ds-text-warn", "axis": "palette", "ref": "003-lens-glass" },
-    { "id": "--ds-bg-warn-soft", "axis": "palette", "ref": "003-lens-glass" }
+    { "id": "--ds-bg-warn-soft", "axis": "palette", "ref": "003-lens-glass" },
+    { "id": "--ds-weight-light", "axis": "base", "ref": "004-quiet-glass", "note": "300, for large figures; in tokens/base.css" }
   ],
   "components": [
     { "name": "Icon", "file": "ui/components/primitives/Icon.tsx", "layer": "primitive", "ref": "001-planify-dashboard" },
-    { "name": "Button", "file": "ui/components/primitives/Button.tsx", "layer": "primitive", "ref": "001-planify-dashboard", "variants": ["primary", "inverse", "soft", "ghost", "dashed", "danger", "danger-soft"], "variantRefs": { "danger": "003-lens-glass", "danger-soft": "003-lens-glass" } },
+    { "name": "Button", "file": "ui/components/primitives/Button.tsx", "layer": "primitive", "ref": "001-planify-dashboard", "variants": ["primary", "inverse", "soft", "surface", "ghost", "dashed", "danger", "danger-soft"], "variantRefs": { "danger": "003-lens-glass", "danger-soft": "003-lens-glass", "surface": "004-quiet-glass" } },
     { "name": "IconButton", "file": "ui/components/primitives/Button.tsx", "layer": "primitive", "ref": "001-planify-dashboard", "variants": ["ghost", "soft", "surface", "accent"] },
     { "name": "Badge", "file": "ui/components/primitives/Badge.tsx", "layer": "primitive", "ref": "001-planify-dashboard", "variants": ["accent", "success", "danger", "warn", "neutral"], "variantRefs": { "warn": "003-lens-glass" } },
     { "name": "StatusDot", "file": "ui/components/primitives/Badge.tsx", "layer": "primitive", "ref": "001-planify-dashboard" },
@@ -140,7 +154,7 @@
     { "name": "VerticalMeter", "file": "ui/components/widgets/Meters.tsx", "layer": "widget", "ref": "002-soft-widgets" },
     { "name": "MeterGroup", "file": "ui/components/widgets/Meters.tsx", "layer": "widget", "ref": "002-soft-widgets" },
     { "name": "StatusBanner", "file": "ui/components/widgets/Status.tsx", "layer": "widget", "ref": "003-lens-glass", "variants": ["success", "danger", "warn", "accent", "neutral"] },
-    { "name": "ReadoutGroup", "file": "ui/components/widgets/Status.tsx", "layer": "widget", "ref": "003-lens-glass" },
+    { "name": "ReadoutGroup", "file": "ui/components/widgets/Status.tsx", "layer": "widget", "ref": "003-lens-glass", "variants": ["bold", "light"], "variantRefs": { "light": "004-quiet-glass" } },
     { "name": "Readout", "file": "ui/components/widgets/Status.tsx", "layer": "widget", "ref": "003-lens-glass" },
     { "name": "KeyValueList", "file": "ui/components/widgets/Status.tsx", "layer": "widget", "ref": "003-lens-glass" },
     { "name": "Illustrations", "file": "ui/components/illustrations/Illustrations.tsx", "layer": "illustration", "ref": "001-planify-dashboard" }
