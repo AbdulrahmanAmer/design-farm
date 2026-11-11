@@ -14,6 +14,22 @@
       "file": "refs/002-soft-widgets/reference.png",
       "origin": "Pinterest-style image supplied by the owner; author not recorded. Image kept locally (gitignored), not redistributed.",
       "harvested": "2026-11-02"
+    },
+    {
+      "id": "003-lens-glass",
+      "title": "Lens: optical liquid glass (router app, direction A)",
+      "file": "refs/003-lens-glass/board.html",
+      "origin": "Original concept by Claude Fable 5.2 for the owner's router app (D:\\dg8045-cli/docs/ui/concepts/A-optical). Own work.",
+      "harvested": "2026-11-11",
+      "state": "banked, not yet split into facets"
+    },
+    {
+      "id": "004-quiet-glass",
+      "title": "Quiet: still-water glass (router app, direction B)",
+      "file": "refs/004-quiet-glass/board.html",
+      "origin": "Original concept by Claude Fable 5.2 for the owner's router app (D:\\dg8045-cli/docs/ui/concepts/B-quiet). Own work.",
+      "harvested": "2026-11-11",
+      "state": "banked, not yet split into facets"
     }
   ],
   "facets": {
