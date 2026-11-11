@@ -31,6 +31,9 @@ export * from "./components/widgets/Controls";
 export * from "./components/widgets/Media";
 export * from "./components/widgets/Meters";
 
+/* Status and facts (from the glass references) */
+export * from "./components/widgets/Status";
+
 /* Illustrations */
 export * from "./components/illustrations/Illustrations";
 

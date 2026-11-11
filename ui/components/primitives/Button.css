@@ -40,6 +40,12 @@
 }
 .ds-btn--dashed:hover { background: var(--ds-bg-accent-soft); }
 
+/* danger = the confirming, destructive action; danger-soft = the quiet way into it */
+.ds-btn--danger { background: var(--ds-bg-danger); color: var(--ds-text-on-danger); }
+.ds-btn--danger:hover { opacity: 0.9; }
+.ds-btn--danger-soft { background: var(--ds-bg-danger-soft); color: var(--ds-text-danger); box-shadow: var(--ds-shadow-control); }
+.ds-btn--danger-soft:hover { background: color-mix(in srgb, var(--ds-bg-danger-soft), var(--ds-text-danger) 10%); }
+
 /* IconButton */
 .ds-icon-btn {
   position: relative;

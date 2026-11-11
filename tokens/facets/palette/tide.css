@@ -1,0 +1,61 @@
+/* Palette · tide — from refs/003-lens-glass.
+   Deep sea teal, aqua accent, coral bead as the highlight. Dark. */
+[data-palette="tide"] {
+  color-scheme: dark;
+
+  --ds-bg-canvas: #02121a;
+  --ds-bg-app: #021a24;
+  --ds-bg-surface: #0b3340;
+  --ds-bg-sunken: rgba(255, 255, 255, 0.08);
+  --ds-bg-hover: rgba(255, 255, 255, 0.12);
+  --ds-bg-inverse: #f1fdff;
+  --ds-bg-accent: #74f0df;
+  --ds-bg-accent-hover: #b9fbf1;
+  --ds-bg-accent-soft: rgba(110, 240, 222, 0.16);
+  --ds-bg-accent-subtle: rgba(60, 220, 200, 0.1);
+  --ds-bg-success: #74e8b4;
+  --ds-bg-success-soft: rgba(96, 230, 170, 0.18);
+  --ds-bg-danger: #c93458;
+  --ds-bg-danger-soft: rgba(255, 120, 140, 0.12);
+  --ds-bg-warn-soft: rgba(255, 200, 90, 0.15);
+
+  --ds-text-primary: #f1fdff;
+  --ds-text-secondary: #c4e6ea;
+  --ds-text-muted: #83a7ae;
+  --ds-text-inverse: #02121a;
+  --ds-text-on-accent: #04282b;
+  --ds-text-accent: #8ff4e6;
+  --ds-text-success: #8ef0c0;
+  --ds-text-danger: #ffa9b0;
+  --ds-text-on-danger: #ffffff;
+  --ds-text-warn: #ffdc96;
+
+  --ds-border-subtle: rgba(255, 255, 255, 0.1);
+  --ds-border-default: rgba(255, 255, 255, 0.24);
+  --ds-border-dashed: rgba(60, 220, 200, 0.5);
+  --ds-border-focus: #8ff4e6;
+
+  --ds-status-online: #74e8b4;
+  --ds-status-new: #74e8b4;
+  --ds-status-attention: #f6c04d;
+  --ds-chart-track: rgba(255, 255, 255, 0.1);
+
+  --ds-bg-selected: var(--ds-bg-accent);
+  --ds-text-on-selected: var(--ds-text-on-accent);
+  --ds-bg-highlight: #ffb199;
+  --ds-text-on-highlight: #04282b;
+  --ds-ink: #04282b;
+  --ds-promo-cta-bg: #04282b;
+  --ds-promo-cta-fg: #ffffff;
+
+  --ds-light: rgba(255, 255, 255, 0.14);
+  --ds-shade: rgba(0, 14, 20, 0.95);
+  --ds-glass: #052834;
+
+  /* Wall: the reference's sky, and its two glows at x0.7 so that primary and secondary
+     text hold 4.5:1 anywhere on the bare wall */
+  --ds-wall:
+    radial-gradient(ellipse 79% 37% at 78% 18%, rgba(47, 214, 196, 0.322) 0%, rgba(26, 159, 176, 0.105) 50%, rgba(26, 159, 176, 0) 100%),
+    radial-gradient(ellipse 67% 31% at 17% 83%, rgba(255, 143, 122, 0.21) 0%, rgba(255, 143, 122, 0) 100%),
+    linear-gradient(180deg, #02121a 0%, #05303d 45%, #08505c 80%, #0b6a6e 100%);
+}

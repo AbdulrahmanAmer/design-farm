@@ -1,0 +1,60 @@
+/* Palette · daybreak — from refs/003-lens-glass (the light Lens theme).
+   Lilac paper, indigo accent, coral bead as the highlight. Light. */
+[data-palette="daybreak"] {
+  color-scheme: light;
+
+  --ds-bg-canvas: #f6f0ff;
+  --ds-bg-app: #fbf8ff;
+  --ds-bg-surface: #ffffff;
+  --ds-bg-sunken: rgba(60, 45, 150, 0.07);
+  --ds-bg-hover: rgba(60, 45, 150, 0.1);
+  --ds-bg-inverse: #17143f;
+  --ds-bg-accent: #4b3fd8;
+  --ds-bg-accent-hover: #5f54e8;
+  --ds-bg-accent-soft: rgba(75, 63, 216, 0.12);
+  --ds-bg-accent-subtle: rgba(75, 63, 216, 0.06);
+  --ds-bg-success: #1f9d6c;
+  --ds-bg-success-soft: rgba(20, 150, 100, 0.16);
+  --ds-bg-danger: #c02a4c;
+  --ds-bg-danger-soft: rgba(200, 40, 80, 0.08);
+  --ds-bg-warn-soft: rgba(255, 180, 60, 0.24);
+
+  --ds-text-primary: #17143f;
+  --ds-text-secondary: #3f3c66;
+  --ds-text-muted: #6f6d8c;
+  --ds-text-inverse: #f6f0ff;
+  --ds-text-on-accent: #ffffff;
+  --ds-text-accent: #362bb5;
+  --ds-text-success: #0b5a3b;
+  --ds-text-danger: #9e1733;
+  --ds-text-on-danger: #ffffff;
+  --ds-text-warn: #6b3d00;
+
+  --ds-border-subtle: rgba(40, 30, 110, 0.1);
+  --ds-border-default: rgba(40, 30, 110, 0.24);
+  --ds-border-dashed: rgba(75, 63, 216, 0.5);
+  --ds-border-focus: #362bb5;
+
+  --ds-status-online: #1f9d6c;
+  --ds-status-new: #1f9d6c;
+  --ds-status-attention: #f6c04d;
+  --ds-chart-track: rgba(40, 30, 110, 0.1);
+
+  --ds-bg-selected: var(--ds-bg-accent);
+  --ds-text-on-selected: var(--ds-text-on-accent);
+  --ds-bg-highlight: #ff7a5c;
+  --ds-text-on-highlight: #17143f;
+  --ds-ink: #17143f;
+  --ds-promo-cta-bg: #17143f;
+  --ds-promo-cta-fg: #ffffff;
+
+  --ds-light: rgba(255, 255, 255, 0.95);
+  --ds-shade: rgba(70, 50, 150, 0.6);
+  --ds-glass: #ffffff;
+
+  /* Wall: the reference's sky and its two glows, without the sun, rings and folds */
+  --ds-wall:
+    radial-gradient(ellipse 87% 40% at 18% 32%, rgba(255, 157, 187, 0.55) 0%, rgba(255, 201, 168, 0.25) 50%, rgba(255, 201, 168, 0) 100%),
+    radial-gradient(ellipse 82% 38% at 92% 97%, rgba(143, 157, 255, 0.4) 0%, rgba(143, 157, 255, 0) 100%),
+    linear-gradient(180deg, #f6f0ff 0%, #ffe9e4 50%, #e6ecff 100%);
+}

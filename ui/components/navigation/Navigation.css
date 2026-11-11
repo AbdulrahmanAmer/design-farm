@@ -158,3 +158,49 @@
   .ds-topbar__center { order: 3; flex-basis: 100%; }
   .ds-topbar__end { flex-wrap: wrap; }
 }
+
+/* TopBar · capsule: the header as its own raised bar, for layouts with no app frame */
+.ds-topbar--capsule {
+  flex-wrap: nowrap;
+  gap: var(--ds-space-3);
+  padding: 0 var(--ds-space-2) 0 var(--ds-space-3);
+  border-radius: var(--ds-radius-pill);
+  background: var(--ds-bg-surface);
+  box-shadow: var(--ds-shadow-2);
+}
+.ds-topbar--capsule .ds-topbar__start { flex: 1; min-width: 0; }
+
+/* NavTabs · capsule: one bar in the rail's colours; the current tab is the only filled thing */
+.ds-navtabs--capsule {
+  align-items: stretch;
+  gap: var(--ds-space-1);
+  padding: 6px;
+  border-radius: var(--ds-radius-pill);
+  background: var(--ds-rail-fill);
+  color: var(--ds-rail-fg);
+  box-shadow: var(--ds-shadow-2);
+}
+.ds-navtabs--capsule .ds-navtabs__item {
+  flex: 1 1 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 52px;
+  padding: var(--ds-space-1) var(--ds-space-2);
+  border-radius: var(--ds-radius-pill);
+  color: inherit;
+  font-size: var(--ds-text-2xs);
+  font-weight: var(--ds-weight-medium);
+  line-height: var(--ds-leading-tight);
+  opacity: 1;
+  transition: background-color var(--ds-duration-fast) var(--ds-ease-out), color var(--ds-duration-fast) var(--ds-ease-out);
+}
+.ds-navtabs--capsule .ds-navtabs__item:not(.is-active):hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+.ds-navtabs--capsule .ds-navtabs__item.is-active {
+  background: var(--ds-rail-active-bg);
+  color: var(--ds-rail-active-fg);
+  box-shadow: var(--ds-rail-active-shadow);
+  font-weight: var(--ds-weight-semibold);
+}
+.ds-navtabs--capsule .ds-navtabs__item.is-active::after { content: none; }

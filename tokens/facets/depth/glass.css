@@ -1,0 +1,59 @@
+/* Depth · glass — lit panes on the palette's wall (refs/003-lens-glass).
+   A pane is paint: the palette's --ds-glass colour at 88%, a lit top edge, an inner shade low
+   and a soft drop shadow. Nothing samples the backdrop (no backdrop-filter), so a pane costs
+   what a flat card costs. There is no window: the app frame is clear and casts no shadow, and
+   cards sit straight on the canvas. Highlights scale the palette's --ds-light; stacking the
+   same line three times is how a 14% light becomes the reference's 40% specular edge. */
+[data-depth="glass"] {
+  --ds-bg-surface: color-mix(in srgb, var(--ds-glass) 88%, transparent);
+  --ds-bg-app: transparent;
+  --ds-bg-sunken: color-mix(in srgb, var(--ds-text-primary) 8%, transparent);
+  --ds-bg-hover: color-mix(in srgb, var(--ds-text-primary) 12%, transparent);
+  --ds-chart-track: color-mix(in srgb, var(--ds-text-primary) 10%, transparent);
+
+  --glass-lit: inset 0 1px 0 var(--ds-light);
+  /* frost: an ordinary card. A lit top line and a hairline. */
+  --glass-frost: var(--glass-lit), inset 0 0 0 1px var(--ds-border-subtle);
+  /* pane: a raised surface. Specular top edge, hairline, shade pooled low, glow high. */
+  --glass-pane: var(--glass-lit), var(--glass-lit), var(--glass-lit),
+    inset 0 0 0 1px color-mix(in srgb, var(--ds-light) 55%, transparent),
+    inset 0 -14px 18px -14px color-mix(in srgb, var(--ds-shade) 45%, transparent),
+    inset 0 14px 18px -16px var(--ds-light);
+  /* bead: the one solid, lit thing (selected tab, primary action). Neutral shadow, no glow. */
+  --glass-bead: inset 0 1px 0 color-mix(in srgb, var(--ds-light) 40%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--ds-light) 40%, transparent),
+    0 8px 18px -10px color-mix(in srgb, var(--ds-shade) 60%, transparent);
+
+  --ds-shadow-0: var(--glass-frost);
+  --ds-shadow-1: var(--glass-frost),
+    0 1px 2px color-mix(in srgb, var(--ds-shade) 21%, transparent),
+    0 8px 20px -10px color-mix(in srgb, var(--ds-shade) 53%, transparent);
+  --ds-shadow-2: var(--glass-pane),
+    0 2px 3px color-mix(in srgb, var(--ds-shade) 27%, transparent),
+    0 16px 32px -12px color-mix(in srgb, var(--ds-shade) 65%, transparent);
+  --ds-shadow-3: var(--glass-pane),
+    0 4px 8px color-mix(in srgb, var(--ds-shade) 32%, transparent),
+    0 30px 60px -16px color-mix(in srgb, var(--ds-shade) 79%, transparent);
+  --ds-shadow-frame: none;
+  --ds-shadow-accent: var(--glass-bead);
+  --ds-filter-1: drop-shadow(0 4px 8px color-mix(in srgb, var(--ds-shade) 30%, transparent));
+  --ds-filter-2: drop-shadow(0 12px 20px color-mix(in srgb, var(--ds-shade) 45%, transparent));
+
+  /* wells are etched: shade under the top lip, light along the bottom lip */
+  --ds-shadow-inset: inset 0 1px 2px color-mix(in srgb, var(--ds-shade) 42%, transparent), 0 1px 0 var(--ds-light);
+  --ds-shadow-inset-sm: inset 0 1px 1px color-mix(in srgb, var(--ds-shade) 30%, transparent),
+    0 1px 0 color-mix(in srgb, var(--ds-light) 60%, transparent);
+  --ds-shadow-control: var(--glass-frost);
+  --ds-shadow-tile: var(--glass-frost);
+  --ds-shadow-selected: var(--glass-bead);
+  --ds-track-size: 4px;
+
+  /* the rail and the capsule bar are solid glass (their shapes overlap, so no alpha);
+     the active item is the bead */
+  --ds-rail-fill: var(--ds-glass);
+  --ds-rail-fg: var(--ds-text-secondary);
+  --ds-rail-active-bg: var(--ds-bg-selected);
+  --ds-rail-active-fg: var(--ds-text-on-selected);
+  --ds-rail-active-shadow: var(--glass-bead);
+  --ds-rail-filter: drop-shadow(0 16px 28px color-mix(in srgb, var(--ds-shade) 50%, transparent));
+}

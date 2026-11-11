@@ -20,6 +20,10 @@ reference image ──► measure (tools/palette.py) ──► facets ──► 
   is valid. That is where looks no reference had come from.
 - **Depth may override surfaces.** Neumorphism requires surface = background, so `depth/neumorphic.css` sets
   `--ds-bg-surface: var(--ds-bg-app)`. This is why `tokens/index.css` imports depth after palette.
+- **Glass is paint.** A palette names the body colour of a pane (`--ds-glass`) and may carry a wall
+  (`--ds-wall`: gradient layers the body paints over the canvas, tuned so text holds 4.5:1 on it). A glass
+  depth turns the pane colour into a translucent surface, clears the app frame and draws the lit edge with
+  box-shadows. Nothing uses `backdrop-filter`: a lens or a blur stays in the app that needs it.
 
 ## Fidelity loop (from screenshot-to-code)
 

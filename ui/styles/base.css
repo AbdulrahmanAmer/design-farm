@@ -16,7 +16,10 @@ body {
   font-size: var(--ds-text-md);
   line-height: var(--ds-leading-normal);
   color: var(--ds-text-primary);
-  background: var(--ds-bg-canvas);
+  /* the canvas colour, with the palette's wall (if it has one) held still over it */
+  background-color: var(--ds-bg-canvas);
+  background-image: var(--ds-wall);
+  background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

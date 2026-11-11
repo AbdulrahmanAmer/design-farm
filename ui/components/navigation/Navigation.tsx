@@ -18,12 +18,17 @@ export interface NavTabsProps<T extends string> {
   active: T;
   onChange?: (id: T) => void;
   label?: string;
+  /** underline = inline links (desktop header); capsule = a bar of stacked icon + label tabs (phone). */
+  variant?: "underline" | "capsule";
 }
 
-/** Top-level product navigation: icon + label links with an underline on the current one. */
-export function NavTabs<T extends string>({ tabs, active, onChange, label = "Primary" }: NavTabsProps<T>) {
+/**
+ * Top-level product navigation. `underline`: icon + label links with an underline on the current
+ * one. `capsule`: one bar in the rail's colours, where the current tab is the only filled thing.
+ */
+export function NavTabs<T extends string>({ tabs, active, onChange, label = "Primary", variant = "underline" }: NavTabsProps<T>) {
   return (
-    <nav aria-label={label} className="ds-navtabs">
+    <nav aria-label={label} className={cx("ds-navtabs", `ds-navtabs--${variant}`)}>
       {tabs.map((t) => (
         <a
           key={t.id}
@@ -37,7 +42,7 @@ export function NavTabs<T extends string>({ tabs, active, onChange, label = "Pri
             }
           }}
         >
-          <Icon name={t.icon} size={15} />
+          <Icon name={t.icon} size={variant === "capsule" ? 22 : 15} />
           {t.label}
         </a>
       ))}
@@ -51,13 +56,15 @@ export interface TopBarProps {
   start: ReactNode;
   center?: ReactNode;
   end?: ReactNode;
+  /** plain = sits on the app background; capsule = its own raised bar (no app frame around it). */
+  variant?: "plain" | "capsule";
   className?: string;
 }
 
 /** Three-slot application header: navigation, search, actions. */
-export function TopBar({ start, center, end, className }: TopBarProps) {
+export function TopBar({ start, center, end, variant = "plain", className }: TopBarProps) {
   return (
-    <header className={cx("ds-topbar", className)}>
+    <header className={cx("ds-topbar", `ds-topbar--${variant}`, className)}>
       <div className="ds-topbar__start">{start}</div>
       {center && <div className="ds-topbar__center">{center}</div>}
       {end && <div className="ds-topbar__end">{end}</div>}

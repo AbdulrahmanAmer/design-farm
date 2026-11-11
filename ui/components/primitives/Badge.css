@@ -17,6 +17,8 @@
 .ds-badge--success.ds-badge--soft { background: var(--ds-bg-success-soft); color: var(--ds-text-success); }
 .ds-badge--danger.ds-badge--solid { background: var(--ds-text-danger); color: var(--ds-text-on-accent); }
 .ds-badge--danger.ds-badge--soft { background: var(--ds-bg-danger-soft); color: var(--ds-text-danger); }
+.ds-badge--warn.ds-badge--solid { background: var(--ds-status-attention); color: var(--ds-text-on-highlight); }
+.ds-badge--warn.ds-badge--soft { background: var(--ds-bg-warn-soft); color: var(--ds-text-warn); }
 .ds-badge--neutral.ds-badge--solid { background: var(--ds-text-secondary); color: var(--ds-bg-surface); }
 .ds-badge--neutral.ds-badge--soft { background: var(--ds-bg-sunken); color: var(--ds-text-secondary); }
 

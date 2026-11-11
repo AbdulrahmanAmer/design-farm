@@ -16,6 +16,14 @@ export interface NotificationItemProps {
   /** Extra body such as a quick-reply TextField. */
   children?: ReactNode;
   onMore?: () => void;
+  /** Set false for items with no overflow menu (the body carries the one action). */
+  more?: boolean;
+  /**
+   * Leading visual (an Avatar, an icon tile), turning the item into an entity row: the text
+   * sits beside it and the body spans the full width below. A StatusDot inside it is pinned
+   * to its lower corner.
+   */
+  leading?: ReactNode;
   /** raised = floating on top of its swipe actions; resting = sits inside the panel. */
   state?: "resting" | "raised";
   className?: string;
@@ -28,20 +36,34 @@ export function NotificationItem({
   meta,
   children,
   onMore,
+  more = true,
+  leading,
   state = "resting",
   className,
 }: NotificationItemProps) {
-  return (
-    <article className={cx("ds-notif", `ds-notif--${state}`, className)}>
+  const text = (
+    <>
       <header className="ds-notif__head">
         <h3 className="ds-notif__title">
           {title}
           {titleAdornment}
         </h3>
-        <IconButton icon="more" label="More options" size="sm" onClick={onMore} />
+        {more && <IconButton icon="more" label="More options" size="sm" onClick={onMore} />}
       </header>
       {subtitle && <p className="ds-notif__subtitle">{subtitle}</p>}
       {meta && <div className="ds-notif__meta">{meta}</div>}
+    </>
+  );
+  return (
+    <article className={cx("ds-notif", `ds-notif--${state}`, leading != null && "ds-notif--has-leading", className)}>
+      {leading != null ? (
+        <>
+          <div className="ds-notif__leading">{leading}</div>
+          <div className="ds-notif__text">{text}</div>
+        </>
+      ) : (
+        text
+      )}
       {children && <div className="ds-notif__body">{children}</div>}
     </article>
   );

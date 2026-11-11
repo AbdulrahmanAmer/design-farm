@@ -6,6 +6,7 @@ import {
   StatCard, StatusDot, SwipeActions, TaskList, TextField, WeekStrip, fontSize, radius, space,
   AnalogClock, AppTile, CountdownCard, DayChips, DigitalClock, IntakeStepper, KnobSwitch, MeterGroup, MusicPlayer,
   TimeChip, TransportControls, VerticalMeter, Waveform, WeatherCard, sampleWaveform,
+  Icon, KeyValueList, Readout, ReadoutGroup, StatusBanner, TopBar,
 } from "../../ui/index";
 import { agendaSlots, railItems, tasks, team, themeOptions, topTabs, week } from "./data";
 import type { Theme } from "./Dashboard";
@@ -36,17 +37,19 @@ const semanticColors = [
   "bg-canvas", "bg-app", "bg-surface", "bg-sunken", "bg-inverse", "bg-accent", "bg-accent-soft", "bg-accent-subtle",
   "bg-success", "bg-success-soft", "bg-danger-soft", "text-primary", "text-secondary", "text-muted", "text-accent",
   "text-success", "text-danger", "border-subtle", "border-default", "border-dashed", "status-attention",
+  "bg-danger", "bg-warn-soft", "text-warn", "glass",
 ];
 
 const nav = [
   ["tokens", "Tokens"], ["buttons", "Buttons"], ["data-display", "Data display"], ["inputs", "Inputs"],
-  ["surfaces", "Surfaces"], ["navigation", "Navigation"], ["widgets", "Widgets"], ["ambient", "Ambient widgets"],
+  ["surfaces", "Surfaces"], ["navigation", "Navigation"], ["widgets", "Widgets"], ["status", "Status and facts"], ["ambient", "Ambient widgets"],
   ["illustrations", "Illustrations"],
 ] as const;
 
 export function Gallery({ theme, onThemeChange }: { theme: Theme; onThemeChange: (t: Theme) => void }) {
   const [seg, setSeg] = useState<"list" | "grid" | "board">("grid");
   const [tab, setTab] = useState<string>("dashboard");
+  const [bar, setBar] = useState<string>("dashboard");
   const [day, setDay] = useState("2021-05-18");
   const [swipeOpen, setSwipeOpen] = useState(true);
   const [chip, setChip] = useState(24);
@@ -145,6 +148,10 @@ export function Gallery({ theme, onThemeChange }: { theme: Theme; onThemeChange:
               <IconButton icon="plus" label="Add" variant="accent" />
               <IconButton icon="more" label="More" size="sm" />
             </Specimen>
+            <Specimen name="Button · danger / danger-soft">
+              <Button variant="danger">Restart</Button>
+              <Button variant="danger-soft">Block</Button>
+            </Specimen>
           </div>
         </Section>
 
@@ -156,6 +163,7 @@ export function Gallery({ theme, onThemeChange }: { theme: Theme; onThemeChange:
               <Badge tone="accent">Motion design</Badge>
               <Badge tone="neutral">Draft</Badge>
               <Badge tone="success" variant="solid" size="xs">NEW</Badge>
+              <Badge tone="warn" size="md"><Icon name="alert" size={14} strokeWidth={2} />Wi-Fi will drop</Badge>
             </Specimen>
             <Specimen name="StatusDot · MetaItem">
               <StatusDot tone="online" /> <StatusDot tone="attention" /> <StatusDot tone="accent" /> <StatusDot tone="danger" />
@@ -166,6 +174,7 @@ export function Gallery({ theme, onThemeChange }: { theme: Theme; onThemeChange:
               <Avatar name="Rachel Lee" size="xs" />
               <Avatar name="Ken Smith" size="sm" />
               <Avatar name="John Smith" size="md" />
+              <Avatar name="Laptop" size="lg" />
               <AvatarGroup people={team} onAdd={() => {}} />
               <AvatarGroup people={[...team, { name: "Ivy Park" }, { name: "Sam Roe" }]} max={3} />
             </Specimen>
@@ -219,6 +228,14 @@ export function Gallery({ theme, onThemeChange }: { theme: Theme; onThemeChange:
             <Specimen name="SideRail">
               <SideRail items={railItems} active="home" />
             </Specimen>
+            <Specimen name="NavTabs · capsule">
+              <div style={{ width: "100%", maxWidth: 420 }}><NavTabs variant="capsule" tabs={[...topTabs]} active={bar} onChange={setBar} /></div>
+            </Specimen>
+            <Specimen name="TopBar · capsule" wide>
+              <div style={{ width: "100%" }}>
+                <TopBar variant="capsule" start={<strong>Home router</strong>} end={<Button variant="ghost" leadingIcon="logout">Sign out</Button>} />
+              </div>
+            </Specimen>
           </div>
         </Section>
 
@@ -246,6 +263,33 @@ export function Gallery({ theme, onThemeChange }: { theme: Theme; onThemeChange:
             <PromoCard illustration={<GiftIllustration />} title="Go premium!" description="Gain access to a range of benefits designed to enhance your user experience" ctaLabel="Find out more" />
             <StatCard value={65} tone="danger" eyebrow="UX/UI design" title="Typography" caption="You marked 3/5" detail="2 assignments left" action={{ label: "Check" }} />
             <MeetingCard title="Board meeting" when="March 24 at 4:00 PM" description="Meeting with John Smith, 4th floor, room 159" />
+          </div>
+        </Section>
+
+        <Section id="status" title="Status and facts" note="From the glass references: the state in words, measured figures, plain facts and entity rows.">
+          <div className="gal-widgets">
+            <Card elevation={2} radius="2xl">
+              <StatusBanner icon="check" title="Internet is working" />
+              <ReadoutGroup title="Line speed" divided>
+                <Readout label="Down" icon="arrowDown" value="5.8" unit="MB/s" />
+                <Readout label="Up" icon="arrowUp" value="0.6" unit="MB/s" />
+              </ReadoutGroup>
+            </Card>
+            <Card padding="none">
+              <KeyValueList label="Router" rows={[{ label: "Devices", value: "4" }, { label: "Router on for", value: "2d 8h 4m" }, { label: "Firmware", value: "V100R019C105B629" }]} />
+            </Card>
+            <NotificationItem
+              more={false}
+              leading={<><Avatar name="Laptop" size="lg" /><StatusDot tone="online" ring label="Online" /></>}
+              title="laptop"
+              titleAdornment={<Badge tone="accent">You</Badge>}
+              subtitle="192.168.1.4 · Wi-Fi"
+            >
+              <Button variant="danger-soft" fullWidth>Block</Button>
+            </NotificationItem>
+            <Card>
+              <StatusBanner tone="warn" icon="alert" title="Wi-Fi will drop" detail="The router restarts. It takes about 2 minutes." />
+            </Card>
           </div>
         </Section>
 

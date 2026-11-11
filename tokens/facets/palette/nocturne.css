@@ -1,0 +1,61 @@
+/* Palette · nocturne — from refs/003-lens-glass (the app's default Lens theme).
+   Indigo night, lavender accent, one warm bead as the highlight. Dark. */
+[data-palette="nocturne"] {
+  color-scheme: dark;
+
+  --ds-bg-canvas: #05061c;
+  --ds-bg-app: #0e0a30;
+  --ds-bg-surface: #1a1546;
+  --ds-bg-sunken: rgba(255, 255, 255, 0.08);
+  --ds-bg-hover: rgba(255, 255, 255, 0.12);
+  --ds-bg-inverse: #f7f5ff;
+  --ds-bg-accent: #b6a9ff;
+  --ds-bg-accent-hover: #d9d2ff;
+  --ds-bg-accent-soft: rgba(170, 155, 255, 0.2);
+  --ds-bg-accent-subtle: rgba(150, 130, 255, 0.1);
+  --ds-bg-success: #6fe0b0;
+  --ds-bg-success-soft: rgba(96, 220, 170, 0.18);
+  --ds-bg-danger: #c93458;
+  --ds-bg-danger-soft: rgba(255, 110, 140, 0.12);
+  --ds-bg-warn-soft: rgba(255, 200, 90, 0.15);
+
+  --ds-text-primary: #f7f5ff;
+  --ds-text-secondary: #d3cff0;
+  --ds-text-muted: #928eb4;
+  --ds-text-inverse: #05061c;
+  --ds-text-on-accent: #17113f;
+  --ds-text-accent: #cbc2ff;
+  --ds-text-success: #86e8c0;
+  --ds-text-danger: #ffa3b6;
+  --ds-text-on-danger: #ffffff;
+  --ds-text-warn: #ffdc96;
+
+  --ds-border-subtle: rgba(255, 255, 255, 0.1);
+  --ds-border-default: rgba(255, 255, 255, 0.24);
+  --ds-border-dashed: rgba(150, 130, 255, 0.5);
+  --ds-border-focus: #cbc2ff;
+
+  --ds-status-online: #6fe0b0;
+  --ds-status-new: #6fe0b0;
+  --ds-status-attention: #f6c04d;
+  --ds-chart-track: rgba(255, 255, 255, 0.1);
+
+  --ds-bg-selected: var(--ds-bg-accent);
+  --ds-text-on-selected: var(--ds-text-on-accent);
+  --ds-bg-highlight: #ffb37c;
+  --ds-text-on-highlight: #17113f;
+  --ds-ink: #17113f;
+  --ds-promo-cta-bg: #17113f;
+  --ds-promo-cta-fg: #ffffff;
+
+  /* Light physics consumed by depth facets; --ds-glass is the body colour of a pane */
+  --ds-light: rgba(255, 255, 255, 0.14);
+  --ds-shade: rgba(4, 2, 26, 0.95);
+  --ds-glass: #161142;
+
+  /* Wall: the reference's sky and its two glows, without the sun, rings and folds */
+  --ds-wall:
+    radial-gradient(ellipse 92% 43% at 77% 13%, rgba(122, 85, 255, 0.66) 0%, rgba(90, 61, 240, 0.22) 45%, rgba(90, 61, 240, 0) 100%),
+    radial-gradient(ellipse 92% 43% at 8% 103%, rgba(255, 95, 154, 0.42) 0%, rgba(255, 79, 176, 0.12) 60%, rgba(255, 79, 176, 0) 100%),
+    linear-gradient(180deg, #05061c 0%, #0f0d44 40%, #24115e 76%, #43166a 100%);
+}

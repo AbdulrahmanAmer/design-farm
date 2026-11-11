@@ -21,7 +21,7 @@
       "file": "refs/003-lens-glass/board.html",
       "origin": "Original concept by Claude Fable 5.2 for the owner's router app (D:\\dg8045-cli/docs/ui/concepts/A-optical). Own work.",
       "harvested": "2026-11-11",
-      "state": "banked, not yet split into facets"
+      "state": "split into facets and components; rebuilt as playground page #router; browser check pending"
     },
     {
       "id": "004-quiet-glass",
@@ -36,17 +36,23 @@
     "palette": [
       { "id": "violet", "ref": "001-planify-dashboard" },
       { "id": "violet-night", "ref": "001-planify-dashboard", "derived": true },
-      { "id": "cobalt-signal", "ref": "002-soft-widgets" }
+      { "id": "cobalt-signal", "ref": "002-soft-widgets" },
+      { "id": "nocturne", "ref": "003-lens-glass" },
+      { "id": "daybreak", "ref": "003-lens-glass" },
+      { "id": "tide", "ref": "003-lens-glass" },
+      { "id": "ember", "ref": "003-lens-glass" }
     ],
     "depth": [
       { "id": "lifted", "ref": "001-planify-dashboard" },
       { "id": "neumorphic", "ref": "002-soft-widgets" },
-      { "id": "flat", "derived": true }
+      { "id": "flat", "derived": true },
+      { "id": "glass", "ref": "003-lens-glass" }
     ],
     "shape": [
       { "id": "rounded", "ref": "001-planify-dashboard" },
       { "id": "soft", "ref": "002-soft-widgets" },
-      { "id": "crisp", "derived": true }
+      { "id": "crisp", "derived": true },
+      { "id": "capsule", "ref": "003-lens-glass" }
     ],
     "type": [
       { "id": "urbanist", "ref": "001-planify-dashboard" },
@@ -62,15 +68,36 @@
   "recipes": {
     "planify-light": { "palette": "violet", "depth": "lifted", "shape": "rounded", "type": "urbanist", "density": "comfortable" },
     "planify-dark": { "palette": "violet-night", "depth": "lifted", "shape": "rounded", "type": "urbanist", "density": "comfortable" },
-    "soft-cobalt": { "palette": "cobalt-signal", "depth": "neumorphic", "shape": "soft", "type": "manrope", "density": "comfortable" }
+    "soft-cobalt": { "palette": "cobalt-signal", "depth": "neumorphic", "shape": "soft", "type": "manrope", "density": "comfortable" },
+    "lens-nocturne": { "palette": "nocturne", "depth": "glass", "shape": "capsule", "type": "system", "density": "roomy" },
+    "lens-daybreak": { "palette": "daybreak", "depth": "glass", "shape": "capsule", "type": "system", "density": "roomy" },
+    "lens-tide": { "palette": "tide", "depth": "glass", "shape": "capsule", "type": "system", "density": "roomy" },
+    "lens-ember": { "palette": "ember", "depth": "glass", "shape": "capsule", "type": "system", "density": "roomy" }
   },
+  "recipeRefs": {
+    "planify-light": "001-planify-dashboard",
+    "planify-dark": "001-planify-dashboard",
+    "soft-cobalt": "002-soft-widgets",
+    "lens-nocturne": "003-lens-glass",
+    "lens-daybreak": "003-lens-glass",
+    "lens-tide": "003-lens-glass",
+    "lens-ember": "003-lens-glass"
+  },
+  "roles": [
+    { "id": "--ds-glass", "axis": "palette", "ref": "003-lens-glass", "note": "body colour of a translucent pane; every palette sets it, glass depths set the alpha" },
+    { "id": "--ds-wall", "axis": "palette", "ref": "003-lens-glass", "note": "optional background-image layers over the canvas; default none in tokens/base.css" },
+    { "id": "--ds-bg-danger", "axis": "palette", "ref": "003-lens-glass" },
+    { "id": "--ds-text-on-danger", "axis": "palette", "ref": "003-lens-glass" },
+    { "id": "--ds-text-warn", "axis": "palette", "ref": "003-lens-glass" },
+    { "id": "--ds-bg-warn-soft", "axis": "palette", "ref": "003-lens-glass" }
+  ],
   "components": [
     { "name": "Icon", "file": "ui/components/primitives/Icon.tsx", "layer": "primitive", "ref": "001-planify-dashboard" },
-    { "name": "Button", "file": "ui/components/primitives/Button.tsx", "layer": "primitive", "ref": "001-planify-dashboard", "variants": ["primary", "inverse", "soft", "ghost", "dashed"] },
+    { "name": "Button", "file": "ui/components/primitives/Button.tsx", "layer": "primitive", "ref": "001-planify-dashboard", "variants": ["primary", "inverse", "soft", "ghost", "dashed", "danger", "danger-soft"], "variantRefs": { "danger": "003-lens-glass", "danger-soft": "003-lens-glass" } },
     { "name": "IconButton", "file": "ui/components/primitives/Button.tsx", "layer": "primitive", "ref": "001-planify-dashboard", "variants": ["ghost", "soft", "surface", "accent"] },
-    { "name": "Badge", "file": "ui/components/primitives/Badge.tsx", "layer": "primitive", "ref": "001-planify-dashboard" },
+    { "name": "Badge", "file": "ui/components/primitives/Badge.tsx", "layer": "primitive", "ref": "001-planify-dashboard", "variants": ["accent", "success", "danger", "warn", "neutral"], "variantRefs": { "warn": "003-lens-glass" } },
     { "name": "StatusDot", "file": "ui/components/primitives/Badge.tsx", "layer": "primitive", "ref": "001-planify-dashboard" },
-    { "name": "Avatar", "file": "ui/components/primitives/Avatar.tsx", "layer": "primitive", "ref": "001-planify-dashboard" },
+    { "name": "Avatar", "file": "ui/components/primitives/Avatar.tsx", "layer": "primitive", "ref": "001-planify-dashboard", "variants": ["xs", "sm", "md", "lg"], "variantRefs": { "lg": "003-lens-glass" } },
     { "name": "AvatarGroup", "file": "ui/components/primitives/Avatar.tsx", "layer": "primitive", "ref": "001-planify-dashboard" },
     { "name": "SegmentedControl", "file": "ui/components/primitives/SegmentedControl.tsx", "layer": "primitive", "ref": "001-planify-dashboard", "variants": ["filled", "plain"] },
     { "name": "SearchInput", "file": "ui/components/primitives/Inputs.tsx", "layer": "primitive", "ref": "001-planify-dashboard" },
@@ -82,13 +109,13 @@
     { "name": "ProgressBar", "file": "ui/components/primitives/Progress.tsx", "layer": "primitive", "ref": "001-planify-dashboard" },
     { "name": "ProgressRing", "file": "ui/components/primitives/Progress.tsx", "layer": "primitive", "ref": "001-planify-dashboard" },
     { "name": "AppShell", "file": "ui/components/navigation/Navigation.tsx", "layer": "layout", "ref": "001-planify-dashboard" },
-    { "name": "TopBar", "file": "ui/components/navigation/Navigation.tsx", "layer": "layout", "ref": "001-planify-dashboard" },
-    { "name": "NavTabs", "file": "ui/components/navigation/Navigation.tsx", "layer": "navigation", "ref": "001-planify-dashboard" },
+    { "name": "TopBar", "file": "ui/components/navigation/Navigation.tsx", "layer": "layout", "ref": "001-planify-dashboard", "variants": ["plain", "capsule"], "variantRefs": { "capsule": "003-lens-glass" } },
+    { "name": "NavTabs", "file": "ui/components/navigation/Navigation.tsx", "layer": "navigation", "ref": "001-planify-dashboard", "variants": ["underline", "capsule"], "variantRefs": { "capsule": "003-lens-glass" } },
     { "name": "SideRail", "file": "ui/components/navigation/Navigation.tsx", "layer": "navigation", "ref": "001-planify-dashboard" },
     { "name": "Greeting", "file": "ui/components/widgets/Hero.tsx", "layer": "widget", "ref": "001-planify-dashboard" },
     { "name": "FeatureCard", "file": "ui/components/widgets/Hero.tsx", "layer": "widget", "ref": "001-planify-dashboard" },
     { "name": "CreateTile", "file": "ui/components/widgets/Hero.tsx", "layer": "widget", "ref": "001-planify-dashboard", "variants": ["square", "row"] },
-    { "name": "NotificationItem", "file": "ui/components/widgets/Notifications.tsx", "layer": "widget", "ref": "001-planify-dashboard" },
+    { "name": "NotificationItem", "file": "ui/components/widgets/Notifications.tsx", "layer": "widget", "ref": "001-planify-dashboard", "variants": ["resting", "raised", "leading"], "variantRefs": { "leading": "003-lens-glass" } },
     { "name": "SwipeActions", "file": "ui/components/widgets/Notifications.tsx", "layer": "widget", "ref": "001-planify-dashboard" },
     { "name": "AssignmentCard", "file": "ui/components/widgets/Assignment.tsx", "layer": "widget", "ref": "001-planify-dashboard" },
     { "name": "CalendarCard", "file": "ui/components/widgets/Calendar.tsx", "layer": "widget", "ref": "001-planify-dashboard" },
@@ -112,6 +139,10 @@
     { "name": "MusicPlayer", "file": "ui/components/widgets/Media.tsx", "layer": "widget", "ref": "002-soft-widgets" },
     { "name": "VerticalMeter", "file": "ui/components/widgets/Meters.tsx", "layer": "widget", "ref": "002-soft-widgets" },
     { "name": "MeterGroup", "file": "ui/components/widgets/Meters.tsx", "layer": "widget", "ref": "002-soft-widgets" },
+    { "name": "StatusBanner", "file": "ui/components/widgets/Status.tsx", "layer": "widget", "ref": "003-lens-glass", "variants": ["success", "danger", "warn", "accent", "neutral"] },
+    { "name": "ReadoutGroup", "file": "ui/components/widgets/Status.tsx", "layer": "widget", "ref": "003-lens-glass" },
+    { "name": "Readout", "file": "ui/components/widgets/Status.tsx", "layer": "widget", "ref": "003-lens-glass" },
+    { "name": "KeyValueList", "file": "ui/components/widgets/Status.tsx", "layer": "widget", "ref": "003-lens-glass" },
     { "name": "Illustrations", "file": "ui/components/illustrations/Illustrations.tsx", "layer": "illustration", "ref": "001-planify-dashboard" }
   ]
 }
