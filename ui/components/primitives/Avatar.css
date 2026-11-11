@@ -11,6 +11,7 @@
 .ds-avatar--xs { width: 18px; height: 18px; font-size: 8px; }
 .ds-avatar--sm { width: 24px; height: 24px; font-size: 9px; }
 .ds-avatar--md { width: 32px; height: 32px; font-size: var(--ds-text-2xs); }
+.ds-avatar--lg { width: 40px; height: 40px; font-size: var(--ds-text-md); }
 
 .ds-avatar-group { display: inline-flex; align-items: center; }
 .ds-avatar-group > .ds-avatar { box-shadow: 0 0 0 2px var(--ds-bg-surface); }

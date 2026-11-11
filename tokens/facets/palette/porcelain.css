@@ -1,0 +1,60 @@
+/* Palette · porcelain — from refs/004-quiet-glass (the day theme of the Quiet family).
+   Warm white porcelain, one cobalt accent, a slow turn of blue on the wall. Light. */
+[data-palette="porcelain"] {
+  color-scheme: light;
+
+  --ds-bg-canvas: #f3f1ec;
+  --ds-bg-app: #f7f6f2;
+  --ds-bg-surface: #fbfaf7;
+  --ds-bg-sunken: rgba(19, 25, 34, 0.045);
+  --ds-bg-hover: rgba(19, 25, 34, 0.07);
+  --ds-bg-inverse: #131922;
+  --ds-bg-accent: #1e3f9e;
+  --ds-bg-accent-hover: #1a3686;
+  --ds-bg-accent-soft: rgba(30, 63, 158, 0.1);
+  --ds-bg-accent-subtle: rgba(30, 63, 158, 0.06);
+  --ds-bg-success: #2e9d6c;
+  --ds-bg-success-soft: rgba(23, 113, 75, 0.11);
+  --ds-bg-danger: #a52437;
+  --ds-bg-danger-soft: rgba(173, 42, 59, 0.09);
+  --ds-bg-warn-soft: rgba(190, 128, 20, 0.13);
+
+  --ds-text-primary: #131922;
+  --ds-text-secondary: #434d5a;
+  --ds-text-muted: #636c78;
+  --ds-text-inverse: #f3f1ec;
+  --ds-text-on-accent: #ffffff;
+  --ds-text-accent: #1e3f9e;
+  --ds-text-success: #12613f;
+  --ds-text-danger: #a52437;
+  --ds-text-on-danger: #ffffff;
+  --ds-text-warn: #6e4100;
+
+  --ds-border-subtle: rgba(19, 25, 34, 0.1);
+  --ds-border-default: rgba(19, 25, 34, 0.2);
+  --ds-border-dashed: rgba(30, 63, 158, 0.4);
+  --ds-border-focus: #1e3f9e;
+
+  --ds-status-online: #2e9d6c;
+  --ds-status-new: #2e9d6c;
+  --ds-status-attention: #be8014;
+  --ds-chart-track: rgba(19, 25, 34, 0.1);
+
+  --ds-bg-selected: var(--ds-bg-accent);
+  --ds-text-on-selected: var(--ds-text-on-accent);
+  --ds-bg-highlight: #be8014;
+  --ds-text-on-highlight: #131922;
+  --ds-ink: #131922;
+  --ds-promo-cta-bg: #131922;
+  --ds-promo-cta-fg: #ffffff;
+
+  --ds-light: rgba(255, 255, 255, 0.95);
+  --ds-shade: rgba(52, 68, 100, 0.6);
+  --ds-glass: #ffffff;
+
+  /* Wall: the reference's two gradients (its engraved rings stay in the reference), the turn
+     of colour at x0.5 so that primary and secondary text hold 4.5:1 anywhere on the bare wall */
+  --ds-wall:
+    radial-gradient(ellipse 96% 50% at 2% 27%, rgba(30, 72, 190, 0.31) 0%, rgba(84, 124, 214, 0.17) 34%, rgba(160, 184, 230, 0) 76%),
+    linear-gradient(170deg, #f8f6f1 0%, #efede8 50%, #e1e5ec 100%);
+}

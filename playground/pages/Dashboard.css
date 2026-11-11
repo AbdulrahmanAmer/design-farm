@@ -1,9 +1,8 @@
 .demo-canvas {
   min-height: 100vh;
   padding: 56px 48px 72px;
-  background:
-    radial-gradient(1200px 500px at 85% -10%, rgba(255, 255, 255, 0.7), transparent 60%),
-    var(--ds-bg-canvas);
+  /* only the highlight is painted here: the body's canvas colour and wall show through */
+  background: radial-gradient(1200px 500px at 85% -10%, rgba(255, 255, 255, 0.7), transparent 60%);
 }
 .demo-canvas > .ds-shell { max-width: 1480px; margin: 0 auto; }
 

@@ -5,6 +5,7 @@ import { Mixer, recipeName } from "./Mixer";
 import { Board } from "./pages/Board";
 import { Dashboard } from "./pages/Dashboard";
 import { Gallery } from "./pages/Gallery";
+import { Router } from "./pages/Router";
 import { themeRecipe, type Theme } from "./pages/data";
 
 function useHashRoute() {
@@ -20,6 +21,7 @@ function useHashRoute() {
 const routes = [
   { hash: "", label: "Dashboard" },
   { hash: "#board", label: "Board" },
+  { hash: "#router", label: "Router" },
   { hash: "#components", label: "Components" },
 ];
 
@@ -35,10 +37,13 @@ function DemoNav({ route }: { route: string }) {
   );
 }
 
+/** The recipe a page opens in when the URL names none: each page in its own reference's look. */
+const homeRecipe: Record<string, string> = { "#board": "soft-cobalt", "#router": "lens-nocturne" };
+
 /** ?recipe=<name> picks a preset; ?palette=…&depth=… override single facets (used by tools/shoot.mjs). */
 function initialRecipe(): Recipe {
   const params = new URLSearchParams(window.location.search);
-  const base = recipes[params.get("recipe") ?? ""] ?? recipes[window.location.hash === "#board" ? "soft-cobalt" : "planify-light"];
+  const base = recipes[params.get("recipe") ?? ""] ?? recipes[homeRecipe[window.location.hash] ?? "planify-light"];
   const next = { ...base };
   for (const axis of facetAxes) {
     const v = params.get(axis);
@@ -64,6 +69,8 @@ function App() {
       <Gallery theme={theme} onThemeChange={onThemeChange} />
     ) : route === "#board" ? (
       <Board theme={theme} onThemeChange={onThemeChange} />
+    ) : route === "#router" ? (
+      <Router look={name?.startsWith("quiet-") ? "quiet" : "lens"} />
     ) : (
       <Dashboard theme={theme} onThemeChange={onThemeChange} />
     );

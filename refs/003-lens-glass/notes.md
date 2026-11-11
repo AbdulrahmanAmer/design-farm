@@ -1,10 +1,144 @@
-# 003-lens-glass: Lens: optical liquid glass (router app, direction A)
+# 003 · Lens: optical liquid glass (router app, direction A)
 
-- Origin: original concept made for the owner's router phone app by Claude Fable 5.2 on 2026-11-11. Own work, not a third-party reference.
-- State: Built into the router phone app (D:\dg8045-cli, commit b7a1541): themes Nocturne, Daybreak, Tide, Ember; logo mark Bead.
-- Banked: 2026-11-11, mechanically (files and notes only). NOT harvested into facets or components yet: no palette, depth or component here has been split out or checked in the Mixer.
-- Files here: board.html, board.png, contrast-check.html, contrast-check.png, frame-devices-nocturne.png, frame-home-daybreak.png, frame-home-ember.png, frame-home-nocturne.png, frame-home-tide.png, frame-sheet-nocturne.png, logo-1-mono.svg, logo-1.svg, logo-2-mono.svg, logo-2.svg, logo-3-mono.svg, logo-3.svg, logo-sheet.html, logo-sheet.png; source/ holds the app's own lens.css, theme.js, wide.css (role tokens are --ds-*).
-- To harvest later: follow .claude/skills/harvest/SKILL.md; start from the theme token blocks in source/lens.css.
+Dark and light glass themes for a phone app that runs a home router: a coloured wall, a few lit panes on
+it, one solid bead. The app itself bends its backdrop with an SVG lens; the farm keeps the look as paint.
+
+- Origin: own work. Concept by Claude Fable 5.2 for the owner's router app, 2026-11-11; built into the app
+  (D:\dg8045-cli, commit b7a1541) as themes Nocturne, Daybreak, Tide, Ember with the logo mark Bead.
+- Harvested: 2026-11-11, from the theme blocks in `source/lens.css` and the frames in this folder.
+- State: split into facets and components and rebuilt as the playground page `#router`. `tsc`, `npm run build`
+  and the contrast figures below are done. NOT done: no browser has rendered any of it (see the end).
+- Files here: `board.html`, `contrast-check.html`, `logo-sheet.html`, `logo-*.svg`, `source/` (the app's own
+  `lens.css`, `theme.js`, `wide.css`); the PNG frames stay local (gitignored). The concept notes follow below.
+
+## Measured (`tools/palette.py`, frames `frame-home-<theme>.png`, 828 x 1736)
+
+The tool reports exact fills in steps of 4 to 8, so a match within that step counts as equal.
+
+| what, crop | Nocturne | Daybreak | Tide | Ember |
+|---|---|---|---|---|
+| largest share of the whole frame | `#181248` 23.9% | `#fbf0f5` 12.9% | `#082c36` 20.7% | `#341019` 21.0% |
+| frost pane, `250,670,400,60` | `#171145` | `#fefbfb` | `#062a36` | `#330f19` |
+| the bead (active tab), `74,1590,30,60` | `#c8c0ff` | `#5448e0` | `#90f4e8` | `#ffd098` |
+| glass over the wall, `640,400,100,60` | `#341868` | `#fcf2f4` | `#004048` | `#681008` |
+
+| role | source token | shipped | why it differs |
+|---|---|---|---|
+| `--ds-glass` (pane body) | frost `rgba(22,17,66,.9)` / white `.84` / `rgba(5,40,52,.9)` / `rgba(48,14,24,.9)` | `#161142` / `#ffffff` / `#052834` / `#300e18` | the colour without its alpha; the depth facet sets the alpha (88%). Over the wall this lands on the measured pane within the tool's step |
+| `--ds-bg-accent`, `-hover` | accent / accent-hi | the same values | the farm bead is flat accent; the source bead is a hi-to-accent gradient, which is why the frame reads lighter |
+| canvas, surface, text primary / secondary / accent, success, danger, warn, soft fills, borders | as in `source/lens.css` | the same values | |
+| `--ds-bg-app` | none | `#0e0a30` / `#fbf8ff` / `#021a24` / `#1e060c` | the source's glass tint colour made solid, for depths that draw an app frame |
+| `--ds-text-muted` | equal to secondary | `#928eb4` / `#6f6d8c` / `#83a7ae` / `#b28f8c` | the farm needs a third text step; each holds 4.5:1 or more on the solid surface |
+| `--ds-bg-success` | none | the source's `--ds-status-online` | |
+| `--ds-bg-highlight` | `--logo-bead` | `#ffb37c` / `#ff7a5c` / `#ffb199` / `#ffd166` | the one warm bead becomes the highlight tone |
+| `--ds-light` | `--ds-frost-hi` | white `.14` (dark), `.95` (Daybreak) | |
+| `--ds-shade` | an `r, g, b` triplet | the same colour at `.95` (dark), `.60` (Daybreak) | light palettes keep the farm's shadow strength (violet is `.55`), so Daybreak's shadows are about a third lighter than the source |
+| `--ds-wall` | about 5 KB of inline SVG per theme | the SVG's sky gradient and its two glows, as CSS gradients | see Deviations |
+
+## Facets contributed
+
+- palette `nocturne`, `daybreak`, `tide`, `ember`, each with every role of `violet.css`.
+- depth `glass`: surfaces are the palette's `--ds-glass` at 88%. An ordinary card gets a lit top line and a
+  hairline; a raised one the full edge (specular top line, hairline, shade pooled low, glow high) and a
+  two-layer drop shadow; wells are etched; the selected thing is a lit bead. The app frame is clear and casts
+  no shadow, so cards sit straight on the canvas. No `backdrop-filter` anywhere.
+- shape `capsule`: xs 8, sm 14, md 26, lg 16, xl 24, 2xl 32. Controls are capsules (measured 26 px on 52 px
+  buttons, 28 px on 56 px bars); cards stay rounded rectangles.
+- type: reused `system` (the app uses the platform face). density: reused `roomy` (48 px controls; the app's
+  are 52 px and its rows 52 to 54 px).
+- New roles, with a value in every palette: `--ds-glass` (pane body colour), `--ds-bg-danger`,
+  `--ds-text-on-danger`, `--ds-text-warn`, `--ds-bg-warn-soft`. Optional, default `none` in `tokens/base.css`:
+  `--ds-wall`, background layers that the body paints over the canvas colour and holds still.
+
+Recipes: `lens-nocturne`, `lens-daybreak`, `lens-tide`, `lens-ember` (palette + `glass` + `capsule` + `system` + `roomy`).
+
+## Components
+
+Reused as they are: `Card` (hero = elevation 2, radius 2xl; sheet = elevation 3; the plain line = tone
+sunken), `CardHeader`, `Button` soft and ghost, `StatusDot`, `SideRail` (the navigation on a wide screen,
+restyled by the depth's rail roles), `Icon`.
+
+Variants added to existing components:
+
+| component | variant | reference block |
+|---|---|---|
+| `NavTabs` | `variant="capsule"`: stacked icon + label tabs in one bar, in the rail's colours | the navigation capsule and its bead |
+| `TopBar` | `variant="capsule"`: the header as its own raised bar | the top bar |
+| `NotificationItem` | `leading` (entity row: a visual beside the text, the body full width) and `more={false}` | a device card |
+| `Button` | `danger`, `danger-soft` | Restart; Block and "Restart the router" |
+| `Badge` | tone `warn` | "Wi-Fi will drop" |
+| `Avatar` | size `lg` (40 px) | the device initial |
+| `Icon` | `home`, `devices`, `wifi`, `router`, `refresh`, `logout`, `power`, `check`, `alert`, `arrowDown`, `arrowUp` | |
+
+New, because nothing in the farm did the job (`ui/components/widgets/Status.tsx`):
+
+- `StatusBanner`: the state in words beside a tinted icon disc ("Internet is working"). `role="status"`.
+- `ReadoutGroup` + `Readout`: measured figures side by side, as a definition list (Down 5.8 MB/s, Up 0.6 MB/s).
+  `StatCard` is a progress summary with a ring and an action: a different job.
+- `KeyValueList`: facts as label and value rows (Devices, Router on for, Firmware).
+
+Page: `playground/pages/Router.tsx`, route `#router`, opens in `lens-nocturne`. Home, Devices and the restart
+confirmation sit side by side on a wide screen and stack on a phone; `SideRail` when wide, capsule `NavTabs`
+when narrow.
+
+## Contrast, computed from the token files
+
+WCAG ratios; each is the lowest over every sample of the wall on a 390 x 844 and a 1440 x 900 grid.
+
+| lowest ratio | Nocturne | Daybreak | Tide | Ember |
+|---|---|---|---|---|
+| primary / secondary text on the bare wall | 6.82 / 4.89 | 11.16 / 6.58 | 5.77 / 4.52 | 6.28 / 4.76 |
+| muted text on a pane (the lowest text on any surface) | 5.26 | 4.71 | 5.39 | 5.49 |
+| any other text on a pane or on a soft fill | 6.85 | 6.53 | 6.59 | 7.02 |
+| text on its filled control (accent, danger, selected, highlight) | 5.10 | 5.36 | 5.10 | 5.10 |
+
+## Deviations (deliberate)
+
+- No lens, no blur. The owner's direction for the farm is no `backdrop-filter`; the SVG displacement filter,
+  the tone map and the 1.25 px gradient rim stay in `source/lens.css` for the phone app. A farm pane is the
+  app's own "solid" and "frost" paths with the glass edge kept as box-shadows.
+- The wall is calmer: sky and two glows only. The hard-edged sun, the signal rings, the silk folds and the
+  lens ghosts are app art and stay in `board.html`. Glows are scaled until primary and secondary text hold
+  4.5:1 anywhere on the bare wall: Tide x0.7; Ember x0.4 with its sky pulled 20% toward the canvas (the
+  source sky ends in an orange that only tone-mapped glass could sit on); Nocturne and Daybreak unchanged.
+- No coloured glow under the primary button or the bead: a neutral shadow and a lit top edge instead.
+- The bead is flat accent, not a gradient. Device avatars are the farm's `Avatar` (round, tinted by name),
+  not the app's sunken tiles. Rail items show icons only.
+- The sheet is drawn at rest as a card in the page, not as a modal: no scrim, no slide.
+- The logos (Bead and the two others) are the app's brand and were not made into components.
+
+## Browser check, 2026-11-11
+
+Headless Edge driven over the DevTools protocol with a real viewport override, on the built playground (`npm run build`
+of this branch). Frames are in this folder (ignored by git): `verify-2026-11-11.png` (`lens-nocturne`, 390 px),
+`verify-2026-11-11-router-sheet.png` (all eight recipes of 003 and 004), `verify-2026-11-11-mix-sheet.png`.
+
+- `#router`, the four lens recipes at 360, 390 and 480 px, 2 dppx: the page cannot scroll sideways (scroll width equals
+  client width), no text ends past the screen edge, no script error. On the sheet the panes hold over each wall and
+  figures and labels read in all four palettes.
+- Mixed with the older facets, ten combinations on `/`, `#board` and `#components` at 1280 px and again at 390 px
+  (`glass` + `capsule` on violet, violet-night and cobalt-signal; `capsule` under `lifted`, `neumorphic` and `flat`; the
+  four new palettes under those three depths): all render, no script error, none scrolls sideways at 390 px.
+- Found: `/` (the dashboard) scrolls sideways at 1280 px in every combination tried on it (31 px with `comfortable`,
+  118 px with `roomy`; "Add new board" ends past the edge). `#board` and `#components` do not. By the diff this is not
+  from this harvest: on the dashboard it changes only a background, `capsule` changes only radii, and no density file
+  changed. NOT measured: the same page with the facets from before the harvest (the browser lock refused that run for
+  low memory). Measure `/?palette=violet&depth=lifted&shape=rounded&type=urbanist&density=comfortable` at 1280 px, then
+  let the dashboard's top bar wrap.
+- Found: at 390 px the playground's Mixer pill covers the third tab of the capsule `NavTabs`. Playground chrome only.
+- A frame taken earlier the same day with a 414 px window showed the page cut off on the right. That was the capture
+  (headless Edge does not lay out that narrow by window size alone); the frame was replaced.
+
+## Not verified
+
+The check above measured overflow and errors and looked at reduced sheets; nobody has yet compared the pages at full
+size with the frames in this folder. The list below is the harvest's own, kept as written. On the day of the harvest
+no browser or dev server could be started
+on this laptop. Left to do, in a browser: `npm run dev`, open `/?recipe=lens-nocturne#router` and the three
+other lens recipes beside the frames in this folder; then try `glass` and `capsule` in the Mixer against the
+older palettes and depths, and the four new palettes under `lifted`, `neumorphic` and `flat`, on `/`, `#board`
+and `#components`. Look first at: the translucent panes over each wall, the Mixer's palette row now that it
+wraps, the capsule `NavTabs` at 390 px, the `SideRail` in solid glass.
 
 ---
 

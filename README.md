@@ -53,15 +53,20 @@ applyRecipe(recipes["soft-cobalt"]);                         // or any { palette
 
 | Axis | Options | Roles it sets |
 |---|---|---|
-| palette | `violet` (001) · `violet-night` (derived) · `cobalt-signal` (002) | every colour role, selection/highlight, `--ds-ink`, light physics `--ds-light` / `--ds-shade` |
-| depth | `lifted` (001) · `neumorphic` (002) · `flat` (derived) | `--ds-shadow-0…3`, `-frame`, `-accent`, `-inset(-sm)`, `-control`, `-tile`, `-selected`, `--ds-filter-1/2` (drop-shadow for SVG shapes), `--ds-track-size`, `--ds-rail-*` |
-| shape | `rounded` (001) · `soft` (002) · `crisp` (derived) | `--ds-radius-xs…2xl` |
+| palette | `violet` (001) · `violet-night` (derived) · `cobalt-signal` (002) · `nocturne` · `daybreak` · `tide` · `ember` (003) · `ink` · `porcelain` · `ember-quiet` · `celadon` (004) | every colour role (incl. danger and warn), selection/highlight, `--ds-ink`, light physics `--ds-light` / `--ds-shade`, pane body `--ds-glass`, and optionally a wall `--ds-wall` (gradient layers the body paints over the canvas) |
+| depth | `lifted` (001) · `neumorphic` (002) · `flat` (derived) · `glass` (003) · `glass-still` (004) | `--ds-shadow-0…3`, `-frame`, `-accent`, `-inset(-sm)`, `-control`, `-tile`, `-selected`, `--ds-filter-1/2` (drop-shadow for SVG shapes), `--ds-track-size`, `--ds-rail-*`; a depth may also re-map surfaces (`glass`, `glass-still`: translucent panes, no app frame) |
+| shape | `rounded` (001) · `soft` (002) · `crisp` (derived) · `capsule` (003, reused by 004) | `--ds-radius-xs…2xl` |
 | type | `urbanist` (001) · `manrope` (002) · `system` (derived) | `--ds-font-sans`, `--ds-font-display` |
 | density | `compact` ×0.8 · `comfortable` ×1 · `roomy` ×1.2 | `--ds-density`, which scales every `--ds-space-*` and control height |
 
-3 × 3 × 3 × 3 × 3 = **243 looks** from two references. Named recipes: `planify-light`, `planify-dark`, `soft-cobalt`.
+11 × 5 × 4 × 3 × 3 = **1,980 looks** from four references. Named recipes: `planify-light`, `planify-dark`, `soft-cobalt`,
+`lens-nocturne`, `lens-daybreak`, `lens-tide`, `lens-ember`, `quiet-ink`, `quiet-porcelain`, `quiet-ember`, `quiet-celadon`.
 
-Base scales (all recipes): type 11 / 12 / 13 / 14 / 16 / 20 / 26 / 40 · spacing on a 4px grid × density ·
+The glass facets are paint only: no `backdrop-filter`. `glass` (003) is the lit one: specular edges, a solid bead for
+the selected thing. `glass-still` (004) is the quiet one: hairline panes that cast nothing, a tinted hairline for the
+selected thing. Neither has been checked in a browser yet (see the notes in `refs/003-lens-glass` and `refs/004-quiet-glass`).
+
+Base scales (all recipes): type 11 / 12 / 13 / 14 / 16 / 20 / 26 / 40 · weights 300 (large figures) / 400 / 500 / 600 / 700 · spacing on a 4px grid × density ·
 controls 28 / 36 / 40 × density.
 
 ## Component map
@@ -71,11 +76,11 @@ controls 28 / 36 / 40 × density.
 | Component | Key props | First seen as (ref 001) |
 |---|---|---|
 | `Icon` | `name`, `size`, `filled`, `label?` | every icon |
-| `Button` | `variant: primary \| inverse \| soft \| ghost \| dashed`, `size`, `leadingIcon`, `trailing` | Accept invite · Add new board · Reschedule · Edit/Share/Clear · Export data + `xls` |
+| `Button` | `variant: primary \| inverse \| soft \| surface \| ghost \| dashed \| danger \| danger-soft`, `size`, `leadingIcon`, `trailing` | Accept invite · Add new board · Reschedule · Edit/Share/Clear · Export data + `xls` · Restart / Block (ref 003) · Refresh as a pane (ref 004) |
 | `IconButton` | `icon`, `label` (required), `variant: ghost \| soft \| surface \| accent`, `dot` | bell, gear, `…`, calendar pager |
-| `Badge` | `tone: accent \| success \| danger \| neutral`, `variant: solid \| soft`, `size: xs \| sm \| md` | High · Package design · Motion design · NEW · xls |
+| `Badge` | `tone: accent \| success \| danger \| warn \| neutral`, `variant: solid \| soft`, `size: xs \| sm \| md` | High · Package design · Motion design · NEW · xls · "Wi-Fi will drop" (ref 003) |
 | `StatusDot` | `tone`, `ring` | green "live" dot, amber/green rail dots |
-| `Avatar`, `AvatarGroup` | `name`, `src?` / `people`, `max`, `onAdd` | Rachel Lee, Today-tasks team + "+" |
+| `Avatar`, `AvatarGroup` | `name`, `src?`, `size: xs \| sm \| md \| lg` / `people`, `max`, `onAdd` | Rachel Lee, Today-tasks team + "+" |
 | `SegmentedControl` | `options`, `value`, `onChange`, `variant: filled \| plain` | Light/Dark switch, list/grid/board view, Mixer axes |
 | `SearchInput`, `TextField` | native input props | "Search or type command", quick-reply field |
 | `MetaItem`, `DottedRule` | `icon` | "Sat, 10 May", "11 AM – 11:45 AM", calendar separators |
@@ -87,8 +92,8 @@ controls 28 / 36 / 40 × density.
 | Component | Notes |
 |---|---|
 | `AppShell` | Rounded frame on the canvas: rail column plus header and main content |
-| `TopBar` | Three slots (`start`, `center`, `end`) |
-| `NavTabs` | Icon + label links; the current link gets an underline and `aria-current="page"` |
+| `TopBar` | Three slots (`start`, `center`, `end`). `variant="capsule"` (ref 003) makes it its own raised bar, for layouts with no app frame |
+| `NavTabs` | Icon + label links; the current link gets an underline and `aria-current="page"`. `variant="capsule"` (ref 003) is a phone tab bar: stacked icon + label in one capsule, coloured by `--ds-rail-*`, the current tab the only filled one |
 | `SideRail` | Wave-silhouette rail. Fixed-ratio caps and a stretching body; inset from `tools/curve.mjs rail`. Items take a `badge` and a `dot`. Restyled per depth facet via `--ds-rail-*` |
 
 ### Widgets: `ui/components/widgets/`
@@ -98,7 +103,7 @@ controls 28 / 36 / 40 × density.
 | `Greeting` + `WorkspaceTokens` | "Hi, James! What are your plans for today?" |
 | `CreateTile` (`square` / `row`) | dashed + tile, "Add new assignment" |
 | `FeatureCard` | Stay organized / Sync your notes / Collaborate and share |
-| `NotificationItem` + `SwipeActions` | Upcoming event (raised, tray revealed) and Message cards |
+| `NotificationItem` + `SwipeActions` | Upcoming event (raised, tray revealed) and Message cards. With `leading` it is an entity row: a device card with avatar, facts and one action (ref 003) |
 | `AssignmentCard` | packaging-concept assignment |
 | `CalendarCard` = `WeekStrip` + `TimeSlot` + `AgendaItem` | May 2021 agenda |
 | `TaskList` / `TaskRow` | Today tasks table with a highlighted (raised) row |
@@ -125,6 +130,14 @@ controls 28 / 36 / 40 × density.
 | `TransportControls`, `MusicPlayer` | `Media.tsx` | ◀ ● ▶ pill | knob is inset when paused, raised while playing |
 | `VerticalMeter`, `MeterGroup` | `Meters.tsx` | Count down: Today / Week / Month / Year | inset 12×128 well; `role="meter"` |
 
+#### Status and facts (refs 003, 004): `Status.tsx`
+
+| Component | Reference block | Notes |
+|---|---|---|
+| `StatusBanner` | ✓ Internet is working | tinted icon disc + the state in words; `tone: success \| danger \| warn \| accent \| neutral`; `role="status"` |
+| `ReadoutGroup` + `Readout` | Line speed: Down 5.8 MB/s · Up 0.6 MB/s | a definition list of large tabular figures split by hairlines; `divided` draws a rule above; `figures="light"` (ref 004) sets them in weight 300 |
+| `KeyValueList` | Devices 4 · Router on for 2d 8h 4m · Firmware | label and value rows; put it in a `Card` with `padding="none"` |
+
 ### Layouts: `playground/pages/`
 
 **Dashboard** (ref 001) uses a 6-column grid with named areas. It drops to 4 columns below 1280px and to
@@ -144,6 +157,18 @@ apps     apps     analog   analog
 birthday birthday luck     luck
 music    music    meters   meters
 fan      frame    water    water
+```
+
+**Router** (refs 003 and 004, `#router`; opens in `lens-nocturne`, try `?recipe=quiet-ink`) has no app frame: cards sit on the canvas and its wall. Wide: `SideRail`
+beside a capsule `TopBar` and three columns. Below 1180px two columns; below 860px one column, max 568px,
+and the navigation becomes the capsule `NavTabs` under the content.
+
+```
+rail | top bar ..............................
+     | Home          Devices       Router
+     | status+speed  device card   restart confirmation
+     | facts         device card
+     | Refresh       ...
 ```
 
 ## Licence

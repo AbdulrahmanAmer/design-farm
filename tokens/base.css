@@ -19,6 +19,7 @@
   --ds-leading-snug: 1.35;
   --ds-leading-normal: 1.5;
 
+  --ds-weight-light: 300;   /* large figures only; falls back to regular where a face has no light cut */
   --ds-weight-regular: 400;
   --ds-weight-medium: 500;
   --ds-weight-semibold: 600;
@@ -58,4 +59,9 @@
   /* ---- Roles derived from other roles (resolve per recipe) --------------- */
   --ds-focus-ring: 0 0 0 3px color-mix(in srgb, var(--ds-bg-accent) 35%, transparent);
   --ds-bg-accent-soft-hover: color-mix(in srgb, var(--ds-bg-accent-soft), var(--ds-bg-accent) 14%);
+
+  /* ---- Optional palette roles: the value when a palette says nothing ------ */
+  /* Wall: background-image layers painted over --ds-bg-canvas (gradients only, no images).
+     Palettes that have one set it so that primary and secondary text hold 4.5:1 on it. */
+  --ds-wall: none;
 }

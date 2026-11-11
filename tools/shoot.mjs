@@ -21,7 +21,7 @@ const flag = (name, fallback) => {
 
 const base = flag("url", "http://localhost:5178");
 const registry = JSON.parse(await readFile(new URL("../registry.json", import.meta.url), "utf8"));
-const pages = { dashboard: "", board: "#board", components: "#components" };
+const pages = { dashboard: "", board: "#board", router: "#router", components: "#components" };
 const widths = flag("width", null) ? [Number(flag("width"))] : [1440, 390];
 
 let recipes = flag("recipe", null)

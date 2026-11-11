@@ -34,6 +34,31 @@
 .ds-notif__meta .ds-meta { color: var(--ds-text-primary); }
 .ds-notif__body { margin-top: var(--ds-space-3); }
 
+/* Entity row: a leading visual beside the text, the body full width below */
+.ds-notif--has-leading {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--ds-space-3);
+  align-items: start;
+  padding: var(--ds-space-4);
+}
+.ds-notif__leading { position: relative; display: grid; }
+.ds-notif__leading > .ds-dot {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 10px;
+  height: 10px;
+}
+.ds-notif__text { min-width: 0; }
+.ds-notif--has-leading .ds-notif__head { min-height: 24px; }
+.ds-notif--has-leading .ds-notif__subtitle {
+  font-size: var(--ds-text-xs);
+  color: var(--ds-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.ds-notif--has-leading > .ds-notif__body { grid-column: 1 / -1; }
+
 /* SwipeActions */
 .ds-swipe {
   position: relative;

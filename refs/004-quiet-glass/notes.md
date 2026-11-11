@@ -1,10 +1,125 @@
-# 004-quiet-glass: Quiet: still-water glass (router app, direction B)
+# 004 · Quiet: still-water glass (router app, direction B)
 
-- Origin: original concept made for the owner's router phone app by Claude Fable 5.2 on 2026-11-11. Own work, not a third-party reference.
-- State: Concept only. Not built into the app (skipped on the owner's word, 2026-11-11): themes Ink, Porcelain, Ember, Celadon; logo marks Arch, Gate, Pilot h.
-- Banked: 2026-11-11, mechanically (files and notes only). NOT harvested into facets or components yet: no palette, depth or component here has been split out or checked in the Mixer.
-- Files here: board.html, board.png, contrast-lens.json, contrast-step-down.json, fallback-1-ink-home-blur-only.png, fallback-2-ink-home-reduced-transparency.png, frame-1-ink-home.png, frame-2-ink-devices.png, frame-3-ink-sheet.png, frame-4-porcelain-home.png, frame-5-ember-home.png, frame-6-celadon-home.png, logo-1-mono.svg, logo-1.svg, logo-2-mono.svg, logo-2.svg, logo-3-mono.svg, logo-3.svg, logo-sheet.html, logo-sheet.png.
-- To harvest later: follow .claude/skills/harvest/SKILL.md; start from the theme token blocks in board.html.
+The quiet sibling of 003, for the same home-router app: near-neutral ink or porcelain, one slow turn of
+colour on the wall, hairline panes, one accent per theme. Precision instead of effects.
+
+- Origin: own work. Concept by Claude Fable 5.2 for the owner's router app, 2026-11-11. Concept only: it was
+  not built into the app (skipped on the owner's word). Themes Ink, Porcelain, Ember, Celadon.
+- Harvested: 2026-11-11, from the four theme blocks in `board.html` and the frames in this folder.
+- State: split into facets and two component variants; it shares the playground page `#router` with 003.
+  `tsc`, `npm run build` and the contrast figures below are done. NOT done: no browser has rendered any of it.
+- Files here: `board.html`, `logo-sheet.html`, `logo-*.svg`, `contrast-*.json` (the concept's own contrast
+  data); the PNG frames stay local (gitignored). The concept notes follow below.
+
+## Measured (`tools/palette.py`, frames `frame-<n>-<theme>-home.png`, 780 x 1688)
+
+The tool reports exact fills in steps of 4 to 8, so a match within that step counts as equal.
+
+| what, crop | Ink | Porcelain | Ember | Celadon |
+|---|---|---|---|---|
+| largest share of the whole frame | `#0b1620` 15.9% | `#eaeaea` 21.9% | `#1f100b` 14.4% | `#d8e4dd` 23.8% |
+| pane, `230,655,400,55` | `#0d1620` | `#f4f5f7` | `#26130d` | `#eaf2ef` to `#f5f8f6` |
+| bare wall, low, `40,1300,300,150` | `#0a1622` | `#e8e9ea` | `#1e0e09` | `#d8e3dc` |
+| accent label, `300,1005,180,60` | `#ecd09c` | `#1e3f9e` | `#f8cbb2` | `#125a45` |
+
+| role | source token | shipped | why it differs |
+|---|---|---|---|
+| canvas, app, surface, sunken, text primary / secondary, accent, on-accent, success, danger, warn, soft fills, `border-subtle`, `status-online` | as in `board.html` | the same values | the measured accent labels match the tokens |
+| `--ds-glass` (pane body) | `--ds-pane-fill`: `rgba(13,19,28,.78)` / white `.70` / `rgba(24,14,11,.78)` / white `.68` | `#0d131c` / `#ffffff` / `#180e0b` / `#ffffff` | the colour without its alpha; the depth facet sets one alpha, 76% |
+| `--ds-text-muted` | `#8b95a3` / `#7a838f` / `#a08e84` / `#70807a` | `#8b95a3` / `#636c78` / `#a08e84` / `#5b6b65` | the two light ones gave 3.7 and 3.9 on the surface; the farm sets small captions in muted, so they were darkened to 4.6 or more on a pane |
+| `--ds-bg-accent-subtle` | the active tab's fill, accent at `.08` (dark) / `.06` (light) | the same values | |
+| `--ds-bg-accent-hover`, `-hover`, `-inverse`, `border-default`, `-dashed`, `-focus`, `bg-success` | none | derived from the accent, the text colours and `status-online` | roles the farm needs and the concept did not use |
+| `--ds-status-attention`, `--ds-bg-highlight` | none | dark: `--ds-text-warn` `#f3c878`; light: the warn tint's own colour, `#be8014` / `#b47c14`. Highlight: the wall's colour on Ink `#62cad4` and Ember `#f48a48`, the attention amber on the light two | Quiet has one accent per theme, so the second tone is taken from what is already on screen |
+| `--ds-light` | the hairline: white `.10` (Ink), `rgba(255,240,228,.10)` (Ember), white `.95` (light) | the same | |
+| `--ds-shade` | black; `rgb(52,68,100)` (Porcelain), `rgb(36,78,62)` (Celadon) | the same colours at `.95` (dark), `.60` (light) | with the depth's 72% the far shadow is `.68` and `.43`; the source has `.70` and `.42` |
+| `--ds-wall` | two gradients plus inline SVG rings | the two gradients, the turn of colour scaled | see Deviations |
+
+## Facets contributed
+
+- palette `ink`, `porcelain`, `ember-quiet`, `celadon`, each with every role of `violet.css`. The concept's
+  theme "Ember" is `ember-quiet` here because 003 already holds an `ember`.
+- depth `glass-still`: surfaces are the palette's `--ds-glass` at 76% inside a hairline rim, 1 px, or half a
+  pixel at 2 dppx and up. An ordinary card casts nothing; a raised one gets the rim twice, a top light, shade
+  pooled low and one long soft shadow (`0 22px 44px -22px`). Wells and controls are hairlines. The selected
+  thing is an accent tint inside an accent hairline: no bead, no glow. The app frame is clear, as in `glass`.
+- shape: reused `capsule` from 003. The geometry is the same: 26 px on 52 px buttons, 28 px on the 56 px bar,
+  34 px on the 68 px tab bar, panes 24, hero 32, lines 16.
+- type: reused `system`. density: reused `roomy` (48 px controls; the concept's buttons are 52 px, rows 54 px).
+- New base token `--ds-weight-light: 300`, for the large figures.
+
+Recipes: `quiet-ink`, `quiet-porcelain`, `quiet-ember` (palette `ember-quiet`), `quiet-celadon`
+(palette + `glass-still` + `capsule` + `system` + `roomy`).
+
+## Components
+
+Nothing new. The page and every component come from 003; two variants were added:
+
+| component | variant | reference block |
+|---|---|---|
+| `Button` | `surface`: the surface colour, the card edge, an accent label | Refresh (the "quiet" button) |
+| `ReadoutGroup` | `figures="light"`: weight 300, 44 px, with medium labels and units | 5.8 MB/s, 0.6 MB/s |
+
+Reused as they are: the capsule `NavTabs` and `SideRail` (the depth's rail roles give the tinted, hairlined
+active tab), the capsule `TopBar`, `StatusBanner`, `KeyValueList`, `NotificationItem` with `leading`,
+`Badge` warn, `Button` danger and danger-soft, `Card`.
+
+Page: `playground/pages/Router.tsx` takes `look="quiet"` when a `quiet-*` recipe is active
+(`/?recipe=quiet-ink#router`): light figures, and Refresh as a `surface` button.
+
+## Contrast, computed from the token files
+
+WCAG ratios; each is the lowest over every sample of the wall on a 390 x 844 and a 1440 x 900 grid.
+
+| lowest ratio | Ink | Porcelain | Ember | Celadon |
+|---|---|---|---|---|
+| primary / secondary text on the bare wall | 7.13 / 4.98 | 9.50 / 4.62 | 6.62 / 4.73 | 8.93 / 4.55 |
+| muted text on a pane (the lowest text on any surface) | 5.29 | 4.64 | 5.16 | 4.84 |
+| any other text on a pane or on a soft fill | 6.73 | 5.48 | 6.52 | 4.86 |
+| text on its filled control (accent, danger, selected, highlight) | 6.00 | 5.28 | 6.00 | 4.90 |
+
+## Deviations (deliberate)
+
+- No lens, no blur: the owner's direction for the farm is no `backdrop-filter`. The concept's glass (hero,
+  bars, sheet: fills of `.40` to `.56` over a lens that bends and tone-maps the backdrop) cannot be read
+  without one, so in the farm every surface is a pane, the concept's own "step down 2". The lens recipe and
+  its two step-downs stay in `board.html`. The 0.5 px gradient rim is a plain hairline here.
+- The wall is calmer than the concept's: the turn of colour is scaled until primary and secondary text hold
+  4.5:1 anywhere on the bare wall (Ink x0.5, Porcelain x0.5, Ember x0.6, Celadon x0.65; at full strength
+  secondary text falls to 1.9 to 3.4 on the brightest part). The engraved rings are SVG art and are left out.
+- Elevation 3 casts down like elevation 2, only longer; the concept's sheet casts upward because it rises
+  from the bottom edge.
+- Devices are the device cards of 003 with a filled danger-soft Block button; the concept lists them in one
+  pane with hairlines between and an outlined Block at the side.
+- Sizes follow the farm's scale: the status line is 20 px (concept 24), rows 14 px (concept 15).
+- Not carried over: `--ds-border-accent`, `-success`, `-danger`, `-warn`, `--ds-scrim`, `--ds-dot-ring`, the
+  three `--ds-glass-fill` strengths. The logos (Arch, Gate, Pilot h) were not made into components.
+
+## Browser check, 2026-11-11
+
+Same run and method as `refs/003-lens-glass/notes.md` (headless Edge over the DevTools protocol, real viewport override,
+built playground). Frames here (ignored by git): `verify-2026-11-11.png` (`quiet-ink`, 390 px) and
+`verify-2026-11-11-mix-sheet.png`; the sheet of all eight recipes is `refs/003-lens-glass/verify-2026-11-11-router-sheet.png`.
+
+- `#router`, the four quiet recipes at 360, 390 and 480 px, 2 dppx: the page cannot scroll sideways, no text ends past
+  the screen edge, no script error. On the sheet: the figures are light in all four, Refresh is the `surface` button,
+  the active tab is tinted, the panes hold over each wall.
+- Mixed with the older facets, seven combinations on `/`, `#board` and `#components` at 1280 px and again at 390 px
+  (`glass-still` + `capsule` on violet, violet-night and cobalt-signal; ink, porcelain, ember-quiet and celadon under
+  `lifted`, `neumorphic` and `flat`): all render, no script error, none scrolls sideways at 390 px.
+- Found: the dashboard `/` scrolls sideways at 1280 px in every combination tried on it. By the diff it is not from
+  this harvest; the unmeasured baseline and the next step are in the 003 notes.
+- Not judged: the half-pixel hairlines at 2 dppx (a reduced sheet cannot show them).
+
+## Not verified
+
+The check above measured overflow and errors and looked at reduced sheets; nobody has yet compared the pages at full
+size with the frames in this folder. The list below is the harvest's own, kept as written. On the day of the harvest
+no browser or dev server could be started
+on this laptop. Left to do, in a browser: `npm run dev`, open `/?recipe=quiet-ink#router` and the three other
+quiet recipes beside the frames in this folder; then try `glass-still` in the Mixer against the older palettes
+and the four new palettes under `lifted`, `neumorphic` and `flat`, on `/`, `#board` and `#components`. Look
+first at: the half-pixel hairlines at 2 dppx, light figures in a face with no 300 cut (Urbanist, Manrope), the
+tinted active tab, panes at 76% over each wall.
 
 ---
 

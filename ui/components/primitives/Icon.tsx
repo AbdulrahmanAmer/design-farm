@@ -1,8 +1,9 @@
 import {
-  Bell, Briefcase, Calendar, CalendarDays, Camera, ChevronLeft, ChevronRight, Clock, Columns3, Download,
-  Ellipsis, EllipsisVertical, Fan, FileText, Flashlight, Globe, Image, LayoutGrid, LayoutList, Layers, Link2,
-  Mail, MessageCircle, Minus, Moon, Music, Pause, PenLine, PieChart, Play, Plus, Search, Settings, Share2,
-  SquarePen, Sun, Target, Trash2, Truck, User, Users, Video, Blend, type LucideIcon,
+  ArrowDown, ArrowUp, Bell, Briefcase, Calendar, CalendarDays, Camera, Check, ChevronLeft, ChevronRight, Clock,
+  Columns3, Download, Ellipsis, EllipsisVertical, Fan, FileText, Flashlight, Globe, House, Image, LayoutGrid,
+  LayoutList, Layers, Link2, LogOut, Mail, MessageCircle, Minus, MonitorSmartphone, Moon, Music, Pause, PenLine,
+  PieChart, Play, Plus, Power, RefreshCw, Router, Search, Settings, Share2, SquarePen, Sun, Target, Trash2,
+  TriangleAlert, Truck, User, Users, Video, Wifi, Blend, type LucideIcon,
 } from "lucide-react";
 
 /**
@@ -54,6 +55,17 @@ export const icons = {
   music: Music,
   play: Play,
   pause: Pause,
+  home: House,
+  devices: MonitorSmartphone,
+  wifi: Wifi,
+  router: Router,
+  refresh: RefreshCw,
+  logout: LogOut,
+  power: Power,
+  check: Check,
+  alert: TriangleAlert,
+  arrowDown: ArrowDown,
+  arrowUp: ArrowUp,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;

@@ -16,7 +16,9 @@
   --ds-bg-accent-subtle: #f4f3fe;
   --ds-bg-success: #5fbd97;
   --ds-bg-success-soft: #def4eb;
+  --ds-bg-danger: #cf3655;
   --ds-bg-danger-soft: #fde7eb;
+  --ds-bg-warn-soft: #fdf0d5;
 
   --ds-text-primary: #15153b;
   --ds-text-secondary: #6c6d88;
@@ -26,6 +28,8 @@
   --ds-text-accent: #7466ee;
   --ds-text-success: #3fae80;
   --ds-text-danger: #e14b66;
+  --ds-text-on-danger: #ffffff;
+  --ds-text-warn: #8a5300;
 
   --ds-border-subtle: #eaeaf2;
   --ds-border-default: #dcdce8;
@@ -45,7 +49,8 @@
   --ds-promo-cta-bg: #15153b;
   --ds-promo-cta-fg: #ffffff;
 
-  /* Light physics consumed by depth facets */
+  /* Light physics consumed by depth facets; --ds-glass is the body colour of a pane (glass depths) */
   --ds-light: rgba(255, 255, 255, 0.95);
   --ds-shade: rgba(40, 36, 110, 0.55);
+  --ds-glass: #ffffff;
 }

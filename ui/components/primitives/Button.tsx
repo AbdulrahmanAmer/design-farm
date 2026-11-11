@@ -3,7 +3,7 @@ import { cx } from "../../lib/cx";
 import { Icon, type IconName } from "./Icon";
 import "./Button.css";
 
-export type ButtonVariant = "primary" | "inverse" | "soft" | "ghost" | "dashed";
+export type ButtonVariant = "primary" | "inverse" | "soft" | "surface" | "ghost" | "dashed" | "danger" | "danger-soft";
 export type ButtonSize = "sm" | "md" | "lg";
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

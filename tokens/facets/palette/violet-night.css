@@ -14,7 +14,9 @@
   --ds-bg-accent-subtle: #222048;
   --ds-bg-success: #4fb08a;
   --ds-bg-success-soft: #1d3b33;
+  --ds-bg-danger: #f07d92;
   --ds-bg-danger-soft: #45202d;
+  --ds-bg-warn-soft: rgba(246, 192, 77, 0.14);
 
   --ds-text-primary: #f1f1fa;
   --ds-text-secondary: #a6a7c4;
@@ -24,6 +26,8 @@
   --ds-text-accent: #a79ef7;
   --ds-text-success: #6fd1a8;
   --ds-text-danger: #f07d92;
+  --ds-text-on-danger: #2a0a12;
+  --ds-text-warn: #f6c04d;
 
   --ds-border-subtle: #262649;
   --ds-border-default: #33335a;
@@ -45,4 +49,5 @@
 
   --ds-light: rgba(255, 255, 255, 0.06);
   --ds-shade: rgba(0, 0, 0, 0.95);
+  --ds-glass: #1b1b36;
 }

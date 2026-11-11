@@ -18,7 +18,7 @@ Run `npm run doctor`. If it reports `vendor/screenshot-to-code` missing, run `np
   matters), `index.ts` (`applyRecipe`, facet options, recipes from `registry.json`).
 - `ui/`: the component library (`components/primitives|navigation|widgets|illustrations`, `lib/`, `styles/base.css`).
   The entry point is `ui/index.ts`.
-- `playground/`: Vite app (`npm run dev`, port 5178). Pages: dashboard `/`, `#board`, `#components`.
+- `playground/`: Vite app (`npm run dev`, port 5178). Pages: dashboard `/`, `#board`, `#router`, `#components`.
   The **Mixer** sits bottom-right. URL params `?recipe=<name>` or `?palette=…&depth=…&shape=…&type=…&density=…`.
 - `refs/NNN-name/`: `notes.md` (committed) and the reference image (gitignored, local only). References are other
   people's work: never commit, publish or bundle the images.

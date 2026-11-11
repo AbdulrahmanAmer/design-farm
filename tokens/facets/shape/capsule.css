@@ -1,0 +1,12 @@
+/* Shape · capsule — refs/003-lens-glass (refs/004 has the same geometry).
+   Controls are capsules, containers are rounded rectangles: md covers every control up to
+   52px tall (measured: 26px on 52px buttons, 28px on 56px bars), while cards keep 16 / 24 / 32.
+   md is larger than lg on purpose; that is the language. */
+[data-shape="capsule"] {
+  --ds-radius-xs: 8px;
+  --ds-radius-sm: 14px;
+  --ds-radius-md: 26px;
+  --ds-radius-lg: 16px;
+  --ds-radius-xl: 24px;
+  --ds-radius-2xl: 32px;
+}

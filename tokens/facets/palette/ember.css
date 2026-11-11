@@ -1,0 +1,63 @@
+/* Palette · ember — from refs/003-lens-glass.
+   Wine dusk, amber accent, gold bead as the highlight. Dark.
+   (refs/004 has its own, quieter ember: palette "ember-quiet".) */
+[data-palette="ember"] {
+  color-scheme: dark;
+
+  --ds-bg-canvas: #0e0408;
+  --ds-bg-app: #1e060c;
+  --ds-bg-surface: #3a121c;
+  --ds-bg-sunken: rgba(255, 255, 255, 0.08);
+  --ds-bg-hover: rgba(255, 255, 255, 0.12);
+  --ds-bg-inverse: #fff6f0;
+  --ds-bg-accent: #ffb86e;
+  --ds-bg-accent-hover: #ffdcae;
+  --ds-bg-accent-soft: rgba(255, 184, 110, 0.16);
+  --ds-bg-accent-subtle: rgba(255, 150, 70, 0.1);
+  --ds-bg-success: #7fe6b4;
+  --ds-bg-success-soft: rgba(110, 230, 170, 0.16);
+  --ds-bg-danger: #c93458;
+  --ds-bg-danger-soft: rgba(255, 120, 130, 0.12);
+  --ds-bg-warn-soft: rgba(255, 200, 90, 0.15);
+
+  --ds-text-primary: #fff6f0;
+  --ds-text-secondary: #f2d3c9;
+  --ds-text-muted: #b28f8c;
+  --ds-text-inverse: #0e0408;
+  --ds-text-on-accent: #3b1600;
+  --ds-text-accent: #ffc88f;
+  --ds-text-success: #9aeac0;
+  --ds-text-danger: #ffa6ad;
+  --ds-text-on-danger: #ffffff;
+  --ds-text-warn: #ffdc96;
+
+  --ds-border-subtle: rgba(255, 255, 255, 0.1);
+  --ds-border-default: rgba(255, 255, 255, 0.24);
+  --ds-border-dashed: rgba(255, 150, 70, 0.5);
+  --ds-border-focus: #ffc88f;
+
+  --ds-status-online: #7fe6b4;
+  --ds-status-new: #7fe6b4;
+  --ds-status-attention: #f6c04d;
+  --ds-chart-track: rgba(255, 255, 255, 0.1);
+
+  --ds-bg-selected: var(--ds-bg-accent);
+  --ds-text-on-selected: var(--ds-text-on-accent);
+  --ds-bg-highlight: #ffd166;
+  --ds-text-on-highlight: #3b1600;
+  --ds-ink: #3b1600;
+  --ds-promo-cta-bg: #3b1600;
+  --ds-promo-cta-fg: #ffffff;
+
+  --ds-light: rgba(255, 255, 255, 0.14);
+  --ds-shade: rgba(16, 2, 4, 0.95);
+  --ds-glass: #300e18;
+
+  /* Wall: the reference's sky pulled 20% toward the canvas and its two glows at x0.4, so that
+     primary and secondary text hold 4.5:1 anywhere on the bare wall (the source sky ends in a
+     bright orange that only the app's tone-mapped glass could sit on) */
+  --ds-wall:
+    radial-gradient(ellipse 103% 47% at 65% 80%, rgba(255, 138, 60, 0.28) 0%, rgba(255, 90, 60, 0.096) 50%, rgba(255, 90, 60, 0) 100%),
+    radial-gradient(ellipse 67% 31% at 85% 14%, rgba(255, 95, 122, 0.136) 0%, rgba(255, 95, 122, 0) 100%),
+    linear-gradient(180deg, #0e0408 0%, #280916 36%, #5c171a 70%, #913615 100%);
+}
