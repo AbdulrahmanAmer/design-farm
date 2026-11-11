@@ -107,9 +107,33 @@ WCAG ratios; each is the lowest over every sample of the wall on a 390 x 844 and
 - The sheet is drawn at rest as a card in the page, not as a modal: no scrim, no slide.
 - The logos (Bead and the two others) are the app's brand and were not made into components.
 
+## Browser check, 2026-11-11
+
+Headless Edge driven over the DevTools protocol with a real viewport override, on the built playground (`npm run build`
+of this branch). Frames are in this folder (ignored by git): `verify-2026-11-11.png` (`lens-nocturne`, 390 px),
+`verify-2026-11-11-router-sheet.png` (all eight recipes of 003 and 004), `verify-2026-11-11-mix-sheet.png`.
+
+- `#router`, the four lens recipes at 360, 390 and 480 px, 2 dppx: the page cannot scroll sideways (scroll width equals
+  client width), no text ends past the screen edge, no script error. On the sheet the panes hold over each wall and
+  figures and labels read in all four palettes.
+- Mixed with the older facets, ten combinations on `/`, `#board` and `#components` at 1280 px and again at 390 px
+  (`glass` + `capsule` on violet, violet-night and cobalt-signal; `capsule` under `lifted`, `neumorphic` and `flat`; the
+  four new palettes under those three depths): all render, no script error, none scrolls sideways at 390 px.
+- Found: `/` (the dashboard) scrolls sideways at 1280 px in every combination tried on it (31 px with `comfortable`,
+  118 px with `roomy`; "Add new board" ends past the edge). `#board` and `#components` do not. By the diff this is not
+  from this harvest: on the dashboard it changes only a background, `capsule` changes only radii, and no density file
+  changed. NOT measured: the same page with the facets from before the harvest (the browser lock refused that run for
+  low memory). Measure `/?palette=violet&depth=lifted&shape=rounded&type=urbanist&density=comfortable` at 1280 px, then
+  let the dashboard's top bar wrap.
+- Found: at 390 px the playground's Mixer pill covers the third tab of the capsule `NavTabs`. Playground chrome only.
+- A frame taken earlier the same day with a 414 px window showed the page cut off on the right. That was the capture
+  (headless Edge does not lay out that narrow by window size alone); the frame was replaced.
+
 ## Not verified
 
-Nothing here has been seen in a browser: on the day of the harvest no browser or dev server could be started
+The check above measured overflow and errors and looked at reduced sheets; nobody has yet compared the pages at full
+size with the frames in this folder. The list below is the harvest's own, kept as written. On the day of the harvest
+no browser or dev server could be started
 on this laptop. Left to do, in a browser: `npm run dev`, open `/?recipe=lens-nocturne#router` and the three
 other lens recipes beside the frames in this folder; then try `glass` and `capsule` in the Mixer against the
 older palettes and depths, and the four new palettes under `lifted`, `neumorphic` and `flat`, on `/`, `#board`

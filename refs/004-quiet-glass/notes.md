@@ -94,9 +94,27 @@ WCAG ratios; each is the lowest over every sample of the wall on a 390 x 844 and
 - Not carried over: `--ds-border-accent`, `-success`, `-danger`, `-warn`, `--ds-scrim`, `--ds-dot-ring`, the
   three `--ds-glass-fill` strengths. The logos (Arch, Gate, Pilot h) were not made into components.
 
+## Browser check, 2026-11-11
+
+Same run and method as `refs/003-lens-glass/notes.md` (headless Edge over the DevTools protocol, real viewport override,
+built playground). Frames here (ignored by git): `verify-2026-11-11.png` (`quiet-ink`, 390 px) and
+`verify-2026-11-11-mix-sheet.png`; the sheet of all eight recipes is `refs/003-lens-glass/verify-2026-11-11-router-sheet.png`.
+
+- `#router`, the four quiet recipes at 360, 390 and 480 px, 2 dppx: the page cannot scroll sideways, no text ends past
+  the screen edge, no script error. On the sheet: the figures are light in all four, Refresh is the `surface` button,
+  the active tab is tinted, the panes hold over each wall.
+- Mixed with the older facets, seven combinations on `/`, `#board` and `#components` at 1280 px and again at 390 px
+  (`glass-still` + `capsule` on violet, violet-night and cobalt-signal; ink, porcelain, ember-quiet and celadon under
+  `lifted`, `neumorphic` and `flat`): all render, no script error, none scrolls sideways at 390 px.
+- Found: the dashboard `/` scrolls sideways at 1280 px in every combination tried on it. By the diff it is not from
+  this harvest; the unmeasured baseline and the next step are in the 003 notes.
+- Not judged: the half-pixel hairlines at 2 dppx (a reduced sheet cannot show them).
+
 ## Not verified
 
-Nothing here has been seen in a browser: on the day of the harvest no browser or dev server could be started
+The check above measured overflow and errors and looked at reduced sheets; nobody has yet compared the pages at full
+size with the frames in this folder. The list below is the harvest's own, kept as written. On the day of the harvest
+no browser or dev server could be started
 on this laptop. Left to do, in a browser: `npm run dev`, open `/?recipe=quiet-ink#router` and the three other
 quiet recipes beside the frames in this folder; then try `glass-still` in the Mixer against the older palettes
 and the four new palettes under `lifted`, `neumorphic` and `flat`, on `/`, `#board` and `#components`. Look
