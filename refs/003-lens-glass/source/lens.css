@@ -1,0 +1,773 @@
+/* The "lens" look: liquid glass (concept A-optical, docs/ui/THEMES.md) and its four themes,
+   Nocturne, Daybreak, Tide and Ember. It restyles the base in app.css and is loaded after it.
+
+   Glass is on four surfaces only: the top bar, the navigation capsule, the Home hero card and
+   the sheet. It is never nested and never animated; lists and cards are "frost", a plain fill
+   that samples nothing. Glass has three ways to be drawn, chosen by theme.js in data-glass:
+     lens   an SVG filter in backdrop-filter bends and tone-maps the backdrop (Blink only)
+     blur   blur, dim and a tint under the text (any browser with backdrop-filter)
+     solid  the surface colour (the device asks for less transparency, or has no backdrop-filter)
+   Every backdrop-filter in the page is in this file, under data-look="lens". */
+
+/* ==== 1. What every lens theme shares ====================================================
+   Smoke glass (the dark tone) is the default. A light theme sets the milk values in its own
+   block. The second half is worked out from the theme's own tokens. */
+[data-look="lens"] {
+  --ds-bg-sunken: rgba(255, 255, 255, 0.08);
+  --ds-bg-hover: rgba(255, 255, 255, 0.12);
+  --ds-border-subtle: rgba(255, 255, 255, 0.1);
+  --ds-border-default: rgba(255, 255, 255, 0.24);
+  --field-border: rgba(255, 255, 255, 0.5);
+  --ds-status-attention: #f6c04d;
+  --ds-status-off: rgba(255, 255, 255, 0.36);
+  --ds-bg-danger: #c93458;
+  --ds-text-on-danger: #ffffff;
+  --ds-text-warn: #ffdc96;
+  --ds-bg-warn-soft: rgba(255, 200, 90, 0.15);
+  --card-edge: transparent;
+
+  /* the glass facet */
+  --ds-glass-bar: url(#lens-bar-smoke);
+  --ds-glass-card: url(#lens-card-smoke);
+  --ds-glass-sheet: url(#lens-sheet-smoke);
+  --ds-glass-rail: url(#lens-rail-smoke);  /* the navigation standing up, on a wide screen */
+  --ds-glass-fallback: saturate(1.6) brightness(0.44);
+  --ds-glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 34%);
+  --ds-glass-hi: rgba(255, 255, 255, 0.4);
+  --ds-glass-line: rgba(255, 255, 255, 0.08);
+  --ds-glass-glow: rgba(255, 255, 255, 0.2);
+  --ds-etch-hi: rgba(255, 255, 255, 0.14);
+  --ds-rim-a: rgba(255, 255, 255, 0.95);
+  --ds-rim-d: rgba(255, 255, 255, 0.7);
+  --ds-frost-hi: rgba(255, 255, 255, 0.14);
+  --ds-frost-line: rgba(255, 255, 255, 0.07);
+  --pv-veil: rgba(var(--ds-shade), 0.34);  /* a preview tile dims its glass with paint */
+
+  /* worked out from the theme */
+  --ds-text-muted: var(--ds-text-secondary);
+  --ds-border-focus: var(--ds-text-accent);
+  --ds-border-dashed: rgba(var(--ds-accent-rgb), 0.5);
+  --ds-bg-accent-hover: var(--ds-bg-accent-hi);
+  --ds-bg-accent-soft-hover: rgba(var(--ds-accent-rgb), 0.3);
+  --ds-bg-accent-subtle: rgba(var(--ds-accent-rgb), 0.1);
+  --ds-bg-inverse: var(--ds-text-primary);
+  --ds-text-inverse: var(--ds-bg-canvas);
+  --primary-shadow: 0 10px 22px -10px rgba(var(--ds-accent-rgb), 0.75);
+  --ds-shadow-1: 0 1px 2px rgba(var(--ds-shade), 0.2), 0 8px 20px -10px rgba(var(--ds-shade), 0.5);
+  --ds-shadow-2: 0 2px 3px rgba(var(--ds-shade), 0.26), 0 16px 32px -12px rgba(var(--ds-shade), 0.62);
+  --ds-shadow-3: 0 4px 8px rgba(var(--ds-shade), 0.3), 0 30px 60px -16px rgba(var(--ds-shade), 0.75);
+  --ds-glass-edge: inset 0 1px 0 var(--ds-glass-hi), inset 0 0 0 1px var(--ds-glass-line),
+    inset 0 -14px 18px -14px var(--ds-glass-lo), inset 0 14px 18px -16px var(--ds-glass-glow);
+  --ds-glass-rim: linear-gradient(140deg, var(--ds-rim-a) 0%, var(--ds-rim-b) 14%,
+    rgba(255, 255, 255, 0) 40%, rgba(255, 255, 255, 0) 62%, var(--ds-rim-c) 88%, var(--ds-rim-d) 100%);
+  --frost-edge: inset 0 1px 0 var(--ds-frost-hi), inset 0 0 0 1px var(--ds-frost-line);
+  --soft-fill: linear-gradient(var(--ds-bg-accent-soft), var(--ds-bg-accent-soft)), var(--path-frost);
+  --bead: linear-gradient(180deg, var(--ds-bg-accent-hi), var(--ds-bg-accent));
+
+  /* the path: how glass and frost are drawn now. This is the blur path. */
+  --path-fill: var(--ds-glass-sheen), var(--ds-glass-tint);
+  --path-bar: blur(10px) var(--ds-glass-fallback);
+  --path-card: blur(14px) var(--ds-glass-fallback);
+  --path-sheet: blur(24px) var(--ds-glass-fallback);
+  --path-rail: var(--path-bar);
+  --path-frost: var(--ds-bg-frost);
+}
+
+/* ==== 2. The four themes: one block of tokens each ======================================= */
+[data-theme="nocturne"] {
+  color-scheme: dark;
+  --ds-bg-canvas: #05061c;
+  --ds-bg-surface: #1a1546;
+  --ds-bg-frost: rgba(22, 17, 66, 0.9);
+  --ds-text-primary: #f7f5ff;
+  --ds-text-secondary: #d3cff0;
+  --ds-bg-accent: #b6a9ff;
+  --ds-bg-accent-hi: #d9d2ff;
+  --ds-bg-accent-soft: rgba(170, 155, 255, 0.2);
+  --ds-text-on-accent: #17113f;
+  --ds-text-accent: #cbc2ff;
+  --ds-text-success: #86e8c0;
+  --ds-bg-success-soft: rgba(96, 220, 170, 0.18);
+  --ds-status-online: #6fe0b0;
+  --ds-text-danger: #ffa3b6;
+  --ds-bg-danger-soft: rgba(255, 110, 140, 0.12);
+  --ds-shade: 4, 2, 26;
+  --ds-accent-rgb: 150, 130, 255;
+  --ds-glass-tint: rgba(14, 10, 48, 0.38);
+  --ds-glass-lo: rgba(4, 2, 26, 0.5);
+  --ds-etch-lo: rgba(4, 2, 26, 0.42);
+  --ds-rim-b: rgba(200, 232, 255, 0.4);
+  --ds-rim-c: rgba(255, 214, 245, 0.3);
+  --scrim: rgba(4, 3, 18, 0.52);
+  --logo-tile: linear-gradient(135deg, #090726, #1f1470 55%, #4a22b4);
+  --logo-ink: #ffffff;
+  --logo-bead: #ffb37c;
+}
+[data-theme="daybreak"] {
+  color-scheme: light;
+  --ds-bg-canvas: #f6f0ff;
+  --ds-bg-surface: #ffffff;
+  --ds-bg-frost: rgba(255, 255, 255, 0.84);
+  --ds-bg-sunken: rgba(60, 45, 150, 0.07);
+  --ds-bg-hover: rgba(60, 45, 150, 0.1);
+  --ds-border-subtle: rgba(40, 30, 110, 0.1);
+  --ds-border-default: rgba(40, 30, 110, 0.24);
+  --field-border: rgba(40, 30, 110, 0.56);
+  --ds-status-off: rgba(40, 30, 110, 0.32);
+  --ds-text-primary: #17143f;
+  --ds-text-secondary: #3f3c66;
+  --ds-bg-accent: #4b3fd8;
+  --ds-bg-accent-hi: #5f54e8;
+  --ds-bg-accent-soft: rgba(75, 63, 216, 0.12);
+  --ds-text-on-accent: #ffffff;
+  --ds-text-accent: #362bb5;
+  --ds-text-success: #0b5a3b;
+  --ds-bg-success-soft: rgba(20, 150, 100, 0.16);
+  --ds-status-online: #1f9d6c;
+  --ds-text-danger: #9e1733;
+  --ds-bg-danger: #c02a4c;
+  --ds-bg-danger-soft: rgba(200, 40, 80, 0.08);
+  --ds-text-warn: #6b3d00;
+  --ds-bg-warn-soft: rgba(255, 180, 60, 0.24);
+  --ds-shade: 70, 50, 150;
+  --ds-accent-rgb: 75, 63, 216;
+  --ds-glass-bar: url(#lens-bar-milk);
+  --ds-glass-card: url(#lens-card-milk);
+  --ds-glass-sheet: url(#lens-sheet-milk);
+  --ds-glass-rail: url(#lens-rail-milk);
+  --ds-glass-fallback: saturate(1.5) brightness(1.05);
+  --ds-glass-tint: rgba(255, 255, 255, 0.72);
+  --ds-glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 40%);
+  --ds-glass-hi: rgba(255, 255, 255, 0.95);
+  --ds-glass-line: rgba(255, 255, 255, 0.5);
+  --ds-glass-lo: rgba(90, 70, 170, 0.2);
+  --ds-glass-glow: rgba(255, 255, 255, 0.7);
+  --ds-etch-lo: rgba(70, 50, 150, 0.16);
+  --ds-etch-hi: rgba(255, 255, 255, 0.8);
+  --ds-rim-a: rgba(255, 255, 255, 1);
+  --ds-rim-b: rgba(255, 255, 255, 0.7);
+  --ds-rim-c: rgba(255, 255, 255, 0.5);
+  --ds-rim-d: rgba(255, 255, 255, 0.95);
+  --ds-frost-hi: rgba(255, 255, 255, 0.95);
+  --ds-frost-line: rgba(110, 90, 200, 0.1);
+  --pv-veil: rgba(255, 255, 255, 0);
+  --scrim: rgba(30, 22, 80, 0.34);
+  --logo-tile: linear-gradient(135deg, #fbf3ff, #e3dcff 55%, #ffd9d2);
+  --logo-ink: #2b2380;
+  --logo-bead: #ff7a5c;
+}
+[data-theme="tide"] {
+  color-scheme: dark;
+  --ds-bg-canvas: #02121a;
+  --ds-bg-surface: #0b3340;
+  --ds-bg-frost: rgba(5, 40, 52, 0.9);
+  --ds-text-primary: #f1fdff;
+  --ds-text-secondary: #c4e6ea;
+  --ds-bg-accent: #74f0df;
+  --ds-bg-accent-hi: #b9fbf1;
+  --ds-bg-accent-soft: rgba(110, 240, 222, 0.16);
+  --ds-text-on-accent: #04282b;
+  --ds-text-accent: #8ff4e6;
+  --ds-text-success: #8ef0c0;
+  --ds-bg-success-soft: rgba(96, 230, 170, 0.18);
+  --ds-status-online: #74e8b4;
+  --ds-text-danger: #ffa9b0;
+  --ds-bg-danger-soft: rgba(255, 120, 140, 0.12);
+  --ds-shade: 0, 14, 20;
+  --ds-accent-rgb: 60, 220, 200;
+  --ds-glass-tint: rgba(2, 26, 36, 0.38);
+  --ds-glass-lo: rgba(0, 14, 20, 0.5);
+  --ds-etch-lo: rgba(0, 14, 20, 0.42);
+  --ds-rim-b: rgba(190, 255, 245, 0.4);
+  --ds-rim-c: rgba(255, 230, 214, 0.3);
+  --scrim: rgba(1, 10, 14, 0.52);
+  --logo-tile: linear-gradient(135deg, #031c26, #075364 55%, #0f8f90);
+  --logo-ink: #ffffff;
+  --logo-bead: #ffb199;
+}
+[data-theme="ember"] {
+  color-scheme: dark;
+  --ds-bg-canvas: #0e0408;
+  --ds-bg-surface: #3a121c;
+  --ds-bg-frost: rgba(48, 14, 24, 0.9);
+  --ds-text-primary: #fff6f0;
+  --ds-text-secondary: #f2d3c9;
+  --ds-bg-accent: #ffb86e;
+  --ds-bg-accent-hi: #ffdcae;
+  --ds-bg-accent-soft: rgba(255, 184, 110, 0.16);
+  --ds-text-on-accent: #3b1600;
+  --ds-text-accent: #ffc88f;
+  --ds-text-success: #9aeac0;
+  --ds-bg-success-soft: rgba(110, 230, 170, 0.16);
+  --ds-status-online: #7fe6b4;
+  --ds-text-danger: #ffa6ad;
+  --ds-bg-danger-soft: rgba(255, 120, 130, 0.12);
+  --ds-shade: 16, 2, 4;
+  --ds-accent-rgb: 255, 150, 70;
+  --ds-glass-tint: rgba(30, 6, 12, 0.38);
+  --ds-glass-lo: rgba(16, 2, 4, 0.5);
+  --ds-etch-lo: rgba(16, 2, 4, 0.42);
+  --ds-rim-b: rgba(255, 236, 200, 0.4);
+  --ds-rim-c: rgba(255, 200, 170, 0.3);
+  --scrim: rgba(10, 2, 4, 0.52);
+  --logo-tile: linear-gradient(135deg, #190609, #5a1220 55%, #b03a1c);
+  --logo-ink: #ffffff;
+  --logo-bead: #ffd166;
+}
+
+/* ==== 3. The path ======================================================================= */
+/* lens: the filter tone-maps the body (smoke caps it at 30 %, milk floors it at 74 %), so no
+   tint is needed under the text */
+[data-look="lens"][data-glass="lens"] {
+  --path-fill: var(--ds-glass-sheen);
+  --path-bar: var(--ds-glass-bar);
+  --path-card: var(--ds-glass-card);
+  --path-sheet: var(--ds-glass-sheet);
+  --path-rail: var(--ds-glass-rail);
+}
+/* solid: said by theme.js, and again by the stylesheet itself so it holds without the script */
+[data-look="lens"][data-glass="solid"] {
+  --path-fill: var(--ds-bg-surface);
+  --path-bar: none;
+  --path-card: none;
+  --path-sheet: none;
+  --path-rail: none;
+  --path-frost: var(--ds-bg-surface);
+}
+@media (prefers-reduced-transparency: reduce) {
+  [data-look="lens"][data-glass] {
+    --path-fill: var(--ds-bg-surface);
+    --path-bar: none;
+    --path-card: none;
+    --path-sheet: none;
+    --path-rail: none;
+    --path-frost: var(--ds-bg-surface);
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-look="lens"][data-glass] {
+    --path-fill: var(--ds-bg-surface);
+    --path-frost: var(--ds-bg-surface);
+  }
+}
+
+/* ==== 4. Glass: the four surfaces ======================================================== */
+:root[data-look="lens"] .top,
+:root[data-look="lens"] #tabs,
+:root[data-look="lens"] .hero,
+:root[data-look="lens"] .sheet {
+  background: var(--path-fill);
+  box-shadow: var(--ds-glass-edge), var(--ds-shadow-2);
+}
+:root[data-look="lens"] .top,
+:root[data-look="lens"] #tabs {
+  -webkit-backdrop-filter: var(--path-bar);
+  backdrop-filter: var(--path-bar);
+}
+:root[data-look="lens"] .hero {
+  -webkit-backdrop-filter: var(--path-card);
+  backdrop-filter: var(--path-card);
+}
+:root[data-look="lens"] .sheet {
+  -webkit-backdrop-filter: var(--path-sheet);
+  backdrop-filter: var(--path-sheet);
+  box-shadow: var(--ds-glass-edge), var(--ds-shadow-3);
+}
+/* the rim: a 1.25 px ring that is bright where the light enters and where it leaves */
+:root[data-look="lens"] .top::after,
+:root[data-look="lens"] #tabs::after,
+:root[data-look="lens"] .hero::after,
+:root[data-look="lens"] .sheet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1.25px;
+  border-radius: inherit;
+  background: var(--ds-glass-rim);
+  pointer-events: none;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+/* ==== 5. Background: the theme's wallpaper instead of the swirl =========================== */
+:root[data-look="lens"] .canvas { display: none; }
+:root[data-look="lens"] .wall {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+/* A wallpaper is two pictures: a tall one (the phone) and a wide one. The wide one shows in a
+   window that is wide enough for the side navigation and is not taller than wide. */
+:root[data-look="lens"] .wall-wide { display: none; }
+@media (min-width: 720px) and (min-aspect-ratio: 1/1) {
+  :root[data-look="lens"] .wall { display: none; }
+  :root[data-look="lens"] .wall-wide { display: block; }
+  /* the picture is drawn around the Home card, which changes sides in right-to-left */
+  :root[data-look="lens"][dir="rtl"] .wall-wide { transform: scaleX(-1); }
+}
+
+/* ==== 6. Top bar: a glass capsule that stays in place; it holds the screen's title ======== */
+:root[data-look="lens"] .top {
+  position: sticky;
+  top: calc(var(--ds-space-3) + env(safe-area-inset-top));
+  z-index: 6;
+  width: calc(100% - 2 * var(--ds-space-4));
+  max-width: 568px;
+  min-height: 56px;
+  margin-top: calc(var(--ds-space-3) + env(safe-area-inset-top));
+  padding: 0;
+  padding-inline: 10px 6px;
+  border-radius: 28px;
+}
+:root[data-look="lens"] .brand { gap: 10px; }
+:root[data-look="lens"] .logo {
+  border-radius: 11px;
+  background: var(--logo-tile);
+  color: transparent;  /* the flat tile of the mark gives way to the theme's own tile */
+  box-shadow: 0 2px 6px rgba(var(--ds-shade), 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+/* no text sits on the bare wallpaper: the page titles are read out but not drawn, and the bar
+   shows the name of the open screen */
+:root[data-look="lens"] .brand h1,
+:root[data-look="lens"] .page-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+:root[data-look="lens"] .top-screen {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 1.0625rem;
+  font-weight: var(--ds-weight-semibold);
+  letter-spacing: -0.005em;
+  line-height: var(--ds-leading-tight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root[data-look="lens"] .link {
+  padding-inline: 12px 14px;
+  gap: var(--ds-space-2);
+  background: var(--ds-bg-sunken);
+  box-shadow: var(--frost-edge);
+}
+:root[data-look="lens"] .link .i { color: inherit; }
+/* the PIN screen has no logo and no button in the bar: the name sits in the middle */
+:root[data-look="lens"] body:has(#s-pin:not([hidden])) .top { justify-content: center; }
+/* What scrolls up behind the bar fades out above it, so nothing shows under the clock. The
+   veil is not there at the top of the page: it comes in over the first 32 px of scrolling
+   (a browser without scroll timelines leaves it out). */
+:root[data-look="lens"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 5;
+  height: calc(env(safe-area-inset-top) + var(--ds-space-6));
+  background: linear-gradient(var(--ds-bg-canvas), transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+@supports (animation-timeline: scroll()) {
+  :root[data-look="lens"] body::before {
+    animation: lens-veil linear both;
+    animation-duration: auto !important;  /* it follows the finger, also with reduced motion */
+    animation-timeline: scroll(root block);
+    animation-range: 0 32px;
+  }
+}
+@keyframes lens-veil { to { opacity: 0.9; } }
+
+/* ==== 7. Layout and frost ================================================================ */
+:root[data-look="lens"] main { padding-top: var(--ds-space-4); }
+:root[data-look="lens"] .screen { display: flex; flex-direction: column; gap: var(--ds-space-3); }
+:root[data-look="lens"] .screen > * + * { margin-top: 0; }
+:root[data-look="lens"] .card,
+:root[data-look="lens"] .list > li {
+  background: var(--path-frost);
+  box-shadow: var(--frost-edge), var(--ds-shadow-1);
+}
+:root[data-look="lens"] .card { padding: var(--ds-space-4); }
+:root[data-look="lens"] .list > li { padding: 14px var(--ds-space-4); }
+:root[data-look="lens"] .card.rows { padding: 2px 18px; }
+:root[data-look="lens"] .rows > .row { align-items: center; min-height: 52px; padding: 0; font-size: 0.9375rem; }
+:root[data-look="lens"] .row .count { font-size: inherit; }
+/* notes that stood on the canvas get a frost plate */
+:root[data-look="lens"] .screen > .callout {
+  border-radius: var(--ds-radius-lg);
+  background: linear-gradient(var(--ds-bg-accent-subtle), var(--ds-bg-accent-subtle)), var(--path-frost);
+  box-shadow: var(--frost-edge);
+}
+:root[data-look="lens"] .screen > .callout.warn-note {
+  background: linear-gradient(var(--ds-bg-warn-soft), var(--ds-bg-warn-soft)), var(--path-frost);
+}
+:root[data-look="lens"] .empty { background: var(--path-frost); }
+:root[data-look="lens"] .page-sub {
+  margin-top: 0 !important;
+  padding: var(--ds-space-3) var(--ds-space-4);
+  border-radius: var(--ds-radius-lg);
+  background: var(--path-frost);
+  box-shadow: var(--frost-edge);
+  font-size: var(--ds-text-md);
+}
+:root[data-look="lens"] .avatar { box-shadow: inset 0 1px 0 var(--ds-frost-hi); }
+/* a switch that is off: a quiet track with a clear edge, so the white knob stands out */
+:root[data-look="lens"] label.check input:not(:checked) {
+  background: var(--ds-border-default);
+  box-shadow: inset 0 0 0 1.5px var(--field-border);
+}
+:root[data-look="lens"] .badge { border-radius: var(--ds-radius-sm); }
+
+/* ==== 8. Home: the hero lens (status and line speed on one glass card) =================== */
+:root[data-look="lens"] .hero {
+  position: relative;
+  padding: 20px 20px 18px;
+  border-radius: var(--ds-radius-2xl);
+}
+:root[data-look="lens"] .hero > .card {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+:root[data-look="lens"] .hero > .card + .card {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--ds-etch-lo);
+  box-shadow: inset 0 1px 0 var(--ds-etch-hi);
+}
+:root[data-look="lens"] .status-card { gap: 14px; }
+:root[data-look="lens"] .status-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  box-shadow: var(--frost-edge);
+}
+:root[data-look="lens"] .status-icon .i { width: 26px; height: 26px; stroke-width: 2.4; }
+:root[data-look="lens"] .big { font-size: clamp(1.125rem, 5.6vw, 1.375rem); line-height: var(--ds-leading-tight); }
+:root[data-look="lens"] .hero h2 {
+  color: var(--ds-text-secondary);
+  font-size: var(--ds-text-sm);
+  letter-spacing: 0;
+}
+:root[data-look="lens"] .hero .pair { gap: 0; margin-top: 10px; }
+:root[data-look="lens"] .hero .stat { padding: 0; border-radius: 0; background: none; }
+:root[data-look="lens"] .hero .stat + .stat {
+  padding-inline-start: 18px;
+  border-inline-start: 1px solid var(--ds-etch-lo);
+}
+:root[data-look="lens"] .hero .label { font-size: var(--ds-text-sm); font-weight: var(--ds-weight-semibold); }
+:root[data-look="lens"] .hero .label .i { color: inherit; }
+:root[data-look="lens"] .hero .num {
+  margin-top: 2px;
+  font-size: clamp(1.875rem, 10.3vw, 2.5rem);
+  font-weight: var(--ds-weight-bold);
+  line-height: 1.1;
+  word-spacing: -0.12em;  /* the unit sits close to its number */
+}
+:root[data-look="lens"] .hero .num .unit { font-weight: var(--ds-weight-semibold); word-spacing: 0; }
+
+/* ==== 9. Buttons: capsules. The soft ones are paint on frost, never glass ================ */
+:root[data-look="lens"] .primary,
+:root[data-look="lens"] .secondary { border-radius: 26px; }
+:root[data-look="lens"] .primary {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), var(--primary-shadow);
+}
+:root[data-look="lens"] .secondary {
+  background: var(--soft-fill);
+  box-shadow: var(--frost-edge), var(--ds-shadow-1);
+}
+:root[data-look="lens"] .card .secondary,
+:root[data-look="lens"] .list .secondary,
+:root[data-look="lens"] .sheet .secondary { box-shadow: var(--frost-edge); }
+:root[data-look="lens"] .danger {
+  min-height: var(--touch);
+  border-radius: 24px;
+  background: var(--ds-bg-danger-soft);
+}
+:root[data-look="lens"] .act { box-shadow: var(--frost-edge); }
+:root[data-look="lens"] .act[aria-expanded="true"] { box-shadow: inset 0 0 0 1.5px var(--ds-border-default); }
+@media (hover: hover) and (pointer: fine) {
+  :root[data-look="lens"] .secondary:hover {
+    background: linear-gradient(var(--ds-bg-accent-soft-hover), var(--ds-bg-accent-soft-hover)), var(--path-frost);
+  }
+  :root[data-look="lens"] .danger:hover {
+    background: linear-gradient(var(--ds-bg-danger-soft), var(--ds-bg-danger-soft)), var(--ds-bg-danger-soft);
+  }
+}
+
+/* ==== 10. Navigation: a floating glass capsule; the active tab is the one solid bead ====== */
+:root[data-look="lens"] #tabs {
+  inset-inline: var(--ds-space-4);
+  bottom: calc(var(--ds-space-4) + env(safe-area-inset-bottom));
+  align-items: stretch;
+  max-width: 568px;
+  min-height: 64px;
+  padding: 6px;
+  border-radius: 32px;
+  color: var(--ds-text-secondary);
+}
+:root[data-look="lens"] .rail-shape { display: none; }
+:root[data-look="lens"] #tabs button {
+  border-radius: 26px;
+  font-size: var(--ds-text-2xs);
+}
+/* the bead is paint, not a second glass surface */
+:root[data-look="lens"] #tabs button.on {
+  background: var(--bead);
+  color: var(--ds-text-on-accent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 -8px 10px -8px rgba(var(--ds-shade), 0.35),
+    0 8px 18px -6px rgba(var(--ds-accent-rgb), 0.75);
+}
+:root[data-look="lens"] #tabs button:focus-visible { outline-color: var(--ds-text-primary); }
+/* the capsule leaves while a sheet is open: two glass surfaces on screen, not three */
+:root[data-look="lens"] body:has(#sheet:not([hidden])) #tabs { visibility: hidden; }
+
+/* ==== 11. Sheets: a floating glass sheet ================================================== */
+@media (max-width: 719.98px) {
+  :root[data-look="lens"] #sheet {
+    padding: var(--ds-space-2);
+    padding-bottom: calc(var(--ds-space-2) + env(safe-area-inset-bottom));
+  }
+  :root[data-look="lens"] #sheet .sheet {
+    max-height: calc(100vh - 2 * var(--ds-space-2));
+    padding-bottom: 14px;
+  }
+}
+:root[data-look="lens"] .sheet { border-radius: 36px; }
+:root[data-look="lens"] .sheet::before {
+  width: 36px;
+  margin-left: -18px;
+  background: var(--ds-text-secondary);
+  opacity: 0.5;
+}
+:root[data-look="lens"] .sheet h2 { font-size: 1.375rem; font-weight: var(--ds-weight-bold); line-height: var(--ds-leading-tight); }
+:root[data-look="lens"] .drop-tag { min-height: 32px; border-radius: 16px; font-size: var(--ds-text-sm); font-weight: var(--ds-weight-bold); }
+:root[data-look="lens"] .warn li { font-weight: var(--ds-weight-semibold); }
+:root[data-look="lens"] #sheet-ok { min-height: 54px; border-radius: 27px; }
+:root[data-look="lens"] #sheet[data-op="router/restart"] #sheet-ok,
+:root[data-look="lens"] #sheet[data-op="devices/block"] #sheet-ok {
+  background: var(--ds-bg-danger);
+  color: var(--ds-text-on-danger);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 22px -10px var(--ds-bg-danger);
+}
+:root[data-look="lens"] #sheet-cancel { min-height: var(--touch); box-shadow: none; }
+:root[data-look="lens"] #busy-lines li::before,
+:root[data-look="lens"] .busy-art { background: var(--soft-fill); }
+/* Glass is never animated: the sheet rises as a plain panel and turns to glass at rest. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-look="lens"] .overlay:not([hidden]) .sheet { animation-name: lens-rise; }
+}
+@keyframes lens-rise {
+  from {
+    transform: translateY(16px);
+    opacity: 0;
+    background: var(--ds-bg-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  99% {
+    background: var(--ds-bg-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  to { transform: none; opacity: 1; }
+}
+
+/* ==== 12. PIN screen ====================================================================== */
+:root[data-look="lens"] .pin-hero .logo { border-radius: 22px; }
+
+/* ==== 13. The preview tile of a lens theme in Settings: glass drawn with paint ============= */
+.pv[data-look="lens"]::before { display: none; }
+.pv[data-look="lens"] .pv-card {
+  border-radius: 11px;
+  background: var(--ds-glass-sheen), linear-gradient(var(--pv-veil), var(--pv-veil)), var(--ds-glass-tint);
+  box-shadow: inset 0 1px 0 var(--ds-glass-hi), inset 0 0 0 1px var(--ds-glass-line),
+    0 5px 10px -5px rgba(var(--ds-shade), 0.7);
+}
+.pv[data-look="lens"] .pv-card b { display: none; }
+.pv[data-look="lens"] .pv-nav {
+  inset: auto 9% 7%;
+  justify-content: flex-start;
+  gap: 9%;
+  height: 16%;
+  padding: 0 3%;
+  border-radius: 999px;
+  background: var(--ds-glass-sheen), linear-gradient(var(--pv-veil), var(--pv-veil)), var(--ds-glass-tint);
+  box-shadow: inset 0 1px 0 var(--ds-glass-hi), inset 0 0 0 1px var(--ds-glass-line),
+    0 5px 10px -5px rgba(var(--ds-shade), 0.7);
+}
+.pv[data-look="lens"] .pv-nav i { background: var(--ds-text-secondary); }
+.pv[data-look="lens"] .pv-nav i:first-child {
+  width: 34%;
+  height: 72%;
+  border-radius: 999px;
+  background: var(--bead);
+}
+
+/* ==== 14. Wide screens: the same glass, laid out for a desk ================================
+   wide.css lays the page out from 720 px. This look rebuilt three regions of the page, so it
+   re-fits those three here and steers the rest through the --wide-* sizes (docs/ui/DESKTOP.md,
+   "What a look provides"):
+   - the navigation capsule stands up at the start edge and floats: a dock with the same bead;
+   - the top bar is not one long strip: its glass goes to a name plate (the mark and the name
+     of the open screen) at the start of the column, "Sign out" is a frost pill at the end.
+     Nothing stays fixed at the top, so nothing ever scrolls under glass;
+   - the Home lens keeps the proportions it has on the phone (its filter is sized for them)
+     and takes the first column from 960 px; the facts and Refresh take the second.
+   Glass on screen: the name plate, the dock and the Home lens. Three on Home, two elsewhere,
+   and the dialog instead of the dock while one is open. Never more than on the phone. */
+@media (min-width: 720px) {
+  :root[data-look="lens"] {
+    --wide-rail-w: 88px;
+    --wide-rail-inset: var(--ds-space-4);
+    --wide-rail-pad: 8px;
+    --wide-rail-side: 8px;
+    --wide-rail-item: clamp(52px, 9vh, 68px);
+    --wide-rail-gap: 4px;
+    --wide-gap: var(--ds-space-4);
+  }
+
+  /* -- navigation: the capsule, upright -- */
+  :root[data-look="lens"] #tabs {
+    inset-inline: var(--wide-rail-inset) auto;
+    bottom: 0;
+    max-width: none;
+    min-height: 0;
+    padding: var(--wide-rail-pad) var(--wide-rail-side);
+    border-radius: 34px;
+    -webkit-backdrop-filter: var(--path-rail);
+    backdrop-filter: var(--path-rail);
+  }
+  :root[data-look="lens"] #tabs button { font-size: var(--ds-text-xs); }
+  /* A dialog opens in the middle of the window, not over the dock, so the dock stays where it
+     is. Under the dimmed layer it is drawn solid: the dialog is the glass. */
+  :root[data-look="lens"] body:has(#sheet:not([hidden])) #tabs {
+    visibility: visible;
+    background: var(--ds-bg-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  /* -- top bar: a row without a surface; the name plate carries the glass -- */
+  :root[data-look="lens"] .top {
+    position: static;
+    top: auto;
+    width: auto;
+    max-width: calc(var(--wide-content) + 2 * var(--wide-gutter));
+    min-height: 0;
+    margin-top: 0;
+    padding: var(--ds-space-5) var(--wide-gutter) 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  :root[data-look="lens"] .top::after,
+  :root[data-look="lens"] body::before { display: none; }
+  :root[data-look="lens"] .brand {
+    position: relative;
+    min-height: 48px;
+    padding-inline: 6px 22px;
+    border-radius: 24px;
+    background: var(--path-fill);
+    box-shadow: var(--ds-glass-edge), var(--ds-shadow-2);
+    -webkit-backdrop-filter: var(--path-bar);
+    backdrop-filter: var(--path-bar);
+  }
+  :root[data-look="lens"] .brand::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1.25px;
+    border-radius: inherit;
+    background: var(--ds-glass-rim);
+    pointer-events: none;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+  :root[data-look="lens"] body:has(#s-pin:not([hidden])) .brand { padding-inline: 22px; }
+  :root[data-look="lens"] .top-screen { font-size: 1.125rem; }
+  :root[data-look="lens"] .link {
+    min-height: var(--touch);
+    background: var(--path-frost);
+    box-shadow: var(--frost-edge), var(--ds-shadow-1);
+  }
+
+  /* -- screens: the grid of wide.css, with this look's own gap -- */
+  :root[data-look="lens"] .screen { display: grid; gap: var(--wide-gap); }
+
+  /* -- Home: the lens is one surface, so it keeps its box. Refresh is not drawn on it: it
+        takes the next row, at the end -- */
+  :root[data-look="lens"] .hero { display: block; }
+  :root[data-look="lens"] #home-net {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 14px;
+    padding-inline-end: 0;
+  }
+  :root[data-look="lens"] #home-refresh {
+    grid-area: auto;
+    justify-self: end;
+    align-self: auto;
+    margin: 0;
+  }
+
+  /* -- dialogs: the two actions stand side by side, so they are one height -- */
+  :root[data-look="lens"] #sheet-ok { min-height: var(--touch-lg); }
+}
+
+@media (min-width: 960px) {
+  :root[data-look="lens"] { --wide-gap: var(--ds-space-5); }
+  :root[data-look="lens"] .card { padding: var(--ds-space-5); }
+
+  /* -- Home: the lens in the first column, as tall as the facts and Refresh beside it -- */
+  :root[data-look="lens"] #s-home {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: 1fr auto;
+  }
+  :root[data-look="lens"] .hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    grid-area: 1 / 1 / 3 / 2;
+    padding: 28px 28px 26px;
+  }
+  :root[data-look="lens"] .status-icon { width: 56px; height: 56px; }
+  :root[data-look="lens"] .big { font-size: var(--ds-text-2xl); }
+  :root[data-look="lens"] #s-home > .rows {
+    display: flex;
+    flex-direction: column;
+    grid-area: 1 / 2;
+  }
+  :root[data-look="lens"] #s-home > .rows > .row { flex: 1 0 auto; padding-block: 0; }
+  :root[data-look="lens"] #home-refresh { grid-area: 2 / 2; }
+
+  /* -- Wi-Fi and Settings: no title row in this look (the name plate has the title), so the
+        rows of wide.css start one earlier -- */
+  :root[data-look="lens"] #s-wifi,
+  :root[data-look="lens"] #s-settings { grid-template-rows: auto auto auto 1fr; }
+}
+
+/* a mouse: the hovers wide.css cannot give this look (its navigation is not the wave rail) */
+@media (min-width: 720px) and (hover: hover) and (pointer: fine) {
+  :root[data-look="lens"] #tabs button:not(.on):hover {
+    background: var(--ds-bg-hover);
+    color: var(--ds-text-primary);
+  }
+  :root[data-look="lens"] .link:hover {
+    background: linear-gradient(var(--ds-bg-hover), var(--ds-bg-hover)), var(--path-frost);
+  }
+}

@@ -1,0 +1,322 @@
+{
+ "ink": {
+  "hero": {
+   "primary": 7.26,
+   "secondary": 5.07,
+   "accent": 5.5,
+   "success": 5.03,
+   "danger": 4.29,
+   "warn": 5.22,
+   "_bg": "#060b15..#1f5660"
+  },
+  "bar": {
+   "primary": 10.94,
+   "secondary": 7.65,
+   "accent": 8.29,
+   "success": 7.58,
+   "danger": 6.46,
+   "warn": 7.86,
+   "_bg": "#070c13..#173941",
+   "accent_on_soft": 7.01
+  },
+  "strong": {
+   "primary": 12.62,
+   "secondary": 8.82,
+   "accent": 9.56,
+   "success": 8.75,
+   "danger": 7.45,
+   "warn": 9.07,
+   "_bg": "#070d13..#142e35",
+   "warn_on_soft": 7.6,
+   "primary_on_warn_soft": 10.59
+  },
+  "pane": {
+   "primary": 10.92,
+   "secondary": 7.63,
+   "accent": 8.27,
+   "success": 7.57,
+   "danger": 6.45,
+   "warn": 7.84,
+   "_bg": "#0b111a..#253741",
+   "accent_on_soft": 6.07
+  },
+  "bar_over_accent": {
+   "primary": 8.66,
+   "secondary": 6.05,
+   "accent": 6.56,
+   "accent_on_soft": 5.55
+  },
+  "bar_over_danger": {
+   "primary": 11.59,
+   "secondary": 8.1,
+   "accent": 8.78,
+   "accent_on_soft": 7.37
+  },
+  "bar_over_textmass": {
+   "primary": 7.41,
+   "secondary": 5.18,
+   "accent": 5.61,
+   "accent_on_soft": 4.82
+  },
+  "bar_over_white": {
+   "primary": 7.16,
+   "secondary": 5.0,
+   "accent": 5.43,
+   "accent_on_soft": 4.68
+  },
+  "bar_over_black": {
+   "primary": 17.65,
+   "secondary": 12.33,
+   "accent": 13.37,
+   "accent_on_soft": 11.92
+  },
+  "solid": {
+   "on_accent/accent": 10.98,
+   "on_danger/danger_bg": 6.0,
+   "primary/surface": 15.63,
+   "secondary/surface": 10.92,
+   "accent/surface": 11.84,
+   "danger/surface": 9.23
+  }
+ },
+ "porcelain": {
+  "hero": {
+   "primary": 11.01,
+   "secondary": 5.35,
+   "accent": 5.79,
+   "success": 4.66,
+   "danger": 4.5,
+   "warn": 5.41,
+   "_bg": "#bdccf3..#fbfbf6"
+  },
+  "bar": {
+   "primary": 14.53,
+   "secondary": 7.06,
+   "accent": 7.65,
+   "success": 6.16,
+   "danger": 5.95,
+   "warn": 7.15,
+   "_bg": "#e3e9f9..#fdfdfc",
+   "accent_on_soft": 6.96
+  },
+  "strong": {
+   "primary": 12.74,
+   "secondary": 6.19,
+   "accent": 6.71,
+   "success": 5.4,
+   "danger": 5.21,
+   "warn": 6.27,
+   "_bg": "#d6dbe8..#ebebeb",
+   "warn_on_soft": 5.62,
+   "primary_on_warn_soft": 11.42
+  },
+  "pane": {
+   "primary": 12.38,
+   "secondary": 6.02,
+   "accent": 6.52,
+   "success": 5.25,
+   "danger": 5.07,
+   "warn": 6.09,
+   "_bg": "#d2d8e8..#fefefd",
+   "accent_on_soft": 5.6
+  },
+  "bar_over_accent": {
+   "primary": 12.3,
+   "secondary": 5.98,
+   "accent": 6.47,
+   "accent_on_soft": 5.92
+  },
+  "bar_over_danger": {
+   "primary": 12.49,
+   "secondary": 6.07,
+   "accent": 6.58,
+   "accent_on_soft": 6.0
+  },
+  "bar_over_textmass": {
+   "primary": 11.44,
+   "secondary": 5.56,
+   "accent": 6.02,
+   "accent_on_soft": 5.51
+  },
+  "bar_over_white": {
+   "primary": 17.5,
+   "secondary": 8.51,
+   "accent": 9.21,
+   "accent_on_soft": 8.34
+  },
+  "bar_over_black": {
+   "primary": 10.89,
+   "secondary": 5.29,
+   "accent": 5.73,
+   "accent_on_soft": 5.25
+  },
+  "solid": {
+   "on_accent/accent": 9.29,
+   "on_danger/danger_bg": 7.22,
+   "primary/surface": 16.91,
+   "secondary/surface": 8.22,
+   "accent/surface": 8.9,
+   "danger/surface": 6.92
+  }
+ },
+ "ember": {
+  "hero": {
+   "primary": 7.89,
+   "secondary": 5.64,
+   "accent": 6.03,
+   "success": 5.38,
+   "danger": 4.59,
+   "warn": 5.67,
+   "_bg": "#110806..#753915"
+  },
+  "bar": {
+   "primary": 11.76,
+   "secondary": 8.4,
+   "accent": 8.98,
+   "success": 8.02,
+   "danger": 6.84,
+   "warn": 8.45,
+   "_bg": "#110706..#4c2510",
+   "accent_on_soft": 7.59
+  },
+  "strong": {
+   "primary": 13.19,
+   "secondary": 9.42,
+   "accent": 10.07,
+   "success": 8.99,
+   "danger": 7.67,
+   "warn": 9.48,
+   "_bg": "#110807..#3e1f10",
+   "warn_on_soft": 7.88,
+   "primary_on_warn_soft": 10.97
+  },
+  "pane": {
+   "primary": 12.53,
+   "secondary": 8.96,
+   "accent": 9.57,
+   "success": 8.55,
+   "danger": 7.29,
+   "warn": 9.0,
+   "_bg": "#160c0a..#402416",
+   "accent_on_soft": 7.04
+  },
+  "bar_over_accent": {
+   "primary": 9.29,
+   "secondary": 6.64,
+   "accent": 7.09,
+   "accent_on_soft": 6.04
+  },
+  "bar_over_danger": {
+   "primary": 11.52,
+   "secondary": 8.23,
+   "accent": 8.79,
+   "accent_on_soft": 7.46
+  },
+  "bar_over_textmass": {
+   "primary": 7.64,
+   "secondary": 5.46,
+   "accent": 5.83,
+   "accent_on_soft": 5.05
+  },
+  "bar_over_white": {
+   "primary": 7.3,
+   "secondary": 5.22,
+   "accent": 5.58,
+   "accent_on_soft": 4.85
+  },
+  "bar_over_black": {
+   "primary": 17.76,
+   "secondary": 12.7,
+   "accent": 13.56,
+   "accent_on_soft": 12.17
+  },
+  "solid": {
+   "on_accent/accent": 9.94,
+   "on_danger/danger_bg": 6.0,
+   "primary/surface": 16.11,
+   "secondary/surface": 11.51,
+   "accent/surface": 12.3,
+   "danger/surface": 9.37
+  }
+ },
+ "celadon": {
+  "hero": {
+   "primary": 12.14,
+   "secondary": 6.18,
+   "accent": 5.62,
+   "success": 4.54,
+   "danger": 4.88,
+   "warn": 5.28,
+   "_bg": "#baded1..#f6faf7"
+  },
+  "bar": {
+   "primary": 15.12,
+   "secondary": 7.7,
+   "accent": 7.0,
+   "success": 5.66,
+   "danger": 6.09,
+   "warn": 6.58,
+   "_bg": "#e2f1eb..#fcfdfc",
+   "accent_on_soft": 6.4
+  },
+  "strong": {
+   "primary": 13.1,
+   "secondary": 6.67,
+   "accent": 6.06,
+   "success": 4.9,
+   "danger": 5.27,
+   "warn": 5.7,
+   "_bg": "#d4e1dc..#e9ebea",
+   "warn_on_soft": 5.02,
+   "primary_on_warn_soft": 11.53
+  },
+  "pane": {
+   "primary": 12.48,
+   "secondary": 6.35,
+   "accent": 5.77,
+   "success": 4.67,
+   "danger": 5.02,
+   "warn": 5.43,
+   "_bg": "#cbddd7..#fdfefd",
+   "accent_on_soft": 5.01
+  },
+  "bar_over_accent": {
+   "primary": 12.63,
+   "secondary": 6.43,
+   "accent": 5.85,
+   "accent_on_soft": 5.37
+  },
+  "bar_over_danger": {
+   "primary": 12.48,
+   "secondary": 6.35,
+   "accent": 5.78,
+   "accent_on_soft": 5.3
+  },
+  "bar_over_textmass": {
+   "primary": 11.46,
+   "secondary": 5.84,
+   "accent": 5.3,
+   "accent_on_soft": 4.89
+  },
+  "bar_over_white": {
+   "primary": 17.48,
+   "secondary": 8.9,
+   "accent": 8.09,
+   "accent_on_soft": 7.36
+  },
+  "bar_over_black": {
+   "primary": 10.87,
+   "secondary": 5.53,
+   "accent": 5.03,
+   "accent_on_soft": 4.64
+  },
+  "solid": {
+   "on_accent/accent": 8.16,
+   "on_danger/danger_bg": 7.09,
+   "primary/surface": 16.51,
+   "secondary/surface": 8.4,
+   "accent/surface": 7.64,
+   "danger/surface": 6.64
+  }
+ }
+}

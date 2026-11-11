@@ -1,0 +1,333 @@
+/* Wide screens: the LAYOUT of the page from 720 px up. The phone page is app.css and stays as
+   it is below 720 px. The contract is written out in docs/ui/DESKTOP.md and checked by
+   tests/test_web_wide.py:
+   - every rule is inside a min-width media query;
+   - layout only: grid, flex, sizes, positions, gaps, order. No colour, shadow, border or radius
+     is written here, so a theme can repaint every surface without opening this file;
+   - the one exception is section W4, the pointer states: they use existing tokens or
+     currentColor only, and sit at the lowest specificity that still beats app.css, so any
+     theme rule wins over them.
+   This file lays out the base page, which is the classic look. A look that rebuilds a region
+   (lens.css: the bar, the Home card, the navigation) re-fits that region itself, in its own
+   stylesheet, inside the same two widths, and steers the rest through the --wide-* sizes
+   ("What a look provides" in DESKTOP.md). */
+
+/* ==== W1. 720 px and up: the rail moves to the side, one column of content ================ */
+@media (min-width: 720px) {
+  :root {
+    /* The rail is the farm SideRail: 104 px wide, wave caps 2:3 while the window is tall.
+       Its length is worked out, not measured, because the rotated picture needs a number. */
+    --wide-rail-w: 104px;
+    --wide-rail-inset: 0px;  /* distance from the screen edge; a floating capsule sets this */
+    --wide-rail-side: 14px;  /* room between a tab and the long edges of the rail */
+    --wide-rail-items: 5;
+    --wide-rail-cap: clamp(64px, 20vh, 156px);
+    --wide-rail-pad: calc(var(--wide-rail-cap) * 0.7);
+    --wide-rail-item: clamp(50px, 8.4vh, 64px);
+    --wide-rail-gap: clamp(2px, 0.8vh, 6px);
+    --wide-rail-len: calc(
+      var(--wide-rail-items) * var(--wide-rail-item) +
+      (var(--wide-rail-items) - 1) * var(--wide-rail-gap) + 2 * var(--wide-rail-pad)
+    );
+    /* the content column */
+    --wide-content: 640px;
+    --wide-gutter: var(--ds-space-6);
+    --wide-gap: var(--ds-space-4);
+    --wide-action: 8.5rem;  /* the width kept for one compact action at the end of a row */
+  }
+
+  /* -- page frame: the rail keeps a strip at the start edge, the column is centred in the
+        rest -- */
+  body {
+    padding-bottom: var(--ds-space-8);
+    padding-inline-start: calc(var(--wide-rail-w) + var(--wide-rail-inset));
+  }
+  body:has(#tabs[hidden]) { padding-inline-start: 0; }  /* PIN screen: no rail, nothing kept */
+  .top,
+  main {
+    max-width: calc(var(--wide-content) + 2 * var(--wide-gutter));
+    padding-inline: var(--wide-gutter);
+  }
+  .top { padding-top: var(--ds-space-5); padding-bottom: var(--ds-space-3); }
+
+  /* -- navigation: a side rail at the start edge, centred on the height like a dock -- */
+  #tabs {
+    inset-block: 0;
+    inset-inline: var(--wide-rail-inset) auto;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--wide-rail-gap);
+    width: var(--wide-rail-w);
+    max-width: none;
+    height: var(--wide-rail-len);
+    margin: auto 0;
+    padding: var(--wide-rail-pad) var(--wide-rail-side);
+  }
+  #tabs button {
+    min-height: 44px;
+    padding: var(--ds-space-1) 2px;
+    font-size: var(--ds-text-sm);
+  }
+  /* The rail picture is the bottom rail turned a quarter: its box is laid out along the rail's
+     length and rotated, so the same caps and body draw the side rail. */
+  .rail-shape {
+    inset: 0 auto auto 0;
+    width: var(--wide-rail-len);
+    height: var(--wide-rail-w);
+    transform-origin: 0 0;
+    transform: translateX(var(--wide-rail-w)) rotate(90deg);
+  }
+  [dir="rtl"] .rail-shape { transform: translateY(var(--wide-rail-len)) rotate(-90deg); }
+  .rail-cap { width: var(--wide-rail-cap); }
+
+  /* -- screens: a grid with one gap instead of stacked margins -- */
+  .screen {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--wide-gap);
+    align-items: start;
+  }
+  .screen > * + * { margin-top: 0; }
+
+  /* -- PIN: one small card in the middle, the name centred over it -- */
+  .screen-pin {
+    max-width: 26rem;
+    margin-inline: auto;
+    padding-top: min(12vh, 96px);
+  }
+  body:has(#s-pin:not([hidden])) .top { justify-content: center; }
+
+  /* -- Home: the box around the status and the line-speed card gives way, so both cards are
+        cells of the screen's own grid (a look that draws .hero as one surface gives it a box
+        again). Refresh sits at the end of the status card (same grid cell, drawn on top) -- */
+  .hero { display: contents; }
+  .hero > * + * { margin-top: 0; }
+  #home-net {
+    grid-area: 1 / 1 / 2 / -1;
+    padding-inline-end: calc(var(--wide-action) + 2 * var(--ds-space-5));
+  }
+  #home-refresh {
+    grid-area: 1 / 1 / 2 / -1;
+    z-index: 1;
+    justify-self: end;
+    align-self: center;
+    width: var(--wide-action);
+    margin-inline-end: var(--ds-space-5);
+  }
+
+  /* -- Devices: title and Refresh on one line, then rows with the action at the end -- */
+  #s-devices { grid-template-columns: minmax(0, 1fr) auto; }
+  #s-devices > * { grid-column: 1 / -1; }
+  #s-devices > .page-title { grid-column: 1; grid-row: 1; }
+  #devices-refresh {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: end;
+    width: var(--wide-action);
+  }
+  .list > li {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: var(--ds-space-4);
+    padding: var(--ds-space-3) var(--ds-space-4);
+  }
+  .list > li + li { margin-top: var(--ds-space-2); }
+  .list li > button {
+    grid-column: 3;
+    grid-row: 1;
+    width: auto;
+    min-width: 7rem;
+    margin-top: 0;
+  }
+
+  /* -- Wi-Fi and Router: an action on its own line hugs its text and sits at the end -- */
+  #s-router .card > button,
+  .sub > button,
+  .advice button {
+    width: fit-content;
+    min-width: var(--wide-action);
+    margin-inline-start: auto;
+  }
+  /* The channel card ends with one line: "Find the best channel" at the start, "Choose by
+     hand" at the end (same grid cell). The by-hand form and the advice open under that line. */
+  #s-wifi .card:has(#chan-form) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--ds-space-4);
+  }
+  #s-wifi .card:has(#chan-form) > * + * { margin-top: 0; }
+  #chan-find {
+    grid-area: 3 / 1;
+    z-index: 1;
+    justify-self: start;
+    align-self: start;
+    width: auto;
+    min-width: var(--wide-action);
+  }
+  #chan-hand { grid-area: 3 / 1; }
+  #chan-hand > summary {
+    width: fit-content;
+    min-height: var(--touch-lg);
+    margin-inline-start: auto;
+  }
+  #chan-advice { grid-area: 4 / 1; }
+
+  /* -- sheets are dialogs: no grab handle, the two actions side by side at the end -- */
+  .sheet::before { display: none; }
+  .sheet { padding: var(--ds-space-6); }
+  .sheet .actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--ds-space-3);
+  }
+  .sheet .actions button {
+    width: auto;
+    min-width: 7.5rem;
+    margin-top: 0;
+  }
+  #busy .sheet > button {
+    width: fit-content;
+    min-width: var(--wide-action);
+    margin-inline: auto;
+  }
+
+  /* -- toast: low in the content column, not above a bottom rail -- */
+  #toast {
+    bottom: var(--ds-space-6);
+    inset-inline-start: calc(var(--wide-rail-w) + var(--wide-rail-inset) + var(--ds-space-4));
+    max-width: 30rem;
+  }
+  body:has(#tabs[hidden]) #toast { inset-inline-start: var(--ds-space-4); }
+}
+
+/* ==== W2. 960 px and up: two columns ===================================================== */
+@media (min-width: 960px) {
+  :root {
+    --wide-content: 1040px;
+    --wide-gutter: var(--ds-space-8);
+    --wide-gap: var(--ds-space-5);
+  }
+  .card { padding: var(--ds-space-6); }
+
+  /* -- Home: the status card across the top, line speed and facts side by side -- */
+  #s-home {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  #home-net { padding-inline-end: calc(var(--wide-action) + 2 * var(--ds-space-6)); }
+  #home-refresh { margin-inline-end: var(--ds-space-6); }
+  /* the two things read from across a desk go one step up the type scale */
+  :where(#s-home) .big { font-size: var(--ds-text-2xl); }
+  :where(#s-home) .num { font-size: var(--ds-text-display); }
+  #s-home > .rows > .row { padding-block: var(--ds-space-4); }
+  #s-home > .rows > .row:first-child { padding-top: 0; }
+  #s-home > .rows > .row:last-child { padding-bottom: 0; }
+
+  /* -- Devices: the reason a device cannot be blocked sits where the action would be -- */
+  .list .why {
+    grid-column: 3;
+    grid-row: 1;
+    max-width: 17rem;
+    margin-top: 0;
+    text-align: end;
+  }
+
+  /* -- Wi-Fi: name, password and security in the first column, the channel card in the
+        second. The last row takes what the channel card needs beyond the three small cards,
+        so opening a form never pulls the others apart. -- */
+  #s-wifi {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto auto auto 1fr;
+    grid-auto-flow: row dense;
+  }
+  /* No row numbers: each card takes the first free row of its column, under the title when
+     the title is a row. A look that shows no title here sets one row less in the line above
+     ("auto auto auto 1fr"), so the channel card still ends in the 1fr row. */
+  #s-wifi > .page-title { grid-column: 1 / -1; }
+  #s-wifi > .card { grid-column: 1; }
+  #s-wifi > .card:has(#chan-form) { grid-column: 2; grid-row: span 4; }
+
+  /* -- Router: the two cards side by side, each action at the bottom end of its card -- */
+  #s-router {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  #s-router > .page-title { grid-column: 1 / -1; }
+  #s-router > .card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-4);
+  }
+  #s-router > .card > * + * { margin-top: 0; }
+  #s-router > .card > button { margin-top: auto; }
+
+  /* -- Settings: the theme gallery in the first column; the small groups (colour, glass)
+        and the note in the second, each as tall as it needs. Same rows as on Wi-Fi: the
+        gallery ends in the 1fr row, so the small groups stay together at the top. -- */
+  #s-settings {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto auto auto 1fr;
+    grid-auto-flow: row dense;
+  }
+  #s-settings > .page-title { grid-column: 1 / -1; }
+  #s-settings > .card:has(#set-theme) { grid-column: 1; grid-row: span 4; }
+  #s-settings > .card:has(#set-theme) ~ * { grid-column: 2; }
+}
+
+/* ==== W3. 1600 px and up: a wider column, Home in one row of three ====================== */
+@media (min-width: 1600px) {
+  :root { --wide-content: 1200px; }
+
+  /* status, line speed and facts side by side; the status card stands up as a tile with
+     Refresh in its top corner, level with the status icon (56 px) */
+  #s-home { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #home-net {
+    grid-area: 1 / 1 / 2 / 2;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--ds-space-4);
+    padding-inline-end: var(--ds-space-6);
+  }
+  #home-refresh {
+    grid-area: 1 / 1 / 2 / 2;
+    align-self: start;
+    margin-block-start: calc(var(--ds-space-6) + (56px - var(--touch-lg)) / 2);
+  }
+}
+
+/* ==== W4. Pointer states: a mouse gets smaller targets and a hover on every control ======= */
+@media (min-width: 720px) and (hover: hover) and (pointer: fine) {
+  :root {
+    --touch: 40px;
+    --touch-lg: 44px;
+  }
+  .act,
+  .link { min-height: 36px; }
+
+  /* Hover. Tokens and currentColor only. app.css already has the hover of the primary, soft
+     and danger buttons; these are the controls it leaves without one. */
+  .link:hover,
+  .swatches :where(button:not([aria-checked="true"])):hover,
+  .pick:where(:not([aria-checked="true"])):hover,
+  #sheet-cancel:hover { background: var(--ds-bg-hover); }
+  /* a tab on the rail: the label colour mixed into the rail colour. An opaque colour, so
+     nothing here is see-through and prefers-reduced-transparency has nothing to turn off. */
+  #tabs :where(button:not(.on)):hover {
+    background: color-mix(in srgb, currentColor 14%, var(--ds-rail-fill));
+  }
+}
+
+/* ==== W5. Tab order follows what the eye sees, where the browser can do it ================
+   reading-flow / reading-order (Chromium 137 and later). Elsewhere the order is the source
+   order: top bar, content, rail. Nothing above depends on this block. */
+@supports (reading-flow: grid-rows) {
+  @media (min-width: 720px) {
+    body { reading-flow: source-order; }
+    .top { reading-order: -2; }
+    #tabs { reading-order: -1; }
+    #s-devices { reading-flow: grid-rows; }
+  }
+  @media (min-width: 960px) {
+    #s-wifi { reading-flow: grid-columns; }
+  }
+}
