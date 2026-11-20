@@ -19,6 +19,8 @@ on axes that do not share an answer with the designer who made the page:
                                                                       --reference also proof/compare.local.png,
                                                                       the reference beside them (never committed)
   python -I measure/remix.py calibrate <pairs.json> [--root <farm>]     table for labelled pairs (thresholds)
+  python -I measure/remix.py lint <css>...                              raw colours and [data-*] in role-only CSS, as JSON
+  python -I measure/remix.py contrast <css>...                          WCAG ratio of the text and ground roles, as JSON
 
 Needs Pillow only (requirements.txt). Exit code of check: 0 all measured checks pass, 1 otherwise.
 """
@@ -765,6 +767,12 @@ def main(argv):
     if cmd == "init" and len(argv) >= 4:
         image = opt("--image")
         cmd_init(argv[2], argv[3], image); return 0
+    if cmd == "lint" and len(argv) >= 3:
+        out = [dict(f, file=p) for p in argv[2:] for f in role_lint(_read(p))]
+        print(json.dumps(out, indent=2)); return 1 if out else 0
+    if cmd == "contrast" and len(argv) >= 3:
+        out = contrast_report("\n".join(_read(p) for p in argv[2:]))
+        print(json.dumps(out, indent=2)); return 0 if all(p["ok"] is not False for p in out if p["must"]) else 1
     if cmd == "calibrate" and len(argv) >= 3:
         root = opt("--root")
         return cmd_calibrate(argv[2], root)

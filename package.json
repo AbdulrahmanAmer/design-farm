@@ -1,6 +1,6 @@
 {
   "name": "design-farm",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -11,13 +11,16 @@
     "setup": "node scripts/setup.mjs",
     "doctor": "node scripts/setup.mjs --check",
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
-    "typecheck": "tsc --noEmit",
-    "test": "python -I measure/remix_test.py",
+    "build": "npm run typecheck && vite build",
+    "typecheck": "tsc --noEmit && tsc -p farm",
+    "test": "npm run test:farm && npm run test:py",
     "remix": "python -I measure/remix.py",
     "palette": "python -I measure/palette.py",
     "curve": "node tools/curve.mjs",
-    "shoot": "node tools/shoot.mjs"
+    "shoot": "node tools/shoot.mjs",
+    "farm": "node bin/farm.mjs",
+    "test:py": "python -I measure/remix_test.py",
+    "test:farm": "node --test \"farm/test/*.test.ts\""
   },
   "peerDependencies": {
     "react": ">=18",
@@ -41,5 +44,11 @@
   },
   "overrides": {
     "jose": "6.2.17"
+  },
+  "bin": {
+    "farm": "bin/farm.mjs"
+  },
+  "engines": {
+    "node": ">=22.18"
   }
 }
