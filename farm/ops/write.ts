@@ -24,6 +24,7 @@ export const sync = defineOp({
   description:
     "Regenerates what is derived from registry.json: tokens/index.css (one @import per facet file, in axis and registry order), the Google Fonts link in studio/index.html and studio/stage.html (from the fonts field of the type facets), and the built files of every language made by farm_language_build that are missing or stale (they are build output and are not committed: a fresh copy of the farm has none until this runs). Returns the drift findings before and after, and the files regenerated. With check true it writes nothing and only reports what would change. Facet, remix and merge operations call it themselves; call it after editing registry.json or a facet file by hand.",
   kind: "write",
+  overwrites: true,
   jobs: [3, 4],
   input: z.strictObject({ check: z.boolean().optional().describe("Report what would change; write nothing") }),
   example: {},

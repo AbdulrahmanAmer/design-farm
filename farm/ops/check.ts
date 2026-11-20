@@ -218,6 +218,7 @@ export const compareSheet = defineOp({
   description:
     "One PNG with image a (the original or reference) on the left, image b (your render) on the right, both at one scale and cut to the same height so positions can be compared, and their distance above: the verdict, structure, accent, hue gap, surface and pixel difference of farm_compare. For the last step of a rebuild or a remix: look at both at once. A sheet that shows a reference shows other people's work, so when a or b lies under refs/ the sheet must be written into that same refs/<id>/ folder, where images are never committed; any other out is refused.",
   kind: "write",
+  overwrites: true,
   jobs: [3, 4],
   input: z.strictObject({
     a: z.string().min(1).describe("The original or reference image"),

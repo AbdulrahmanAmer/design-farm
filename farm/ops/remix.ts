@@ -76,6 +76,7 @@ export const remixCheck = defineOp({
   description:
     "Measures every direction of a remix run against its reference and writes remix/<run>/proof/numbers.json, report.md and sheet.png. Answers per direction: the verdict (NEW, RESKIN, PALETTE-LIFT, COPY), structure, accent and hue numbers, the KEEP checks, contrast failures and lint count; and the pairs between directions. A direction that fails is a result, not an error. The reference image is local-only: pass reference, or set DESIGN_FARM_REFS. Use farm_remix_bank to bank the direction the owner picks.",
   kind: "write",
+  overwrites: true,
   jobs: [4],
   input: z.strictObject({
     run: z.string().min(1).describe('Run id, e.g. "001-farm-home"'),

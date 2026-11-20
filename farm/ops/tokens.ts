@@ -48,6 +48,7 @@ export const tokensExport = defineOp({
   description:
     "Write every token file flattened into one self-contained CSS file for a project that cannot import the farm (static HTML, another stack). All facets stay, so data-palette, data-depth, data-shape, data-type and data-density still remix the page at runtime. fonts adds the Google Fonts @import (from the type facets' fonts in the registry), dark sets a palette for dark mode without choosing one, strip drops comments. Writes only `out`; it replaces an earlier export of its own and refuses any other file. Use farm_tokens to read the roles of one look instead.",
   kind: "write",
+  overwrites: true,
   jobs: [3, 4],
   input: z.strictObject({
     out: z.string().min(1).describe("File to write, absolute or relative to the farm root"),

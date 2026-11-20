@@ -40,6 +40,7 @@ export const registryMerge = defineOp({
   description:
     "Merges another registry.json (for example another worktree's) into this farm's: union by id of references, facets per axis, recipes, recipe references and notes, roles, components (by name) and languages. Ours keeps its order, new items are appended in the other's order. The same id with different content is a conflict: without prefer nothing is written and every conflict is listed; with prefer ours or theirs that side wins. It merges the list only; facet CSS, notes and images travel by git or by hand. Ends with the drift findings.",
   kind: "write",
+  overwrites: true,
   jobs: [3, 4],
   faces: ["cli"],
   input: z.strictObject({

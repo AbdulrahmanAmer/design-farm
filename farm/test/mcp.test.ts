@@ -35,6 +35,9 @@ test("the tool list is the operation table", async () => {
   for (const tool of tools) {
     assert.ok((tool.description ?? "").length >= 80, `${tool.name}: the description is too short for an agent to choose from`);
     assert.equal(tool.annotations?.readOnlyHint, offered.find((op) => "farm_" + op.name === tool.name)!.kind !== "write", `${tool.name}: readOnlyHint`);
+    // What can replace a file that is there says so; what only adds, and what only reads, does not.
+    const replaces = ["farm_tokens_export", "farm_render", "farm_compare_sheet", "farm_remix_check", "farm_sync", "farm_registry_merge", "farm_language_build"].includes(tool.name);
+    assert.equal(tool.annotations?.destructiveHint, replaces, `${tool.name}: destructiveHint`);
   }
 });
 

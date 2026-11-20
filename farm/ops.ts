@@ -36,6 +36,8 @@ export type Op<S extends z.ZodObject = z.ZodObject> = {
   /** What it does, what it returns, when to use a sibling instead. An agent chooses from this text. */
   description: string;
   kind: Kind;
+  /** A write that can replace a file that is already there (a picture, an export, a built file). The MCP face says so, so a client that lets additive tools through still asks for these. */
+  overwrites?: boolean;
   jobs: Job[];
   input: S;
   /** Faces that offer it; all three when left out. */

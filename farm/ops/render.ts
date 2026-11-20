@@ -20,7 +20,7 @@ function targetUrl(root: string, target: string): { url: string; slug: string } 
     let u: URL;
     try { u = new URL(target); } catch { throw new FarmError(`"${target}" is not a valid URL.`, "Give an http://127.0.0.1:<port>/… URL or an HTML file path."); }
     if (!["http:", "https:"].includes(u.protocol) || !["127.0.0.1", "localhost"].includes(u.hostname))
-      throw new FarmError(`${u.host || target} is not a local address.`, "farm_render photographs local work only: an http://127.0.0.1 or http://localhost URL, or an HTML file under the farm.");
+      throw new FarmError(`${u.host || target} is not a local address.`, "farm_render photographs local work only: an http://127.0.0.1 or http://localhost URL, or an HTML file on this machine.");
     return { url: u.href, slug: slugOf(`${u.hostname}-${u.port}${u.pathname}`) };
   }
   const file = resolve(root, target);
@@ -62,6 +62,7 @@ export const render = defineOp({
   description:
     "A PNG of anything the farm can show, at the widths asked, one browser for all of them. Give exactly one of target (an http://127.0.0.1 or http://localhost URL, or an HTML file such as a remix direction's page.html; any other host is refused) or show (component:<Name>, page:<name>, sheet:<folder> or all: the stage, in the look given by recipe or mix). Writes shots/<slug>/<slug>-<width>.png, or shot-<width>.png in out_dir (the remix step 4: widths 1360 and 390 beside the page). Returns each file's path, pixel size and bytes, and clipped: the boxes and frames that scroll inside the page, with the pixels of each the picture does not show. Use farm_compare to measure two renders; look at the PNG yourself to judge it.",
   kind: "write",
+  overwrites: true,
   jobs: [1, 2, 3, 4, 5],
   input: z.strictObject({
     target: z.string().min(1).optional().describe("A local URL (http://127.0.0.1:… or http://localhost:…) or an HTML file, absolute or relative to the farm root"),

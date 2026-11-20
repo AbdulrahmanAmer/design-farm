@@ -189,6 +189,7 @@ export const languageBuild = defineOp({
   description:
     "Builds a whole design language (a kit) from a recipe as plain files in kits/<id>/: tokens.css (the recipe's roles as one :root block, plus the dark partner's roles under data-theme dark and the system dark setting), components.css (ui base plus every chosen component's CSS, once each), specimen.html (static, links the two CSS files, shows each component's examples; ?theme=dark switches) and LANGUAGE.md (facets with where each came from, roles, components, rules). Those four are build output: not committed, written again by farm_sync, so they never drift from the farm. What is kept is the registry entry and kits/<id>/RULES.md, which you write: what the language is for and what never to do with it. The same call again builds only what is missing or stale (after you wrote RULES.md, or a facet changed). Never overwrites another language: an id with another recipe, or a kit made by hand, is refused; refresh true changes the dark partner, title or components of a language built from the same recipe. Use it last in job 3 or 4, after farm_render shows the look is right.",
   kind: "write",
+  overwrites: true,
   jobs: [3, 4],
   input: z.strictObject({
     id: z.string().regex(ID, "lowercase words joined by hyphens").describe("Kit id and folder name, e.g. ledger-night"),

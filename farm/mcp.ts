@@ -39,7 +39,7 @@ export function createServer(): McpServer {
         outputSchema: envelope,
         annotations: {
           readOnlyHint: op.kind !== "write",
-          destructiveHint: false,
+          destructiveHint: op.overwrites === true,
           idempotentHint: op.kind !== "write",
           openWorldHint: false,
         },
