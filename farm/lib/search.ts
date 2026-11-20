@@ -20,7 +20,8 @@ export type Item = {
   body: string;
   path: string;
 };
-export type Hit = { kind: SearchKind; id: string; title: string; why: string; path: string };
+/** match: the share of the query's words the item holds, 0 to 1. */
+export type Hit = { kind: SearchKind; id: string; title: string; match: number; why: string; path: string };
 
 const read = (root: string, path: string): string => (existsSync(join(root, path)) ? readFileSync(join(root, path), "utf8") : "");
 const dirs = (root: string, path: string): string[] => (existsSync(join(root, path)) ? readdirSync(join(root, path), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort() : []);
@@ -79,7 +80,7 @@ function why(item: Item, ws: string[]): string {
 
 /**
  * Items that hold at least one query word, best first. A word in the id or title scores 3, in the tags 2,
- * in the body 1; the score of an item is the sum over the words.
+ * in the body 1; the score of an item is the sum over the words. Each hit says how many of the words it holds.
  */
 export function searchIndex(items: Item[], query: string, kinds?: SearchKind[]): Hit[] {
   const ws = words(query);
@@ -95,7 +96,9 @@ export function searchIndex(items: Item[], query: string, kinds?: SearchKind[]):
     })
     .filter((s) => s.score > 0)
     .sort((a, b) => b.score - a.score || a.i.kind.localeCompare(b.i.kind) || a.i.id.localeCompare(b.i.id));
-  return scored.map(({ i }) => ({ kind: i.kind, id: i.id, title: i.title, why: why(i, ws), path: i.path }));
+  // match: the share of the query's words the item holds anywhere, so "nothing fits" (0.2) reads differently from a hit (1)
+  const holds = (i: Item) => { const all = `${i.id} ${i.title} ${i.tags.join(" ")} ${i.body}`.toLowerCase(); return ws.filter((w) => all.includes(w)).length / ws.length; };
+  return scored.map(({ i }) => ({ kind: i.kind, id: i.id, title: i.title, match: Math.round(holds(i) * 100) / 100, why: why(i, ws), path: i.path }));
 }
 
 export type Page<T> = { total: number; count: number; offset: number; has_more: boolean; next_offset: number | null; items: T[] };

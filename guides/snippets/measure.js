@@ -3,7 +3,7 @@
  *
  * Paste into the console with a selector. Prints each match's box relative to
  * the first match's parent, plus the gap between consecutive matches, so you
- * can confirm spacing math (e.g. tools/curve.mjs rail) instead of eyeballing.
+ * can confirm spacing math (e.g. `farm curve` for the rail) instead of eyeballing.
  *
  *   measure(".ds-rail__item")       // rail items: top offset, pitch, edges
  *   measure(".ds-card", ".demo-grid")

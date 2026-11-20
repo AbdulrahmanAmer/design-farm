@@ -87,7 +87,7 @@ class Cdp {
     const proc = spawn(bin, [
       "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--headless=new", "--disable-gpu", "--no-first-run",
       "--no-default-browser-check", "--disable-extensions", "--disable-background-networking", "--disable-sync",
-      "--hide-scrollbars", "--force-device-scale-factor=1", "about:blank",
+      "--hide-scrollbars", "--force-device-scale-factor=1", "--disable-lcd-text", "about:blank", // grey text edges: coloured ones measure as accents
     ], { stdio: "ignore", windowsHide: true });
     const cdp = new Cdp(proc, profile, !shared);
     try {
@@ -223,6 +223,8 @@ async function shootOne(cdp: Cdp, shot: Shot): Promise<ShotResult> {
       const params: Record<string, unknown> = { format: "png" };
       if (shot.fullPage) {
         // Beyond the viewport, not a taller viewport: a page sized in viewport units would grow with it.
+        // A background fixed to the window ends where the window ends and leaves a seam: in this picture it scrolls.
+        await run(`(() => { const s = document.createElement("style"); s.textContent = "html, body { background-attachment: scroll !important; }"; document.head.append(s); })()`);
         const m = await page<{ cssContentSize: { height: number } }>("Page.getLayoutMetrics");
         const height = Math.min(16000, Math.max(shot.height, Math.ceil(m.cssContentSize.height)));
         Object.assign(params, { captureBeyondViewport: true, clip: { x: 0, y: 0, width: shot.width, height, scale: 1 } });

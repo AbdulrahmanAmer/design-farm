@@ -11,7 +11,7 @@ export const search = defineOp({
   name: "search",
   title: "Find items by words",
   description:
-    "Find farm items by words: references (with their notes), facets, recipes, components (with their leading comment), languages, remix runs, principles (the keep entries of remix contracts) and guides. Returns hits with kind, id, title, the matching line and the file path, best first; the id is the one farm_get takes (a guide's id is the job name for farm_guide). Words in an id or title score 3, in tags 2, in the text 1. Use it before making anything new (variant before new component); use farm_get for one item in full.",
+    "Find farm items by words: references (with their notes), facets, recipes, components (with their leading comment), languages, remix runs, principles (the keep entries of remix contracts) and guides. Each hit carries match, the share of your words it holds (1 is all of them; under 0.5 the farm probably has nothing that fits). Returns hits with kind, id, title, the matching line and the file path, best first; the id is the one farm_get takes (a guide's id is the job name for farm_guide). Words in an id or title score 3, in tags 2, in the text 1. Use it before making anything new (variant before new component); use farm_get for one item in full.",
   kind: "read",
   jobs: [2, 3, 4, 5],
   input: z.strictObject({
@@ -26,7 +26,7 @@ export const search = defineOp({
     const page = paginate(hits, limit, offset);
     const { items, ...paging } = page;
     return {
-      summary: hits.length ? `${hits.length} hit(s) for "${query}"; showing ${page.count} from ${offset}.` : `No hit for "${query}".`,
+      summary: hits.length ? `${hits.length} hit(s) for "${query}"; showing ${page.count} from ${offset}. Best: ${hits[0].kind} ${hits[0].id}, holding ${Math.round(hits[0].match * 100)}% of the words${hits[0].match < 0.5 ? " (weak: probably nothing fits)" : ""}.` : `No hit for "${query}".`,
       data: { query, ...paging, hits: items },
       next: hits.length ? ["farm_get: one hit in full (kind and id as listed)", "farm_component_code: the source of a component hit"] : ["farm_search: try fewer or other words, or drop the kinds filter"],
     };

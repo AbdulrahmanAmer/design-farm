@@ -9,7 +9,7 @@ the axes, so the number of looks multiplies, including ones no reference ever ha
 git clone --recurse-submodules https://github.com/AbdulrahmanAmer/design-farm.git
 cd design-farm
 npm install                       # then: pip install -r requirements.txt   (Pillow, for the pixel measures)
-npm run doctor                    # Node 22.18+, the upstream submodule, node_modules, Python + Pillow
+npm run doctor                    # Node 22.18+, node_modules; optional: Python + Pillow, Edge or Chrome, the submodule
 node bin/farm.mjs serve           # the Studio on http://127.0.0.1:5178
 node bin/farm.mjs help            # every operation
 npm test                          # farm tests (Node) and measure tests (Python)

@@ -1,0 +1,54 @@
+/* Palette · dispatch: cool paper, ink and one petrol accent (hue 187), from reference flowly-dispatch.
+   A dispatch office: the accent is a stamp, used on the one figure and the one action that matter. */
+[data-palette="dispatch"] {
+  color-scheme: light;
+
+  --ds-bg-canvas: #f3f4f1;
+  --ds-bg-app: #f3f4f1;
+  --ds-bg-surface: #fbfcfa;
+  --ds-bg-sunken: #e8eae5;
+  --ds-bg-hover: #e1e4de;
+  --ds-bg-inverse: #161a1d;
+  --ds-bg-accent: #0b5c68;
+  --ds-bg-accent-hover: #094e58;
+  --ds-bg-accent-soft: #d5e6e6;
+  --ds-bg-accent-subtle: #e6efee;
+  --ds-bg-success: #1d6b45;
+  --ds-bg-success-soft: #dcebe1;
+  --ds-bg-danger: #a3323a;
+  --ds-bg-danger-soft: #f3dedd;
+  --ds-bg-warn-soft: #f1e6c8;
+
+  --ds-text-primary: #161a1d;
+  --ds-text-secondary: #4a5257;
+  --ds-text-muted: #646d73;
+  --ds-text-inverse: #f3f4f1;
+  --ds-text-on-accent: #ffffff;
+  --ds-text-accent: #0b5c68;
+  --ds-text-success: #1d6b45;
+  --ds-text-danger: #a3323a;
+  --ds-text-on-danger: #ffffff;
+  --ds-text-warn: #7a5a0a;
+
+  --ds-border-subtle: #e3e6e0;
+  --ds-border-default: #d0d4cd;
+  --ds-border-dashed: #8fb3b6;
+  --ds-border-focus: #0b5c68;
+
+  --ds-status-online: #1d6b45;
+  --ds-status-new: #0b5c68;
+  --ds-status-attention: #b7791f;
+  --ds-chart-track: #e8eae5;
+
+  --ds-bg-selected: var(--ds-bg-accent);
+  --ds-text-on-selected: var(--ds-text-on-accent);
+  --ds-bg-highlight: #d5e6e6;
+  --ds-text-on-highlight: #161a1d;
+  --ds-ink: #161a1d;
+  --ds-promo-cta-bg: #161a1d;
+  --ds-promo-cta-fg: #f3f4f1;
+
+  --ds-light: rgba(255, 255, 255, 0.9);
+  --ds-shade: rgba(22, 26, 29, 0.16);
+  --ds-glass: #fbfcfa;
+}

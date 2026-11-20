@@ -32,7 +32,7 @@ done". Five jobs must each be a clear path:
 - **Every operation answers the same way**: `{ ok, summary, data, changed, next }`. `changed` lists every file it
   wrote, `next` names the operations that usually follow. A failure says what to do, not only what went wrong.
 - **registry.json stays the only list.** What used to be written by hand in three more places (the `@import`
-  list in `tokens/index.css`, the font link of the playground, the README tables) is generated from it by
+  list in `tokens/index.css`, the font links of the Studio pages, the README tables) is generated from it by
   `farm sync`, and `farm status` reports any drift between the registry and the files.
 - **The method is written once**, in `guides/<job>.md`. `farm guide <job>`, the MCP prompts and the Studio read
   the same file; the skills in `.claude/skills/` and in `hl-design` become a few lines that route there.
@@ -61,7 +61,7 @@ registry. `farm_guide` returns the path for a job; the same text is an MCP promp
 | Job | Path (✎ = the agent designs or writes here) |
 |---|---|
 | 1 Fix slop | `farm_render` (look) → `farm_slop_audit` (signs, with file and line) → ✎ direction and fixes → `farm_slop_audit` again → `farm_render` (before and after) |
-| 2 New component | `farm_search` (variant before new) → `farm_component_new` (scaffold, registers a draft) → ✎ → `farm_lint` → `farm_render` under several mixes |
+| 2 New component | `farm_search` (variant before new) → `farm_component_new` (scaffold, registers a draft) → ✎ → `farm_lint` → `farm_render` under several mixes → `farm_component_done` (checks again, takes it off draft) |
 | 3 Reference → language | `farm_ref_add` → `farm_measure_image` → ✎ facet CSS → `farm_facet_add` (checks roles, contrast, lint) → `farm_recipe_add` → job 2 for what is new → `farm_render` → `farm_language_build` |
 | 4 New language from farmed designs | `farm_remix_start` → ✎ contract, then ✎ one clean-room builder per seat → `farm_render` → `farm_remix_check` (NEW / RESKIN / PALETTE-LIFT / COPY) → ✎ judge → `farm_remix_bank` → `farm_language_build` |
 | 5 Component from knowledge | `farm_search` (principles, references, components) → `farm_get` / `farm_component_code` → `farm_component_new` with `from` (provenance) → ✎ → `farm_lint` → `farm_render` |

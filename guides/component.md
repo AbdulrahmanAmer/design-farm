@@ -19,7 +19,8 @@ A farm component reads only roles, so it works in every look the farm holds and 
    - Spacing is `calc(var(--ds-space-N) * …)` so density facets scale it.
    - The example file shows every variant and state with real content, no lorem ipsum.
 4. **Check.** `farm_lint` on the three files, then `npx tsc --noEmit`.
-5. **See it in several looks.** `farm_render` with `show: "<Name>"` under at least three unlike recipes (a light
+5. **See it in several looks.** `farm_render` with `show: "component:<Name>"` under at least three unlike recipes (a light
    one, a dark one, a glass or neumorphic one) and at 390 wide. Fix what only works in one look.
-6. **Done** when lint is clean, the renders hold, and `farm_status` reports no drift. The Studio shows the
-   component as soon as its example file exists.
+6. **Done.** `farm_component_done` takes it off draft: it checks the three files, the example and lint again and
+   refuses with what is left. Then `farm_status` must report no drift. The Studio shows the component as soon as
+   its example file exists.

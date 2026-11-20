@@ -557,3 +557,22 @@ test("get returns a notes file whole, and says so when it has to stop", async ()
     s.dispose();
   }
 });
+
+test("lint: a class a prop completes passes; a bare prefix and a utility class do not", () => {
+  const found = (code: string) => lintTsx(code).map((x) => x.found);
+  assert.deepEqual(found('<i className={cx("ds-spark", "ds-spark--" + variant, "ds-spark__dot--" + tone)} />'), []);
+  assert.deepEqual(found('<i className={cx("ds-spark", "ds-spark--")} />'), ["ds-spark--"]);
+  assert.deepEqual(found('<i className={cx("flex", "ds-spark--" + variant)} />'), ["flex"]);
+});
+
+test("search: every hit says how much of the query it holds, and the summary says when the best is weak", async () => {
+  const r = await call(search, { query: "button zzznoword", kinds: ["component"] }, { root: repo });
+  assert.ok(r.ok);
+  const hits = (r.data as { hits: { id: string; match: number }[] }).hits;
+  assert.equal(hits.find((h) => h.id === "Button")?.match, 0.5);
+  assert.ok(hits.every((h) => h.match > 0 && h.match <= 1));
+  assert.match(r.summary, /holding 50% of the words\.$/);
+  const weak = await call(search, { query: "button zzza zzzb zzzc", kinds: ["component"] }, { root: repo });
+  assert.ok(weak.ok);
+  assert.match(weak.summary, /holding 25% of the words \(weak: probably nothing fits\)/);
+});

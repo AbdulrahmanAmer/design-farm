@@ -1,6 +1,6 @@
 /**
  * Cubic-Bézier geometry for hand-written SVG silhouettes: where a path reaches a coordinate, and how far down a
- * wave cap content must start so a centred item clears the curve. Port of tools/curve.mjs (same numbers).
+ * wave cap content must start so a centred item clears the curve. Same numbers as the script it replaced (tools/curve.mjs, gone).
  * Paths are absolute M / L / C commands.
  */
 export type Pt = [number, number];

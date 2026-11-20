@@ -12,6 +12,7 @@ export * from "./components/primitives/SegmentedControl";
 export * from "./components/primitives/Card";
 export * from "./components/primitives/Progress";
 export * from "./components/primitives/Inputs";
+export * from "./components/primitives/Sparkline";
 
 /* Navigation & layout */
 export * from "./components/navigation/Navigation";
@@ -33,6 +34,7 @@ export * from "./components/widgets/Meters";
 
 /* Status and facts (from the glass references) */
 export * from "./components/widgets/Status";
+export * from "./components/widgets/Rundown";
 
 /* Illustrations */
 export * from "./components/illustrations/Illustrations";

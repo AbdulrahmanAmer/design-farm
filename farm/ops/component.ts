@@ -4,14 +4,30 @@ import { join } from "node:path";
 import * as z from "zod/v4";
 import { defineOp, FarmError, type Op } from "../ops.ts";
 import { needRef } from "../lib/grow.ts";
-import { loadRegistry, saveRegistry, type Component } from "../lib/registry.ts";
+import { lintFiles } from "../lib/lint.ts";
+import { AXES, cssPathOf, examplePathOf, loadRegistry, saveRegistry, type Component, type Registry } from "../lib/registry.ts";
 import { kebab, LAYER_FOLDER, scaffold, words, type Layer } from "../lib/scaffold.ts";
+
+/** The ids of `from` that the farm does not hold: a reference, component, language, recipe, facet (axis/id) or principle (<run>/<keep-id>). */
+function unknownOrigins(root: string, reg: Registry, ids: string[]): string[] {
+  const known = new Set<string>([
+    ...reg.refs.map((r) => r.id), ...reg.components.map((x) => x.name), ...reg.kits.map((k) => k.id), ...Object.keys(reg.recipes),
+    ...AXES.flatMap((axis) => reg.facets[axis].map((f) => `${axis}/${f.id}`)),
+  ]);
+  return ids.filter((id) => {
+    if (known.has(id)) return false;
+    const [run, keep, more] = id.split("/");
+    const contract = join(root, "remix", run, "contract.json");
+    if (!keep || more || !existsSync(contract)) return true;
+    try { return !(JSON.parse(readFileSync(contract, "utf8")).keep ?? []).some((k: { id: string }) => k.id === keep); } catch { return true; }
+  });
+}
 
 export const componentNew = defineOp({
   name: "component_new",
   title: "Scaffold a new component",
   description:
-    "Scaffolds a working, role-only component: ui/components/<folder>/<Name>.tsx, .css (reads only --ds-* roles) and .example.tsx, adds its export to ui/index.ts and registers it as a draft. Variant before new: refuses, with the candidates, when a registered component has the same name or shares a word with it (StatCard and StatTile share Stat); add a variant prop to the existing one, or pass force true when it is truly different. from records the ids the idea came from (references, components, principles); variant_of names a registered component this one deliberately sits beside. Next: farm_lint on the CSS, then farm_render.",
+    "Scaffolds a working, role-only component: ui/components/<folder>/<Name>.tsx, .css (reads only --ds-* roles) and .example.tsx, adds its export to ui/index.ts and registers it as a draft. Variant before new: refuses, with the candidates, when a registered component has the same name or shares a word with it (StatCard and StatTile share Stat); add a variant prop to the existing one, or pass force true when it is truly different. from records the ids the idea came from (a reference, component, language, recipe, facet as axis/id, or principle as <run>/<keep-id>; an id the farm does not hold is refused); the purpose is kept as the entry's note; variant_of names a registered component this one deliberately sits beside. Next: farm_lint on the CSS, farm_render, and farm_component_done when it is finished.",
   kind: "write",
   jobs: [2, 5],
   input: z.strictObject({
@@ -30,6 +46,8 @@ export const componentNew = defineOp({
     if (variant_of && !reg.components.some((c) => c.name === variant_of)) {
       throw new FarmError(`variant_of "${variant_of}" is not a registered component.`, `Registered: ${reg.components.map((c) => c.name).slice(0, 60).join(", ")}.`);
     }
+    const strangers = unknownOrigins(root, reg, from ?? []);
+    if (strangers.length) throw new FarmError(`from names ${strangers.length} id(s) the farm does not hold: ${strangers.join(", ")}.`, "Give ids as farm_search lists them: a reference (001-planify-dashboard), a component (TaskList), a language or recipe (ledger), a facet (palette/ink) or a principle (001-farm-home/depth-is-now).");
     const folder = LAYER_FOLDER[layer as Layer];
     const base = `ui/components/${folder}/${name}`;
     const text = scaffold(name, purpose);
@@ -61,7 +79,7 @@ export const componentNew = defineOp({
     const last = lines.map((l, i) => (l.includes(`./components/${folder}/`) ? i : -1)).filter((i) => i >= 0).at(-1);
     lines.splice(last === undefined ? lines.length : last + 1, 0, line);
     writeFileSync(index, lines.join("\n") + "\n");
-    const entry: Component = { name, file: files[0][0], layer };
+    const entry: Component = { name, file: files[0][0], layer, note: purpose };
     if (ref) entry.ref = ref;
     const origin = [...(from ?? []), ...(variant_of ? [variant_of] : [])];
     if (origin.length) entry.from = origin;
@@ -71,9 +89,37 @@ export const componentNew = defineOp({
       summary: `Scaffolded ${name} (${layer}) in ${base}.tsx with its CSS and example; registered as a draft, root class ds-${kebab(name)}.`,
       data: { name, layer, files: files.map(([p]) => p), class: `ds-${kebab(name)}`, export: line },
       changed: [...files.map(([p]) => p), "ui/index.ts", saveRegistry(root, reg)],
-      next: [`farm_lint: check ${base}.css and the TSX against the farm rules`, "farm_render: look at it under several palette and depth mixes"],
+      next: [`farm_lint: check ${base}.css and the TSX against the farm rules`, "farm_render: look at it under several palette and depth mixes", "farm_component_done: take it off draft once it is written, linted and looked at"],
     };
   },
 });
 
-export const componentOps: Op[] = [componentNew];
+export const componentDone = defineOp({
+  name: "component_done",
+  title: "Take a component off draft",
+  description:
+    "Says a component is finished: checks that its TSX, CSS and example exist, that the example is no longer the scaffold's, and that farm_lint finds nothing in the three files; then removes the draft mark in the registry. A failed check is a refusal that lists what is left. It cannot see the component: look at farm_render under several looks first. The same call again changes nothing.",
+  kind: "write",
+  jobs: [2, 5],
+  input: z.strictObject({ name: z.string().min(1).describe("The registered component name, e.g. \"Rundown\"") }),
+  example: { name: "Button" },
+  run({ name }, { root }) {
+    const reg = loadRegistry(root);
+    const entry = reg.components.find((x) => x.name === name);
+    if (!entry) throw new FarmError(`No component "${name}".`, `Drafts: ${reg.components.filter((x) => x.status === "draft").map((x) => x.name).join(", ") || "none"}. farm_list with kind component shows all.`);
+    if (entry.status !== "draft") return { summary: `${name} is not a draft; nothing changed.`, data: { name, status: entry.status ?? "done" }, changed: [] };
+    const files = [entry.file, cssPathOf(entry), examplePathOf(entry)];
+    const left: string[] = files.filter((p) => !existsSync(join(root, p))).map((p) => `${p} is missing`);
+    if (!left.length) {
+      if (readFileSync(join(root, files[2]), "utf8") === scaffold(name, entry.note ?? "").example) left.push(`${files[2]} is still the scaffold: show every variant and state with real content`);
+      const lint = lintFiles(root, files);
+      for (const f of lint.findings.slice(0, 8)) left.push(`${f.file}:${f.line} ${f.rule} (${f.found})`);
+      if (lint.total > 8) left.push(`and ${lint.total - 8} more lint finding(s)`);
+    }
+    if (left.length) throw new FarmError(`${name} is not finished: ${left.join("; ")}.`, "Fix these (farm_lint gives each finding with its fix), look at farm_render again, then call farm_component_done again.");
+    delete entry.status;
+    return { summary: `${name} is off draft: its three files exist, the example is its own, and lint is clean.`, data: { name, status: "done", files }, changed: [saveRegistry(root, reg)], next: ["farm_status: the registry and the files must agree", "farm_language_build: a language built now includes it"] };
+  },
+});
+
+export const componentOps: Op[] = [componentNew, componentDone];

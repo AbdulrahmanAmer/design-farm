@@ -57,7 +57,7 @@ export function Home() {
           </p>
           <nav className="ds-actions" aria-label="Next steps">
             <a className="ds-action ds-action--primary" href="#/tools/harvest">Harvest a reference</a>
-            <a className="ds-action" href="#/styles">Open the Mixer</a>
+            <a className="ds-action" href="#/styles">Mix a look</a>
             <a className="ds-action" href="#/tools/remix">Remix a reference</a>
           </nav>
           {s.last_reference && (

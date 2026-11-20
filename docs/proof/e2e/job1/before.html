@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Flowly - Team dashboard</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Inter", system-ui, sans-serif;
+    color: #e8e6ff;
+    background: radial-gradient(circle at 20% 0%, #3b2a8f 0%, #141028 55%);
+    min-height: 100vh;
+  }
+  .glow-blob {
+    position: fixed; top: -120px; right: -80px; width: 420px; height: 420px;
+    border-radius: 50%;
+    background: #7c5cff;
+    filter: blur(120px);
+    opacity: 0.45;
+    z-index: 0;
+  }
+  .shell { position: relative; z-index: 1; display: grid; grid-template-columns: 232px 1fr; min-height: 100vh; }
+  .sidebar {
+    padding: 22px 13px;
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(18px);
+    border-right: 1px solid rgba(160, 140, 255, 0.35);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 28px; padding: 0 6px; }
+  .brand-mark {
+    width: 32px; height: 32px; border-radius: 999px;
+    background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+    box-shadow: 0 0 24px rgba(139, 92, 246, 0.8);
+  }
+  .brand-name {
+    font-size: 20px; font-weight: 800; letter-spacing: -0.04em;
+    background: linear-gradient(90deg, #c4b5fd, #60a5fa);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .nav a {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 14px; margin-bottom: 6px;
+    border-radius: 999px; color: #cfc8ff; text-decoration: none; font-weight: 600;
+    transition: all 0.3s ease;
+  }
+  .nav a:hover { background: rgba(139, 92, 246, 0.25); transform: scale(1.05); }
+  .nav a.active { background: linear-gradient(90deg, #8b5cf6, #6366f1); color: #fff; box-shadow: 0 0 18px rgba(139, 92, 246, 0.7); }
+  .nav .pill-new {
+    margin-left: auto; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 700;
+    background: #f472b6; color: #fff;
+  }
+  .main { padding: 36px 30px; text-align: center; }
+  .eyebrow {
+    text-transform: uppercase; letter-spacing: 0.2em; font-size: 11px; font-weight: 700; color: #a78bfa;
+  }
+  h1 { font-size: 44px; font-weight: 900; margin: 10px 0 12px; letter-spacing: -0.03em; }
+  .lede { font-size: 17px; color: #bdb5ff; max-width: 520px; margin: 0 auto 26px; }
+  .cta { display: flex; justify-content: center; gap: 14px; margin-bottom: 40px; }
+  .btn {
+    padding: 13px 26px; border-radius: 999px; border: 0; font-weight: 700; font-size: 15px; cursor: pointer; color: #fff;
+    background: linear-gradient(135deg, #8b5cf6, #ec4899);
+    box-shadow: 0 8px 30px rgba(236, 72, 153, 0.55);
+    transition: all 0.25s ease;
+  }
+  .btn:hover { transform: scale(1.06); }
+  .btn.ghost { background: rgba(255, 255, 255, 0.08); box-shadow: none; border: 1px solid rgba(167, 139, 250, 0.5); }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 26px; }
+  .card {
+    padding: 22px; border-radius: 24px; text-align: center;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(167, 139, 250, 0.4);
+    box-shadow: 0 0 32px rgba(99, 102, 241, 0.35);
+    transition: all 0.3s ease;
+  }
+  .card:hover { transform: scale(1.04); }
+  .card .icon { font-size: 28px; }
+  .card .num { font-size: 36px; font-weight: 800; margin: 10px 0 4px; }
+  .card .label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.14em; color: #a9a0f5; }
+  .chip { display: inline-block; margin-top: 10px; padding: 3px 11px; border-radius: 999px; font-size: 12px; background: rgba(52, 211, 153, 0.2); color: #6ee7b7; }
+  .live { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #6ee7b7; }
+  .live i { width: 8px; height: 8px; border-radius: 50%; background: #34d399; animation: pulse 1.6s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.8); } }
+  .panel { padding: 22px; border-radius: 24px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(167, 139, 250, 0.3); }
+  .panel h2 { font-size: 20px; font-weight: 800; margin: 0 0 14px; }
+  .bar { height: 10px; border-radius: 999px; margin: 10px 0; background: linear-gradient(90deg, #22d3ee, #a855f7, #f472b6); width: 72%; transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .bar.b { width: 54%; }
+  .bar.c { width: 38%; }
+  footer { margin-top: 30px; font-size: 13px; color: #9d94e6; font-style: italic; }
+</style>
+</head>
+<body>
+<div class="glow-blob"></div>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark"></span><span class="brand-name">Flowly</span></div>
+    <nav class="nav">
+      <a class="active" href="#">🏠 Overview</a>
+      <a href="#">📊 Reports <span class="pill-new">New</span></a>
+      <a href="#">⚡ Automations</a>
+      <a href="#">✨ AI Assistant</a>
+      <a href="#">⚙️ Settings</a>
+    </nav>
+  </aside>
+  <main class="main">
+    <div class="eyebrow">Team dashboard</div>
+    <h1>Welcome back, Sarah! 👋</h1>
+    <p class="lede">Supercharge your workflow with seamless, AI-powered insights. Unlock the magic of your team's data today!</p>
+    <div class="cta">
+      <button class="btn">Get started</button>
+      <button class="btn ghost">Watch demo</button>
+      <button class="btn ghost">Talk to sales</button>
+    </div>
+    <section class="cards">
+      <article class="card">
+        <div class="icon">🚀</div>
+        <div class="num">12,480</div>
+        <div class="label">Tasks shipped</div>
+        <span class="chip">+24% vs last week</span>
+      </article>
+      <article class="card">
+        <div class="icon">💎</div>
+        <div class="num">98.2%</div>
+        <div class="label">On-time delivery</div>
+        <span class="chip">+3.1%</span>
+      </article>
+      <article class="card">
+        <div class="icon">🔥</div>
+        <div class="num">10x</div>
+        <div class="label">Faster than before</div>
+        <span class="live"><i></i> Live</span>
+      </article>
+    </section>
+    <section class="panel">
+      <h2>Team velocity</h2>
+      <div class="bar"></div>
+      <div class="bar b"></div>
+      <div class="bar c"></div>
+    </section>
+    <footer>Loved by 10,000+ teams worldwide</footer>
+  </main>
+</div>
+</body>
+</html>

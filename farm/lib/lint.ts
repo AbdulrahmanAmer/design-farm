@@ -99,14 +99,18 @@ export function lintTsx(text: string): Omit<Finding, "file">[] {
   const classes = (raw: string, at: number) => {
     for (const c of raw.split(/\s+/).filter(Boolean)) {
       if (okClass(c)) continue;
-      out.push({ line: lineOf(text, at), rule: "ds-classes", found: c, fix: "Use ds-<block> BEM classes (and is-<state>); a look comes from --ds-* roles in the component's CSS, not from utility classes." });
+      out.push({ line: lineOf(text, at), rule: "ds-classes", found: c, fix: "Use ds-<block> BEM classes (and is-<state>); a look comes from --ds-* roles in the component's CSS, not from utility classes. A modifier a prop completes is written \`ds-block--${variant}\` or \"ds-block--\" + variant." });
     }
   };
   for (const m of text.matchAll(/className\s*=\s*(?:"([^"]*)"|'([^']*)'|\{\s*(?:"([^"]*)"|'([^']*)'|`([^`$]*)`)\s*\})/g)) classes(m[1] ?? m[2] ?? m[3] ?? m[4] ?? m[5] ?? "", m.index ?? 0);
   for (const call of text.matchAll(/\bcx\(([^()]*)\)/g)) {
     // a template literal is partly dynamic and a string after === is a value, not a class: neither is checked
     const args = call[1].replace(/`[^`]*`/g, "``").replace(/[!=]==?\s*(?:"[^"]*"|'[^']*')/g, "");
-    for (const s of args.matchAll(/"([^"]*)"|'([^']*)'/g)) classes(s[1] ?? s[2] ?? "", (call.index ?? 0) + call[0].indexOf(s[0]));
+    for (const s of args.matchAll(/"([^"]*)"|'([^']*)'/g)) {
+      // "ds-block--" + variant: the string is the start of a class, the prop is its end
+      const open = /^\s*\+/.test(args.slice((s.index ?? 0) + s[0].length)) && /(--|__)$/.test(s[1] ?? s[2] ?? "");
+      classes((s[1] ?? s[2] ?? "") + (open ? "x" : ""), (call.index ?? 0) + call[0].indexOf(s[0]));
+    }
   }
   for (const m of text.matchAll(/style\s*=\s*\{\{([\s\S]*?)\}\}/g)) {
     const c = RAW_COLOUR.exec(m[1]);

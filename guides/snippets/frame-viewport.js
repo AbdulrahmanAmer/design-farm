@@ -1,7 +1,7 @@
 /*
  * frame-viewport.js — see a desktop layout inside a narrow preview pane.
  *
- * Paste into the browser console (or a JS tool) on any playground page. It
+ * Paste into the browser console (or a JS tool) on any page of the Studio or its stage. It
  * replaces the page with an iframe rendered at WIDTH css px, so media queries
  * see a real desktop viewport, then scales it down to fit the pane.
  * Why: some preview panes only capture their own (≈800px) viewport, and

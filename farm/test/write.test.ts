@@ -12,7 +12,7 @@ import { contrastOf, lintCss } from "../lib/lint.ts";
 import { AXES } from "../lib/registry.ts";
 import { syncFiles } from "../lib/sync.ts";
 import { drift } from "../ops/read.ts";
-import { componentNew } from "../ops/component.ts";
+import { componentDone, componentNew } from "../ops/component.ts";
 import { registryMerge } from "../ops/merge.ts";
 import { remixBank, remixCheck, remixStart } from "../ops/remix.ts";
 import { facetAdd, recipeAdd, refAdd, sync } from "../ops/write.ts";
@@ -166,20 +166,21 @@ describe("recipe_add, facet_add, ref_add", () => {
 
   test("ref_add numbers, copies, writes notes and registers; refuses other types; repeat is a no-op", async () => {
     const input = { image: STAND_IN, slug: "new-shot", title: "A shot", origin: "the farm" };
+    const next = String(Math.max(...registry(s).refs.map((x: { id: string }) => Number(x.id.slice(0, 3)))) + 1).padStart(3, "0");
     const r = good(await run(refAdd, input, s));
     const id = (r.data as { id: string }).id;
-    assert.equal(id, "017-new-shot");
+    assert.equal(id, `${next}-new-shot`, "the next free number, whatever the farm holds");
     assert.match(r.summary, /gitignored/);
     assert.ok(existsSync(join(s.root, "refs", id, "reference.png")));
     const notes = read(s, `refs/${id}/notes.md`);
-    for (const h of ["# 017 · A shot", "Origin: the farm", "## Measured", "## Reused", "## Added", "## Deviations"]) assert.ok(notes.includes(h), h);
+    for (const h of [`# ${next} · A shot`, "Origin: the farm", "## Measured", "## Reused", "## Added", "## Deviations"]) assert.ok(notes.includes(h), h);
     assert.deepEqual(registry(s).refs.at(-1), { id, title: "A shot", file: `refs/${id}/reference.png`, origin: "the farm", harvested: registry(s).refs.at(-1).harvested });
     assert.match(registry(s).refs.at(-1).harvested, /^\d{4}-\d\d-\d\d$/);
     assert.deepEqual(good(await run(refAdd, input, s)).changed, []);
     write(s, "scratch/x.bmp", "BM");
     refused(await run(refAdd, { ...input, image: "scratch/x.bmp", slug: "bmp" }, s), /not an image the farm takes/, /png, \.jpg/);
     refused(await run(refAdd, { ...input, image: "remix/001-farm-home/directions/ledger/shot-1360.png" }, s), /slug "new-shot" exists/, /new slug/);
-    assert.equal((good(await run(refAdd, { ...input, slug: "second" }, s)).data as { id: string }).id, "018-second");
+    assert.equal((good(await run(refAdd, { ...input, slug: "second" }, s)).data as { id: string }).id, `${String(Number(next) + 1).padStart(3, "0")}-second`);
   });
   after(() => s.dispose());
 });
@@ -197,7 +198,7 @@ describe("component_new", () => {
     assert.match(read(s, `${base}.tsx`), /import \{ cx \} from "\.\.\/\.\.\/lib\/cx";/);
     assert.match(read(s, `${base}.example.tsx`), /export const examples: Record<string, \(\) => JSX\.Element> = \{\n  "Default": \(\) => <LedgerSlip>LedgerSlip<\/LedgerSlip>,/);
     assert.ok(read(s, "ui/index.ts").includes('export * from "./components/widgets/LedgerSlip";'));
-    assert.deepEqual(registry(s).components.at(-1), { name: "LedgerSlip", file: `${base}.tsx`, layer: "widget", ref: "001-planify-dashboard", from: ["001-planify-dashboard"], status: "draft" });
+    assert.deepEqual(registry(s).components.at(-1), { name: "LedgerSlip", file: `${base}.tsx`, layer: "widget", note: "Marks the current entry.", ref: "001-planify-dashboard", from: ["001-planify-dashboard"], status: "draft" });
     assert.deepEqual(good(await run(componentNew, input, s)).changed, []);
   });
   test("variant before new: a shared word is refused with the candidates; force and variant_of allow it", async () => {
@@ -374,6 +375,34 @@ describe("registry_merge", () => {
     write(s, "scratch/junk.json", "{}");
     refused(await run(registryMerge, { other: "scratch/junk.json" }, s), /does not look like a farm registry/, /registry\.json/);
     refused(await run(registryMerge, { other: "scratch/none.json" }, s), /does not exist/, /worktree/);
+  });
+  after(() => s.dispose());
+});
+
+describe("component_done, and what component_new keeps", () => {
+  const s = makeSandbox("done");
+  const base = "ui/components/widgets/Gauge";
+  test("from must be ids the farm holds; the purpose is kept as the note", async () => {
+    refused(await run(componentNew, { name: "Gauge", layer: "widget", purpose: "Shows one reading against its range.", from: ["001-planify-dashboard", "no-such-thing", "001-farm-home/no-such-keep"] }, s), /from names 2 id\(s\) the farm does not hold: no-such-thing, 001-farm-home\/no-such-keep/, /principle/);
+    assert.ok(!existsSync(join(s.root, base + ".tsx")));
+    good(await run(componentNew, { name: "Gauge", layer: "widget", purpose: "Shows one reading against its range.", from: ["001-planify-dashboard", "001-farm-home/depth-is-now", "palette/ink", "Button", "quiet-ink"] }, s));
+    const e = registry(s).components.at(-1);
+    assert.equal(e.note, "Shows one reading against its range.");
+    assert.equal(e.status, "draft");
+  });
+  test("component_done refuses the scaffold, then a lint finding, then passes; a repeat is a no-op", async () => {
+    refused(await run(componentDone, { name: "Gauge" }, s), /Gauge\.example\.tsx is still the scaffold/, /farm_component_done again/);
+    write(s, base + ".example.tsx", read(s, base + ".example.tsx").replace('"Default"', '"Half full"'));
+    write(s, base + ".css", read(s, base + ".css") + "\n.ds-gauge__bad { color: #ff0000; }\n");
+    refused(await run(componentDone, { name: "Gauge" }, s), /Gauge\.css:\d+ /, /farm_lint/);
+    assert.equal(registry(s).components.at(-1).status, "draft");
+    write(s, base + ".css", read(s, base + ".css").replace("\n.ds-gauge__bad { color: #ff0000; }\n", ""));
+    const r = good(await run(componentDone, { name: "Gauge" }, s));
+    assert.deepEqual(r.changed, ["registry.json"]);
+    assert.equal(registry(s).components.at(-1).status, undefined);
+    assert.deepEqual(good(await run(componentDone, { name: "Gauge" }, s)).changed, []);
+    refused(await run(componentDone, { name: "Nope" }, s), /No component "Nope"/, /Drafts:/);
+    assert.deepEqual(drift(s.root), []);
   });
   after(() => s.dispose());
 });

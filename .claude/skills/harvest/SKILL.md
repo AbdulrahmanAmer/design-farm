@@ -1,6 +1,6 @@
 ---
 name: harvest
-description: Grow design-farm from a reference image. Extracts the image's design language into facet tokens (palette, depth, shape, type, density), maps it onto existing roles, adds only the genuinely new components or variants, rebuilds the reference as a playground page, verifies it in a browser, and records provenance. Use when the owner hands over a screenshot, Dribbble shot or mockup to "add to the farm", "harvest", "extract components from", or "reskin with this style". Also use before writing any front-end from scratch, to reuse what the farm already holds.
+description: Grow design-farm from a reference image. Extracts the image's design language into facet tokens (palette, depth, shape, type, density), maps it onto existing roles, adds only the genuinely new components or variants, rebuilds the reference as a page of library components, verifies it in a browser, and records provenance. Use when the owner hands over a screenshot, Dribbble shot or mockup to "add to the farm", "harvest", "extract components from", or "reskin with this style". Also use before writing any front-end from scratch, to reuse what the farm already holds.
 ---
 
 # harvest
