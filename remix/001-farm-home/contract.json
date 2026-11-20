@@ -1,0 +1,142 @@
+{
+  "id": "001-farm-home",
+  "created": "2026-11-20",
+  "reference": {
+    "ref": "001-planify-dashboard",
+    "image": "refs/001-planify-dashboard/reference.webp",
+    "note": "Third-party work. Read once by the contract author; never shown to the direction builders."
+  },
+  "subject": "Farm home: one screen that says what the design farm holds (references, facets per axis, recipes, components), what came in last, and what to do next. Real numbers from registry.json.",
+  "keep": [
+    {
+      "id": "one-hue",
+      "principle": "One hue carries every act of emphasis; ink is the second voice.",
+      "why": "Because colour is scarce, anything in the accent reads at once as \"act here\" or \"you are here\". Status colours stay tiny exceptions.",
+      "check": {
+        "metric": "accent_hues",
+        "max": 1
+      }
+    },
+    {
+      "id": "scarce-colour",
+      "principle": "The accent covers a small part of the screen.",
+      "why": "The reference spends its one colour on about a tenth of the pixels; the rest is neutral ground, so the eye lands where the colour is.",
+      "check": {
+        "metric": "accent_share",
+        "min": 0.01,
+        "max": 0.2
+      }
+    },
+    {
+      "id": "depth-is-now",
+      "principle": "The plane is flat; depth is spent only on what is current.",
+      "why": "One lifted card and one lifted row are the only things that leave the plane, so elevation means \"now\", not decoration.",
+      "check": {
+        "eye": "Is exactly one thing (two at most) lifted, lit or raised, and is it the current item?"
+      }
+    },
+    {
+      "id": "steep-scale",
+      "principle": "One large human sentence, then small quiet labels, with almost nothing in between.",
+      "why": "A hero line about three times the body size gives the screen a voice; the small labels keep the data calm.",
+      "check": {
+        "eye": "Is the hero text at least 3x the body size, with no more than one size between them in the first viewport?"
+      }
+    },
+    {
+      "id": "one-irregular",
+      "principle": "One irregular shape breaks an otherwise regular system.",
+      "why": "A strict grid with a single organic exception is remembered; the exception becomes the identity.",
+      "check": {
+        "eye": "Is there exactly one shape that breaks the page geometry, and is the rest regular?"
+      }
+    },
+    {
+      "id": "air",
+      "principle": "Generous quiet ground: most of the screen is undisturbed surface.",
+      "why": "Density is low enough that every block reads as one thought. The reference measures quiet = 0.20; a remix is at least that calm.",
+      "check": {
+        "metric": "quiet",
+        "min": 0.2
+      }
+    }
+  ],
+  "drop": [
+    {
+      "id": "violet-lavender",
+      "axis": "palette",
+      "trait": "Violet accent (#7466ee family) on a lavender-white ground."
+    },
+    {
+      "id": "wave-rail",
+      "axis": "motif",
+      "trait": "The accent side rail with a wave silhouette bulging past the frame."
+    },
+    {
+      "id": "framed-app",
+      "axis": "structure",
+      "trait": "A big rounded white app window floating on a tinted canvas."
+    },
+    {
+      "id": "card-mosaic",
+      "axis": "structure",
+      "trait": "A mosaic of rounded white cards in a 6-column grid, greeting top-left, tool cards top-right."
+    },
+    {
+      "id": "line-art",
+      "axis": "motif",
+      "trait": "Line-art spot illustrations with accent fills."
+    },
+    {
+      "id": "soft-geometric-sans",
+      "axis": "type",
+      "trait": "A rounded geometric sans (Urbanist) in medium weights."
+    },
+    {
+      "id": "pill-controls",
+      "axis": "shape",
+      "trait": "Pill segmented control and 16-32px soft corners on everything."
+    }
+  ],
+  "directions": [
+    {
+      "id": "ledger",
+      "concept": "A printed ledger: the farm as a page of accounts.",
+      "seat": {
+        "tone": "light, warm paper",
+        "hue": "vermilion / oxide red (hue 5-25)",
+        "archetype": "one editorial column with a hanging margin; rows and rules, no cards",
+        "depth": "flat (farm facet) + one lifted slip",
+        "shape": "crisp (farm facet)",
+        "type": "serif display + serif text, system stack",
+        "density": "comfortable"
+      }
+    },
+    {
+      "id": "observatory",
+      "concept": "A night instrument: the farm read like a console at an observatory.",
+      "seat": {
+        "tone": "dark, green-black",
+        "hue": "phosphor green / cyan-green (hue 140-175)",
+        "archetype": "full-width horizontal bands (strata) and one timeline strip; no sidebar, no cards",
+        "depth": "new: one glow for the current reading, everything else hairline",
+        "shape": "new or crisp: near-square",
+        "type": "monospace, system stack",
+        "density": "compact"
+      }
+    },
+    {
+      "id": "marquee",
+      "concept": "A two-tone poster: half ink, half bone, one hot colour.",
+      "seat": {
+        "tone": "split: an ink panel beside a bone-grey field",
+        "hue": "saffron yellow (hue 40-55)",
+        "archetype": "asymmetric split screen: a fixed hero panel about one third wide, a list of capsule rows beside it",
+        "depth": "flat + one lifted capsule",
+        "shape": "new: square blocks with one large quarter-round corner each; no pills, no uniformly soft corners (round 1 used the farm capsule and brought the dropped pill trait back)",
+        "type": "condensed grotesque, system stack (Bahnschrift first)",
+        "density": "roomy"
+      }
+    }
+  ]
+}

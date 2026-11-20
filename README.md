@@ -13,6 +13,7 @@ pip install -r requirements.txt   # Pillow, for tools/palette.py
 npm run doctor                    # checks Node, the upstream submodule, node_modules, Python + Pillow, Playwright
 npm run dev                       # playground on :5178. Dashboard /, board #board, gallery #components, Mixer bottom-right
 npm run build                     # type-check + build
+npm test                          # tools/remix.py tests (Python + Pillow)
 ```
 
 **Agents.** `AGENTS.md` holds the rules (Claude Code reads it via `CLAUDE.md`). The skills are in `.claude/skills/`,
@@ -29,8 +30,11 @@ applyRecipe(recipes["soft-cobalt"]);                         // or any { palette
 1. **Harvest** a reference with the [`harvest` skill](.claude/skills/harvest/SKILL.md). It measures colours with
    `tools/palette.py`, decomposes the reference into facets, reuses or extends components (variant before new),
    rebuilds the reference as a page, verifies it, and records provenance in `registry.json`.
-2. **Remix** in the playground Mixer, or with URL params (`?palette=cobalt-signal&depth=lifted&shape=crisp`).
+2. **Mix** in the playground Mixer, or with URL params (`?palette=cobalt-signal&depth=lifted&shape=crisp`).
    Keep good finds as named recipes in `registry.json`.
+3. **Remix** a reference with the [`remix` skill](.claude/skills/remix/SKILL.md) when the goal is something new,
+   not a copy: an inspiration contract (principles to keep, signature to drop), several directions built in a
+   clean room, and `tools/remix.py` measuring each render against the reference. See [docs/remix.md](docs/remix.md).
 
 [docs/method.md](docs/method.md) explains the model, the tools and the environment gotchas.
 [AGENTS.md](AGENTS.md) lists the rules agents follow.
@@ -42,10 +46,11 @@ applyRecipe(recipes["soft-cobalt"]);                         // or any { palette
 | `tokens/` | `base.css` scales · `facets/{palette,depth,shape,type,density}` · `index.css` · `index.ts` (`applyRecipe`) |
 | `ui/` | component library: primitives, navigation, widgets, illustrations |
 | `playground/` | Vite app: pages rebuilt from refs, gallery, Mixer |
+| `remix/NNN-slug/` | one remix run: contract, directions, judgement, proof |
 | `refs/NNN-name/` | `notes.md` (measured vs shipped, deviations). The reference image itself stays local (gitignored): it is someone else's work |
 | `registry.json` | refs, facets, recipes, components, provenance |
-| `tools/` | `setup.mjs` (fetch submodule + doctor) · `palette.py` (measure colours) · `curve.mjs` (Bézier geometry) · `shoot.mjs` (screenshot matrix) · `export-css.mjs` (flatten tokens for pages that can't import the farm) · `snippets/` |
-| `.claude/skills/` | `harvest` · `screenshot-to-code` · `unslop` (CC BY 4.0). Loaded by Claude Code and OpenCode |
+| `tools/` | `setup.mjs` (fetch submodule + doctor) · `palette.py` (measure colours) · `curve.mjs` (Bézier geometry) · `shoot.mjs` (screenshot matrix) · `export-css.mjs` (flatten tokens for pages that can't import the farm) · `remix.py` (fingerprint an image; structure and palette distance; `check` a remix run) · `snippets/` |
+| `.claude/skills/` | `harvest` · `remix` · `screenshot-to-code` · `unslop` (CC BY 4.0). Loaded by Claude Code and OpenCode |
 | `AGENTS.md` | agent rules (OpenCode, Codex; Claude Code via `CLAUDE.md`) |
 | `vendor/screenshot-to-code` | upstream app, git submodule (MIT) |
 

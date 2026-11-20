@@ -1,0 +1,370 @@
+/* Farm home · direction "ledger" — one editorial column with a hanging margin; rows and rules, no cards.
+   Reads --ds-* roles only. Sizes in the first viewport: hero, figure (2xl), body (lg), label (md). */
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+.ds-ledger {
+  margin: 0;
+  background: var(--ds-bg-canvas);
+  color: var(--ds-text-primary);
+  font-family: var(--ds-font-sans);
+  font-size: var(--ds-text-lg);
+  line-height: var(--ds-leading-normal);
+  font-variant-numeric: lining-nums;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Reset at zero specificity, so every block below can set its own margin and padding. */
+:where(.ds-ledger) :where(p, h1, h2, ol, ul, dl, dd) { margin: 0; padding: 0; }
+:where(.ds-ledger) :where(ol, ul) { list-style: none; }
+
+/* ---- Page frame: one width, one margin, no window --------------------- */
+.ds-ledger__head,
+.ds-ledger__page,
+.ds-ledger__foot {
+  width: min(77rem, calc(100% - 2 * var(--ds-space-16)));
+  margin-inline: auto;
+}
+
+.ds-ledger__head,
+.ds-ledger__section {
+  display: grid;
+  grid-template-columns: 12.5rem minmax(0, 1fr);
+  column-gap: var(--ds-space-8);
+}
+
+.ds-ledger__head {
+  align-items: baseline;
+  padding-block: var(--ds-space-7) var(--ds-space-3);
+  border-bottom: 1px solid var(--ds-rule-strong);
+}
+
+.ds-ledger__mark { font-weight: var(--ds-weight-semibold); }
+
+.ds-ledger__running {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ds-space-6);
+  color: var(--ds-text-secondary);
+  font-size: var(--ds-text-md);
+}
+
+.ds-ledger__section { margin-top: var(--ds-space-16); }
+.ds-ledger__section--open { margin-top: var(--ds-space-12); }
+
+.ds-ledger__margin { grid-column: 1; padding-top: var(--ds-space-3); }
+.ds-ledger__body { grid-column: 2; min-width: 0; }
+
+.ds-ledger__label {
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-text-lg);
+  font-style: italic;
+  font-weight: var(--ds-weight-regular);
+  line-height: var(--ds-leading-normal);
+}
+
+.ds-ledger__note {
+  margin-top: var(--ds-space-1);
+  color: var(--ds-text-secondary);
+  font-size: var(--ds-text-md);
+}
+
+.ds-ledger__foot {
+  margin-top: var(--ds-space-16);
+  padding: var(--ds-space-4) 0 var(--ds-space-12) calc(12.5rem + var(--ds-space-8));
+  border-top: 1px solid var(--ds-rule-strong);
+  color: var(--ds-text-secondary);
+  font-size: var(--ds-text-md);
+}
+
+/* ---- Hero: the one large sentence ------------------------------------- */
+.ds-hero {
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-text-hero);
+  font-weight: var(--ds-weight-regular);
+  line-height: var(--ds-leading-hero);
+  letter-spacing: var(--ds-tracking-hero);
+}
+
+.ds-hero__line { display: block; }
+
+.ds-hero__ring {
+  position: relative;
+  display: inline-block;
+  margin-right: 0.16em; /* room for the ring to close between two words */
+  white-space: nowrap;
+}
+
+/* The one irregular shape on the page: a pen ring round the total. */
+.ds-hero__ring-mark {
+  position: absolute;
+  left: -12%;
+  top: -24%;
+  width: 122%;
+  height: 141%;
+  overflow: visible;
+  fill: var(--ds-bg-accent);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+/* ---- Opening block: lede, next steps, the slip ------------------------- */
+.ds-ledger__open {
+  position: relative;
+  margin-top: var(--ds-space-8);
+}
+
+.ds-lede { max-width: 33rem; }
+
+.ds-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2) var(--ds-space-7);
+  margin-top: var(--ds-space-7);
+}
+
+.ds-action {
+  padding-block: var(--ds-space-3);
+  color: var(--ds-text-primary);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  border-radius: var(--ds-radius-sm);
+  transition: color var(--ds-duration-fast) var(--ds-ease-out), background-color var(--ds-duration-fast) var(--ds-ease-out);
+}
+
+.ds-action:hover { color: var(--ds-text-accent); }
+
+.ds-action:focus-visible {
+  outline: 2px solid var(--ds-border-focus);
+  outline-offset: 3px;
+  box-shadow: var(--ds-focus-ring);
+}
+
+.ds-action--primary {
+  padding-inline: var(--ds-space-6);
+  background: var(--ds-bg-accent);
+  color: var(--ds-text-on-accent);
+  font-weight: var(--ds-weight-semibold);
+  text-decoration: none;
+}
+
+.ds-action--primary:hover {
+  background: var(--ds-bg-accent-hover);
+  color: var(--ds-text-on-accent);
+}
+
+/* ---- The slip: the only thing that leaves the plane -------------------- */
+.ds-slip {
+  position: absolute;
+  top: var(--ds-space-16);
+  right: 0;
+  z-index: var(--ds-z-raised);
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  width: 22rem;
+  overflow: hidden;
+  background: var(--ds-bg-surface);
+  border-radius: var(--ds-radius-sm);
+  box-shadow: var(--ds-shadow-now);
+}
+
+.ds-slip__stub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--ds-space-5) var(--ds-space-2);
+  background: var(--ds-bg-accent);
+  color: var(--ds-text-on-accent);
+  font-size: var(--ds-text-md);
+}
+
+.ds-slip__no {
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-text-2xl);
+  line-height: var(--ds-leading-tight);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.ds-slip__body { padding: var(--ds-space-5) var(--ds-space-5) var(--ds-space-4); }
+
+.ds-slip__kicker,
+.ds-slip__date {
+  color: var(--ds-text-secondary);
+  font-size: var(--ds-text-md);
+}
+
+.ds-slip__title {
+  margin-block: var(--ds-space-1);
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-text-2xl);
+  font-weight: var(--ds-weight-regular);
+  line-height: var(--ds-leading-tight);
+}
+
+.ds-slip__keep { white-space: nowrap; }
+
+.ds-slip__brought {
+  margin-top: var(--ds-space-4);
+  border-top: 1px solid var(--ds-border-default);
+  font-size: var(--ds-text-md);
+}
+
+.ds-slip__row {
+  display: grid;
+  grid-template-columns: 5.25rem minmax(0, 1fr);
+  padding-block: var(--ds-space-2);
+}
+
+.ds-slip__row + .ds-slip__row { border-top: 1px solid var(--ds-border-subtle); }
+.ds-slip__row dd { color: var(--ds-text-secondary); }
+
+/* ---- The sum: figures, a double ledger rule, names ---------------------- */
+.ds-sum { position: relative; }
+
+.ds-sum::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 6.5rem;
+  width: 3px;
+  border-inline: 1px solid var(--ds-border-default);
+}
+
+.ds-sum__row {
+  display: grid;
+  grid-template-columns: 1.5rem 4.25rem 1.75rem 8rem minmax(0, 22.5rem);
+  align-items: baseline;
+  padding-block: var(--ds-space-2);
+  border-top: 1px solid var(--ds-border-default);
+}
+
+/* The plain list has nothing lying across it, so its names run the full measure. */
+.ds-sum--plain .ds-sum__row { grid-template-columns: 1.5rem 4.25rem 1.75rem 8rem minmax(0, 44rem); }
+.ds-sum--plain .ds-sum__row:last-child { border-bottom: 1px solid var(--ds-border-default); }
+
+.ds-sum__op { grid-column: 1; color: var(--ds-text-secondary); }
+
+.ds-sum__figure {
+  grid-column: 2;
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-text-2xl);
+  line-height: var(--ds-leading-tight);
+  font-variant-numeric: lining-nums tabular-nums;
+  text-align: right;
+}
+
+.ds-sum__label { grid-column: 4; }
+
+.ds-sum__names {
+  grid-column: 5;
+  color: var(--ds-text-secondary);
+  font-size: var(--ds-text-md);
+}
+
+.ds-sum__row--total {
+  border-top-color: var(--ds-rule-strong);
+  border-bottom: 3px double var(--ds-rule-strong);
+}
+
+.ds-sum__row--total .ds-sum__label { font-weight: var(--ds-weight-semibold); }
+
+/* ---- The journal: four entries, newest first ---------------------------- */
+.ds-journal__row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 7.25rem 3rem 17rem minmax(0, 1fr);
+  column-gap: var(--ds-space-4);
+  align-items: baseline;
+  padding-block: var(--ds-space-3);
+  border-top: 1px solid var(--ds-border-default);
+}
+
+.ds-journal__row:last-child { border-bottom: 1px solid var(--ds-border-default); }
+
+.ds-journal__date,
+.ds-journal__brought {
+  color: var(--ds-text-secondary);
+  font-size: var(--ds-text-md);
+}
+
+.ds-journal__date,
+.ds-journal__no { font-variant-numeric: lining-nums tabular-nums; }
+
+.ds-journal__flag {
+  margin-left: var(--ds-space-2);
+  color: var(--ds-text-accent);
+  font-size: var(--ds-text-md);
+  font-style: italic;
+}
+
+.ds-journal__row.is-current .ds-journal__no { color: var(--ds-text-accent); }
+
+.ds-journal__row.is-current::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  left: calc(-1 * var(--ds-space-4));
+  width: 3px;
+  background: var(--ds-bg-accent);
+}
+
+/* ---- Narrower than the full spread: the slip returns to the column ------
+   Below 1336 px the slip would reach the palette names, so it stops lying across the sum. */
+@media (max-width: 83.4375rem) {
+  .ds-slip {
+    position: static;
+    width: auto;
+    max-width: 24rem;
+    margin-top: var(--ds-space-8);
+  }
+
+  .ds-sum__row { grid-template-columns: 1.5rem 4.25rem 1.75rem 8rem minmax(0, 1fr); }
+}
+
+/* ---- Phone: the margin folds in above each account ---------------------- */
+@media (max-width: 47.5rem) {
+  .ds-ledger__head,
+  .ds-ledger__page,
+  .ds-ledger__foot { width: calc(100% - 2 * var(--ds-space-6)); }
+
+  .ds-ledger__head,
+  .ds-ledger__section { display: block; }
+
+  .ds-ledger__head { padding-top: var(--ds-space-5); }
+  .ds-ledger__running { justify-content: flex-start; flex-direction: column; gap: 0; }
+
+  .ds-ledger__section { margin-top: var(--ds-space-12); }
+  .ds-ledger__section--open { margin-top: var(--ds-space-8); }
+  .ds-ledger__margin { padding-top: 0; margin-bottom: var(--ds-space-3); }
+  .ds-ledger__foot { padding-left: 0; }
+
+  .ds-hero__line { display: inline; }
+  .ds-ledger__open { margin-top: var(--ds-space-6); }
+
+  .ds-actions { flex-direction: column; align-items: flex-start; gap: 0; margin-top: var(--ds-space-6); }
+  .ds-action--primary { align-self: stretch; margin-bottom: var(--ds-space-2); text-align: center; }
+
+  .ds-slip { max-width: none; }
+
+  .ds-sum::before { left: 5.875rem; }
+  .ds-sum__row { grid-template-columns: 1.25rem 4rem 1.5rem minmax(0, 1fr); }
+  .ds-sum__names { grid-column: 4; }
+
+  .ds-journal__row {
+    grid-template-columns: 3rem minmax(0, 1fr);
+    row-gap: var(--ds-space-1);
+  }
+
+  .ds-journal__no { grid-column: 1; grid-row: 1; }
+  .ds-journal__title { grid-column: 2; grid-row: 1; }
+  .ds-journal__date { grid-column: 2; grid-row: 2; }
+  .ds-journal__brought { grid-column: 2; grid-row: 3; }
+  .ds-journal__row.is-current::before { left: calc(-1 * var(--ds-space-3)); }
+}

@@ -13,6 +13,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
+    "test": "python -I tools/remix_test.py",
+    "remix": "python -I tools/remix.py",
     "palette": "python -I tools/palette.py",
     "curve": "node tools/curve.mjs",
     "shoot": "node tools/shoot.mjs"

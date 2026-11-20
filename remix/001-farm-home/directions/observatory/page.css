@@ -1,0 +1,355 @@
+/* Farm home · direction "observatory". Reads --ds-* roles only.
+   System: full-width bands split by hairlines; one alignment gutter (--ds-space-10);
+   three type sizes in the first viewport (hero, count, body) plus the quiet label size. */
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+.ds-console {
+  margin: 0;
+  background-color: var(--ds-bg-canvas);
+  background-image: var(--ds-wall);
+  color: var(--ds-text-primary);
+  font-family: var(--ds-font-sans);
+  font-size: var(--ds-text-md);
+  font-weight: var(--ds-weight-regular);
+  line-height: var(--ds-leading-normal);
+  font-variant-numeric: tabular-nums;
+}
+
+/* zero-specificity reset, so block rules below can set their own margins */
+:where(.ds-console) :where(p, h1, h2, h3, ul, ol, figure) { margin: 0; padding: 0; }
+:where(.ds-console) :where(ul, ol) { list-style: none; }
+
+/* ---- Top bar ------------------------------------------------------------ */
+.ds-console__bar {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ds-space-6);
+  padding: var(--ds-space-4) var(--ds-space-10);
+  border-bottom: 1px solid var(--ds-border-default);
+}
+.ds-console__name { color: var(--ds-text-primary); }
+.ds-console__where,
+.ds-console__source { color: var(--ds-text-muted); }
+
+/* ---- Quiet band label ---------------------------------------------------- */
+.ds-band-title {
+  font-size: var(--ds-text-xs);
+  font-weight: var(--ds-weight-regular);
+  line-height: var(--ds-leading-snug);
+  color: var(--ds-text-muted);
+}
+
+/* ---- Hero band ----------------------------------------------------------- */
+.ds-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 40rem);
+  column-gap: var(--ds-space-10);
+  align-items: start;
+  padding: var(--ds-space-10);
+  border-bottom: 1px solid var(--ds-border-default);
+}
+.ds-hero__title {
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-text-hero, 3.5rem);
+  font-weight: var(--ds-weight-light);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: var(--ds-text-primary);
+}
+.ds-hero__figure {
+  font-style: normal;
+  white-space: nowrap;
+  color: var(--ds-text-accent);
+}
+.ds-hero__sum {
+  margin-top: var(--ds-space-6);
+  color: var(--ds-text-secondary);
+}
+.ds-hero__sum--also {
+  margin-top: 0;
+  color: var(--ds-text-muted);
+}
+.ds-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-3);
+  margin-top: var(--ds-space-8);
+}
+
+.ds-act {
+  appearance: none;
+  min-height: 2.5rem;
+  padding: 0 var(--ds-space-6);
+  border: 0;
+  border-radius: var(--ds-radius-md);
+  background: transparent;
+  box-shadow: var(--ds-shadow-control);
+  color: var(--ds-text-primary);
+  font: inherit;
+  font-size: var(--ds-text-md);
+  cursor: pointer;
+  transition: background-color var(--ds-duration-fast) var(--ds-ease-out);
+}
+.ds-act:hover { background: var(--ds-bg-hover); }
+.ds-act:focus-visible {
+  outline: 2px solid var(--ds-border-focus);
+  outline-offset: 2px;
+}
+.ds-act--primary {
+  background: var(--ds-bg-accent);
+  box-shadow: none;
+  color: var(--ds-text-on-accent);
+  font-weight: var(--ds-weight-semibold);
+}
+.ds-act--primary:hover { background: var(--ds-bg-accent-hover); }
+
+/* ---- The field: the one irregular shape. It crosses the band rule below. -- */
+.ds-field {
+  position: relative;
+  z-index: var(--ds-z-raised);
+  display: flex;
+  flex-direction: column;
+  align-self: end;
+  gap: var(--ds-space-2);
+  margin-bottom: calc(var(--ds-space-10) * -2.2);
+}
+.ds-field__caption {
+  margin-left: auto;
+  font-size: var(--ds-text-xs);
+  line-height: var(--ds-leading-normal);
+  color: var(--ds-text-muted);
+  text-align: right;
+}
+.ds-field__plot {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.ds-field__ring {
+  stroke: var(--ds-text-muted);
+  stroke-width: 2.4;
+}
+.ds-field__ring--001 { opacity: 0.5; }
+.ds-field__ring--002 { opacity: 0.8; }
+.ds-field__ring--003 { stroke: var(--ds-text-secondary); }
+.ds-field__ring.is-current {
+  stroke: var(--ds-bg-accent);
+  stroke-width: 3;
+}
+
+/* ---- Timeline strip ------------------------------------------------------ */
+.ds-log {
+  padding: var(--ds-space-5) var(--ds-space-10) var(--ds-space-6);
+  border-bottom: 1px solid var(--ds-border-default);
+}
+.ds-log__list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: var(--ds-space-6);
+  margin-left: calc(var(--ds-space-5) * -1);
+}
+.ds-log__item {
+  position: relative;
+  padding: var(--ds-space-5);
+}
+/* the time axis: one rule per station, starting at its node */
+.ds-log__item::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: var(--ds-space-5);
+  right: 0;
+  height: 1px;
+  background: var(--ds-border-default);
+}
+.ds-log__item::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -3px;
+  left: var(--ds-space-5);
+  width: 7px;
+  height: 7px;
+  background: var(--ds-bg-canvas);
+  box-shadow: inset 0 0 0 1px var(--ds-text-muted);
+}
+.ds-log__head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ds-space-3);
+  color: var(--ds-text-secondary);
+}
+.ds-log__date {
+  margin-left: auto;
+  font-size: var(--ds-text-xs);
+  color: var(--ds-text-muted);
+}
+.ds-log__name {
+  margin-top: var(--ds-space-1);
+  color: var(--ds-text-primary);
+}
+.ds-log__brought {
+  margin-top: var(--ds-space-3);
+  font-size: var(--ds-text-xs);
+  line-height: var(--ds-leading-normal);
+  color: var(--ds-text-muted);
+}
+
+/* the current reading: the only thing on the page that is lit */
+.ds-log__item.is-current {
+  background: var(--ds-bg-accent-subtle);
+  border-radius: var(--ds-radius-md);
+  box-shadow: var(--ds-shadow-accent);
+}
+.ds-log__item.is-current::after { content: none; }
+.ds-log__item.is-current::before {
+  background: var(--ds-bg-accent);
+  box-shadow: none;
+}
+.ds-log__item.is-current .ds-log__id,
+.ds-log__latest {
+  color: var(--ds-text-accent);
+  text-shadow: var(--ds-glow-text, none);
+}
+.ds-log__item.is-current .ds-log__date,
+.ds-log__item.is-current .ds-log__brought { color: var(--ds-text-secondary); }
+
+/* ---- Axis strata: one ruled row per axis, divided into its facets -------- */
+.ds-scale {
+  padding: var(--ds-space-5) var(--ds-space-10) var(--ds-space-4);
+  border-bottom: 1px solid var(--ds-border-default);
+}
+.ds-scale__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--ds-space-6);
+}
+.ds-scale__key {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  font-size: var(--ds-text-xs);
+  color: var(--ds-text-muted);
+}
+.ds-scale__swatch {
+  width: var(--ds-space-6);
+  height: var(--ds-track-size);
+  background: var(--ds-bg-accent);
+}
+.ds-scale__row {
+  display: grid;
+  grid-template-columns: 7.5rem 3.5rem minmax(0, 1fr);
+  column-gap: var(--ds-space-6);
+  align-items: start;
+  padding-block: var(--ds-space-3);
+}
+.ds-scale__row + .ds-scale__row { border-top: 1px solid var(--ds-border-subtle); }
+.ds-scale__top + .ds-scale__row,
+.ds-band-title + .ds-scale__row { margin-top: var(--ds-space-2); }
+.ds-scale__name {
+  font-size: var(--ds-text-md);
+  font-weight: var(--ds-weight-regular);
+  line-height: var(--ds-text-xl);
+  color: var(--ds-text-secondary);
+}
+.ds-scale__count {
+  font-size: var(--ds-text-xl);
+  line-height: 1;
+  color: var(--ds-text-primary);
+  text-align: right;
+  white-space: nowrap;
+}
+.ds-scale__op {
+  font-size: var(--ds-text-md);
+  color: var(--ds-text-muted);
+}
+.ds-scale__track {
+  display: flex;
+  gap: 2px;
+}
+.ds-scale__seg {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-top: var(--ds-space-1);
+  border-top: var(--ds-track-size) solid var(--ds-chart-track);
+  font-size: var(--ds-text-xs);
+  line-height: var(--ds-leading-snug);
+  color: var(--ds-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ds-scale__seg.is-current {
+  border-top-color: var(--ds-bg-accent);
+  color: var(--ds-text-accent);
+}
+.ds-scale__names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-1) var(--ds-space-6);
+  font-size: var(--ds-text-xs);
+  line-height: var(--ds-text-xl);
+  color: var(--ds-text-secondary);
+}
+.ds-scale__note {
+  font-size: var(--ds-text-xs);
+  line-height: var(--ds-text-xl);
+  color: var(--ds-text-muted);
+}
+.ds-scale--shelf { border-bottom: 0; }
+
+/* ---- Phone --------------------------------------------------------------- */
+@media (max-width: 760px) {
+  .ds-console__bar,
+  .ds-hero,
+  .ds-log,
+  .ds-scale { padding-inline: var(--ds-space-5); }
+
+  .ds-console__bar { flex-wrap: wrap; row-gap: 0; }
+
+  .ds-hero {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--ds-space-10);
+    padding-block: var(--ds-space-10) var(--ds-space-6);
+  }
+  .ds-hero__title { font-size: var(--ds-text-hero-narrow, 2.625rem); }
+  .ds-hero__actions { flex-direction: column; }
+  .ds-act { min-height: 2.75rem; }
+  .ds-field { margin-bottom: calc(var(--ds-space-10) * -1); }
+  .ds-field__caption { text-align: left; margin-left: 0; }
+
+  /* newest stratum on top */
+  .ds-log__list {
+    display: flex;
+    flex-direction: column-reverse;
+    margin-left: 0;
+    margin-top: var(--ds-space-8);
+    row-gap: var(--ds-space-5);
+  }
+  .ds-log__item { padding-inline: 0; }
+  .ds-log__item::before,
+  .ds-log__item::after { left: 0; }
+  .ds-log__item.is-current { padding-inline: var(--ds-space-5); }
+  .ds-log__item.is-current::before { left: var(--ds-space-5); }
+
+  .ds-scale__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: var(--ds-space-3);
+  }
+  .ds-scale__track,
+  .ds-scale__names,
+  .ds-scale__note { grid-column: 1 / -1; }
+  /* equal facets stay equal: three to a line */
+  .ds-scale__track {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--ds-space-3) 2px;
+  }
+}

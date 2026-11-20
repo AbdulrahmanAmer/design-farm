@@ -1,0 +1,159 @@
+{
+  "judge": "design-remix worker session (Fable): wrote the contract, built none of the pages. A separate reviewer answers the same questions independently.",
+  "date": "2026-11-20",
+  "rounds": [
+    {
+      "round": 1,
+      "finding": "marquee: DROP trait pill-controls present (capsule rows, capsule buttons, round badge). Cause: the contract seat asked for the farm capsule shape, which is the dropped trait; the contract author's error. Also: hero descender met the next line's ascender and \"four\" sat alone.",
+      "action": "seat shape changed to square blocks with one quarter-round corner; marquee rebuilt once (proof/round-1 keeps the first render and numbers)."
+    },
+    {
+      "round": 2,
+      "finding": "marquee: no pill left; hero set in three lines. All three pass.",
+      "action": "none"
+    }
+  ],
+  "keep": {
+    "ledger": {
+      "depth-is-now": {
+        "pass": true,
+        "evidence": "Only the \"No. 004 / Last entry\" slip casts a shadow; it lies across two rules of the table. Everything else is rules on paper."
+      },
+      "steep-scale": {
+        "pass": true,
+        "evidence": "Hero \"Four references in, 1,980 looks out.\" at 84 px against 16 px body (builder figure, 5.2x); one size between (26 px slip title, table figures)."
+      },
+      "one-irregular": {
+        "pass": true,
+        "evidence": "The hand-drawn vermilion ring around \"1,980 looks\" is the only non-rectilinear mark on a page of rules and columns."
+      }
+    },
+    "observatory": {
+      "depth-is-now": {
+        "pass": true,
+        "evidence": "Only the 004 station in the harvest log has a lit border and glow; the other three stations and all bands are hairlines."
+      },
+      "steep-scale": {
+        "pass": true,
+        "evidence": "Hero sentence about 56 px against 13 px labels (over 4x); the axis counts (about 20 px) are the one size between."
+      },
+      "one-irregular": {
+        "pass": true,
+        "evidence": "The tilted field of 1,980 points hangs over the hero rule; every other element sits in full-width bands."
+      }
+    },
+    "marquee": {
+      "depth-is-now": {
+        "pass": true,
+        "evidence": "Only the 004 \"Came in last\" block is lifted (lighter surface, shadow); 003 to 001 are outlines on the field."
+      },
+      "steep-scale": {
+        "pass": true,
+        "evidence": "Hero 59 px against 16 px body after round 2 (builder figure, 3.7x); one size between (24 px block title and totals)."
+      },
+      "one-irregular": {
+        "pass": true,
+        "evidence": "The saffron bloom on the ink panel is the only free-form shape; rows, buttons and panel edge are straight with one repeated quarter-round corner."
+      }
+    }
+  },
+  "drop": {
+    "ledger": {
+      "violet-lavender": {
+        "absent": true,
+        "evidence": "Vermilion on warm paper; measured hue gap 113 degrees."
+      },
+      "wave-rail": {
+        "absent": true,
+        "evidence": "No rail, no navigation column."
+      },
+      "framed-app": {
+        "absent": true,
+        "evidence": "The page is the paper; no window on a canvas."
+      },
+      "card-mosaic": {
+        "absent": true,
+        "evidence": "One column, a ruled table and one slip. No cards."
+      },
+      "line-art": {
+        "absent": true,
+        "evidence": "No illustration; the ring is an annotation mark."
+      },
+      "soft-geometric-sans": {
+        "absent": true,
+        "evidence": "Serif throughout."
+      },
+      "pill-controls": {
+        "absent": true,
+        "evidence": "Square button, underlined text links."
+      }
+    },
+    "observatory": {
+      "violet-lavender": {
+        "absent": true,
+        "evidence": "Phosphor green on green-black; measured hue gap 121 degrees."
+      },
+      "wave-rail": {
+        "absent": true,
+        "evidence": "No rail."
+      },
+      "framed-app": {
+        "absent": true,
+        "evidence": "Edge-to-edge bands, no window."
+      },
+      "card-mosaic": {
+        "absent": true,
+        "evidence": "Bands and a four-station strip; one outlined station is the \"now\" marker, not a card grid."
+      },
+      "line-art": {
+        "absent": true,
+        "evidence": "The point field is a plot of the data (one point per look), not an illustration."
+      },
+      "soft-geometric-sans": {
+        "absent": true,
+        "evidence": "Monospace throughout."
+      },
+      "pill-controls": {
+        "absent": true,
+        "evidence": "Square buttons, square markers."
+      }
+    },
+    "marquee": {
+      "violet-lavender": {
+        "absent": true,
+        "evidence": "Saffron on ink and bone; measured hue gap 164 degrees."
+      },
+      "wave-rail": {
+        "absent": true,
+        "evidence": "The ink panel is a straight split and holds the hero, not navigation. The bloom is organic but is not a rail."
+      },
+      "framed-app": {
+        "absent": true,
+        "evidence": "Two full-bleed fields."
+      },
+      "card-mosaic": {
+        "absent": true,
+        "evidence": "One stacked list of four rows."
+      },
+      "line-art": {
+        "absent": true,
+        "evidence": "The bloom is a filled glyph with dotted axes, no drawn objects. Closest call of the run: it is the one decorative figure on the three pages."
+      },
+      "soft-geometric-sans": {
+        "absent": true,
+        "evidence": "Condensed DIN-style grotesque (Bahnschrift), bold."
+      },
+      "pill-controls": {
+        "absent": true,
+        "evidence": "Round 2: square blocks with one quarter-round corner; no capsule, no disc."
+      }
+    }
+  },
+  "ranking": [
+    "ledger",
+    "observatory",
+    "marquee"
+  ],
+  "chosen": "ledger",
+  "why": "Ledger keeps all six principles most plainly (one vermilion at 2.8 % of the pixels, one lifted slip, an 84 px sentence over 16 px text, one pen ring on a ruled page) and is the furthest from the reference in structure (0.933). Observatory is the showpiece, its hero is the data itself (1,980 points), but it is the densest of the three (quiet 0.227 against a 0.20 line). Marquee needed a second round and its bloom says the least. All three pass and all three are kept; if the aim is to impress first, take observatory."
+}

@@ -1,0 +1,625 @@
+{
+  "remix": "001-farm-home",
+  "reference": "001-planify-dashboard",
+  "thresholds": {
+    "structure": 0.6,
+    "accent": 0.12,
+    "hue": 30.0,
+    "surface": 0.08
+  },
+  "reference_metrics": {
+    "tone": 0.921,
+    "contrast_span": 0.385,
+    "accent_share": 0.0699,
+    "accent_hues": 1,
+    "accent_hue": 281.0,
+    "quiet": 0.201
+  },
+  "reference_accent": [
+    "#726ef1",
+    "#6c67ee",
+    "#7a76ec"
+  ],
+  "directions": {
+    "ledger": {
+      "status": "MEASURED OK, UNJUDGED",
+      "metrics": {
+        "tone": 0.919,
+        "contrast_span": 0.215,
+        "accent_share": 0.028,
+        "accent_hues": 1,
+        "accent_hue": 34.3,
+        "quiet": 0.43
+      },
+      "vs_reference": {
+        "structure": 0.933,
+        "edges_sim": 0.067,
+        "ink_sim": -0.222,
+        "mirrored_closer": false,
+        "accent": 0.294,
+        "hue_gap": 113.3,
+        "surface": 0.067,
+        "structure_far": true,
+        "palette_far": true,
+        "verdict": "NEW"
+      },
+      "keep": [
+        {
+          "id": "one-hue",
+          "kind": "measured",
+          "metric": "accent_hues",
+          "value": 1,
+          "min": null,
+          "max": 1,
+          "ok": true
+        },
+        {
+          "id": "scarce-colour",
+          "kind": "measured",
+          "metric": "accent_share",
+          "value": 0.028,
+          "min": 0.01,
+          "max": 0.2,
+          "ok": true
+        },
+        {
+          "id": "depth-is-now",
+          "kind": "eye",
+          "question": "Is exactly one thing (two at most) lifted, lit or raised, and is it the current item?",
+          "ok": null,
+          "evidence": null
+        },
+        {
+          "id": "steep-scale",
+          "kind": "eye",
+          "question": "Is the hero text at least 3x the body size, with no more than one size between them in the first viewport?",
+          "ok": null,
+          "evidence": null
+        },
+        {
+          "id": "one-irregular",
+          "kind": "eye",
+          "question": "Is there exactly one shape that breaks the page geometry, and is the rest regular?",
+          "ok": null,
+          "evidence": null
+        },
+        {
+          "id": "air",
+          "kind": "measured",
+          "metric": "quiet",
+          "value": 0.43,
+          "min": 0.2,
+          "max": null,
+          "ok": true
+        }
+      ],
+      "drop": [
+        {
+          "id": "violet-lavender",
+          "ok": null,
+          "evidence": null
+        },
+        {
+          "id": "wave-rail",
+          "ok": null,
+          "evidence": null
+        },
+        {
+          "id": "framed-app",
+          "ok": null,
+          "evidence": null
+        },
+        {
+          "id": "card-mosaic",
+          "ok": null,
+          "evidence": null
+        },
+        {
+          "id": "line-art",
+          "ok": null,
+          "evidence": null
+        },
+        {
+          "id": "soft-geometric-sans",
+          "ok": null,
+          "evidence": null
+        },
+        {
+          "id": "pill-controls",
+          "ok": null,
+          "evidence": null
+        }
+      ],
+      "contrast": [
+        {
+          "text": "--ds-text-primary",
+          "ground": "--ds-bg-app",
+          "ratio": 14.51,
+          "min": 4.5,
+          "must": true,
+          "ok": true
+        },
+        {
+          "text": "--ds-text-primary",
+          "ground": "--ds-bg-surface",
+          "ratio": 16.08,
+          "min": 4.5,
+          "must": true,
+          "ok": true
+        },
+        {
+          "text": "--ds-text-secondary",
+          "ground": "--ds-bg-app",
+          "ratio": 6.6,
+          "min": 4.5,
+          "must": true,
+          "ok": true
+        },
+        {
+          "text": "--ds-text-secondary",
+          "ground": "--ds-bg-surface",
+          "ratio": 7.31,
+          "min": 4.5,
+          "must": true,
+          "ok": true
+        },
+        {
+          "text": "--ds-text-inverse",
+          "ground": "--ds-bg-inverse",
+          "ratio": 16.08,
+          "min": 4.5,
+          "must": true,
+          "ok": true
+        },
+        {
+          "text": "--ds-text-on-accent",
+          "ground": "--ds-bg-accent",
+          "ratio": 5.08,
+          "min": 4.5,
+          "must": true,
+          "ok": true
+        },
+        {
+          "text": "--ds-text-accent",
+          "ground": "--ds-bg-app",
+          "ratio": 5.48,
+          "min": 4.5,
+          "must": false,
+          "ok": true
+        },
+        {
+          "text": "--ds-text-muted",
+          "ground": "--ds-bg-app",
+          "ratio": 3.33,
+          "min": 3.0,
+          "must": false,
+          "ok": true
+        }
+      ],
+      "role_lint": [],
+      "accent": [
+        "#c33113",
+        "#c84327",
+        "#c5391c"
+      ],
+      "ground": "#f2ebde"
+    },
+    "observatory": {
+      "status": "MEASURED OK, UNJUDGED",
+      "metrics": {
+        "tone": 0.192,
+        "contrast_span": 0.23,
+        "accent_share": 0.0225,
+        "accent_hues": 1,
+        "accent_hue": 160.3,
+        "quiet": 0.227
+      },
+      "vs_reference": {
+        "structure": 0.768,
+        "edges_sim": 0.232,
+        "ink_sim": 0.079,
+        "mirrored_closer": false,
+        "accent": 0.309,
+        "hue_gap": 120.7,
+        "surface": 0.762,
+        "structure_far": true,
+        "palette_far": true,
+        "verdict": "NEW"
+      },
+      "keep": [
+        {
+          "id": "one-hue",
+          "kind": "measured",
+          "metric": "accent_hues",
+          "value": 1,
+          "min": null,
+          "max": 1,
+          "ok": true
+        },
+        {
+          "id": "scarce-colour",
+          "kind": "measured",
+          "metric": "accent_share",
+          "value": 0.0225,
+          "min": 0.01,
+          "max": 0.2,
+          "ok": true
+        },
+        {
+          "id": "depth-is-now",
+          "kind": "eye",
+          "question": "Is exactly one thing (two at most) lifted, lit or raised, and is it the current item?",
+          "ok": null,
+          "evidence": null
+        },
+        {
+          "id": "steep-scale",
+          "kind": "eye",
+          "question": "Is the hero text at least 3x the body size, with no more than one size between them in the first viewport?",
+          "ok": null,
+          "evidence": null
+        },
+        {
+          "id": "one-irregular",
+          "kind": "eye",
+          "question": "Is there exactly one shape that breaks the page geometry, and is the rest regular?",
+          "ok": null,
+          "evidence": null
+        },
+        {
+          "id": "air",
+          "kind": "measured",
+          "metric": "quiet",
+          "value": 0.227,
+          "min": 0.2,
+          "max": null,
+          "ok": true
+        }
+      ],
+      "drop": [
+        {
+          "id": "violet-lavender",
+          "ok": null,
+          "evidence": null
+        },
+        {
+          "id": "wave-rail",
+          "ok": null,
+          "evidence": null
+        },
+        {
+          "id": "framed-app",
+          "ok": null,
+          "evidence": null
+        },
+        {
+          "id": "card-mosaic",
+          "ok": null,
+          "evidence": null
+        },
+        {
+          "id": "line-art",
+          "ok": null,
+          "evidence": null
+        },
+        {
+          "id": "soft-geometric-sans",
+          "ok": null,
+          "evidence": null
+        },
+        {
+          "id": "pill-controls",
+          "ok": null,
+          "evidence": null
+        }
+      ],
+      "contrast": [
+        {
+          "text": "--ds-text-primary",
+          "ground": "--ds-bg-app",
+          "ratio": 15.68,
+          "min": 4.5,
+          "must": true,
+          "ok": true
+        },
+        {
+          "text": "--ds-text-primary",
+          "ground": "--ds-bg-surface",
+          "ratio": 15.08,
+          "min": 4.5,
+          "must": true,
+          "ok": true
+        },
+        {
+          "text": "--ds-text-secondary",
+          "ground": "--ds-bg-app",
+          "ratio": 8.72,
+          "min": 4.5,
+          "must": true,
+          "ok": true
+        },
+        {
+          "text": "--ds-text-secondary",
+          "ground": "--ds-bg-surface",
+          "ratio": 8.38,
+          "min": 4.5,
+          "must": true,
+          "ok": true
+        },
+        {
+          "text": "--ds-text-inverse",
+          "ground": "--ds-bg-inverse",
+          "ratio": 16.09,
+          "min": 4.5,
+          "must": true,
+          "ok": true
+        },
+        {
+          "text": "--ds-text-on-accent",
+          "ground": "--ds-bg-accent",
+          "ratio": 10.71,
+          "min": 4.5,
+          "must": true,
+          "ok": true
+        },
+        {
+          "text": "--ds-text-accent",
+          "ground": "--ds-bg-app",
+          "ratio": 11.26,
+          "min": 4.5,
+          "must": false,
+          "ok": true
+        },
+        {
+          "text": "--ds-text-muted",
+          "ground": "--ds-bg-app",
+          "ratio": 5.56,
+          "min": 3.0,
+          "must": false,
+          "ok": true
+        }
+      ],
+      "role_lint": [],
+      "accent": [
+        "#194e37",
+        "#1c5a3f",
+        "#15412d"
+      ],
+      "ground": "#090f0d"
+    },
+    "marquee": {
+      "status": "MEASURED OK, UNJUDGED",
+      "metrics": {
+        "tone": 0.696,
+        "contrast_span": 0.776,
+        "accent_share": 0.0515,
+        "accent_hues": 1,
+        "accent_hue": 85.3,
+        "quiet": 0.505
+      },
+      "vs_reference": {
+        "structure": 0.872,
+        "edges_sim": 0.054,
+        "ink_sim": 0.128,
+        "mirrored_closer": false,
+        "accent": 0.395,
+        "hue_gap": 164.3,
+        "surface": 0.256,
+        "structure_far": true,
+        "palette_far": true,
+        "verdict": "NEW"
+      },
+      "keep": [
+        {
+          "id": "one-hue",
+          "kind": "measured",
+          "metric": "accent_hues",
+          "value": 1,
+          "min": null,
+          "max": 1,
+          "ok": true
+        },
+        {
+          "id": "scarce-colour",
+          "kind": "measured",
+          "metric": "accent_share",
+          "value": 0.0515,
+          "min": 0.01,
+          "max": 0.2,
+          "ok": true
+        },
+        {
+          "id": "depth-is-now",
+          "kind": "eye",
+          "question": "Is exactly one thing (two at most) lifted, lit or raised, and is it the current item?",
+          "ok": null,
+          "evidence": null
+        },
+        {
+          "id": "steep-scale",
+          "kind": "eye",
+          "question": "Is the hero text at least 3x the body size, with no more than one size between them in the first viewport?",
+          "ok": null,
+          "evidence": null
+        },
+        {
+          "id": "one-irregular",
+          "kind": "eye",
+          "question": "Is there exactly one shape that breaks the page geometry, and is the rest regular?",
+          "ok": null,
+          "evidence": null
+        },
+        {
+          "id": "air",
+          "kind": "measured",
+          "metric": "quiet",
+          "value": 0.505,
+          "min": 0.2,
+          "max": null,
+          "ok": true
+        }
+      ],
+      "drop": [
+        {
+          "id": "violet-lavender",
+          "ok": null,
+          "evidence": null
+        },
+        {
+          "id": "wave-rail",
+          "ok": null,
+          "evidence": null
+        },
+        {
+          "id": "framed-app",
+          "ok": null,
+          "evidence": null
+        },
+        {
+          "id": "card-mosaic",
+          "ok": null,
+          "evidence": null
+        },
+        {
+          "id": "line-art",
+          "ok": null,
+          "evidence": null
+        },
+        {
+          "id": "soft-geometric-sans",
+          "ok": null,
+          "evidence": null
+        },
+        {
+          "id": "pill-controls",
+          "ok": null,
+          "evidence": null
+        }
+      ],
+      "contrast": [
+        {
+          "text": "--ds-text-primary",
+          "ground": "--ds-bg-app",
+          "ratio": 13.84,
+          "min": 4.5,
+          "must": true,
+          "ok": true
+        },
+        {
+          "text": "--ds-text-primary",
+          "ground": "--ds-bg-surface",
+          "ratio": 16.88,
+          "min": 4.5,
+          "must": true,
+          "ok": true
+        },
+        {
+          "text": "--ds-text-secondary",
+          "ground": "--ds-bg-app",
+          "ratio": 5.96,
+          "min": 4.5,
+          "must": true,
+          "ok": true
+        },
+        {
+          "text": "--ds-text-secondary",
+          "ground": "--ds-bg-surface",
+          "ratio": 7.27,
+          "min": 4.5,
+          "must": true,
+          "ok": true
+        },
+        {
+          "text": "--ds-text-inverse",
+          "ground": "--ds-bg-inverse",
+          "ratio": 14.63,
+          "min": 4.5,
+          "must": true,
+          "ok": true
+        },
+        {
+          "text": "--ds-text-on-accent",
+          "ground": "--ds-bg-accent",
+          "ratio": 10.2,
+          "min": 4.5,
+          "must": true,
+          "ok": true
+        },
+        {
+          "text": "--ds-text-accent",
+          "ground": "--ds-bg-app",
+          "ratio": 5.8,
+          "min": 4.5,
+          "must": false,
+          "ok": true
+        },
+        {
+          "text": "--ds-text-muted",
+          "ground": "--ds-bg-app",
+          "ratio": 4.59,
+          "min": 3.0,
+          "must": false,
+          "ok": true
+        }
+      ],
+      "role_lint": [],
+      "accent": [
+        "#f7bb0f",
+        "#e2ab0f",
+        "#ffc613"
+      ],
+      "ground": "#e3e1da"
+    }
+  },
+  "pairs": [
+    {
+      "a": "ledger",
+      "b": "observatory",
+      "structure": 0.77,
+      "edges_sim": 0.23,
+      "ink_sim": 0.16,
+      "mirrored_closer": false,
+      "accent": 0.283,
+      "hue_gap": 126.0,
+      "surface": 0.749,
+      "structure_far": true,
+      "palette_far": true,
+      "verdict": "NEW",
+      "distinct": true
+    },
+    {
+      "a": "ledger",
+      "b": "marquee",
+      "structure": 0.798,
+      "edges_sim": 0.202,
+      "ink_sim": 0.049,
+      "mirrored_closer": true,
+      "accent": 0.26,
+      "hue_gap": 51.0,
+      "surface": 0.226,
+      "structure_far": true,
+      "palette_far": true,
+      "verdict": "NEW",
+      "distinct": true
+    },
+    {
+      "a": "observatory",
+      "b": "marquee",
+      "structure": 0.813,
+      "edges_sim": 0.093,
+      "ink_sim": 0.187,
+      "mirrored_closer": false,
+      "accent": 0.39,
+      "hue_gap": 75.0,
+      "surface": 0.536,
+      "structure_far": true,
+      "palette_far": true,
+      "verdict": "NEW",
+      "distinct": true
+    }
+  ],
+  "chosen": null,
+  "ranking": null,
+  "why": null,
+  "judge": null
+}

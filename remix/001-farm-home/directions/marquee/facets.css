@@ -1,0 +1,132 @@
+/* Remix 001-farm-home · direction "marquee": a two-tone poster, half ink, half bone, one hot colour.
+   New facets (palette, depth, shape, type). Density is the farm's roomy.
+   Raw colours live only in this file. */
+
+/* Palette · marquee-saffron — clean-room, from the contract seat (ink / bone / saffron, hue 44).
+   Saffron is a ground for ink, never text on bone (1.4:1); --ds-text-accent is the dark cut for light grounds. */
+[data-palette="marquee-saffron"] {
+  color-scheme: light;
+
+  --ds-bg-canvas: #d9d6cd;
+  --ds-bg-app: #e3e1da;
+  --ds-bg-surface: #f8f7f2;
+  --ds-bg-sunken: #d8d5cb;
+  --ds-bg-hover: #dad7ce;
+  --ds-bg-inverse: #171612;
+  --ds-bg-accent: #f5b90f;
+  --ds-bg-accent-hover: #ffc82e;
+  --ds-bg-accent-soft: #f1e2b3;
+  --ds-bg-accent-subtle: #efe9d3;
+  --ds-bg-success: #2f7d5b;
+  --ds-bg-success-soft: #d3e4da;
+  --ds-bg-danger: #b3261e;
+  --ds-bg-danger-soft: #f0d8d3;
+  --ds-bg-warn-soft: #f1e2b3;
+
+  --ds-text-primary: #171612;
+  --ds-text-secondary: #55524a;
+  --ds-text-muted: #66635a;
+  --ds-text-inverse: #e9e7e0;
+  --ds-text-on-accent: #171612;
+  --ds-text-accent: #6f4e00;
+  --ds-text-success: #1f6547;
+  --ds-text-danger: #a1211a;
+  --ds-text-on-danger: #ffffff;
+  --ds-text-warn: #6f4e00;
+
+  --ds-border-subtle: #d0cdc3;
+  --ds-border-default: #bbb8ad;
+  --ds-border-dashed: #a8a498;
+  --ds-border-focus: #171612;
+
+  --ds-status-online: #2f7d5b;
+  --ds-status-new: #2f7d5b;
+  --ds-status-attention: #f5b90f;
+  --ds-chart-track: #d0cdc3;
+
+  --ds-bg-selected: var(--ds-bg-accent);
+  --ds-text-on-selected: var(--ds-text-on-accent);
+  --ds-bg-highlight: #f5b90f;
+  --ds-text-on-highlight: #171612;
+  --ds-ink: #171612;
+  --ds-promo-cta-bg: #171612;
+  --ds-promo-cta-fg: #e9e7e0;
+
+  --ds-light: rgba(255, 255, 255, 0.9);
+  --ds-shade: rgba(23, 22, 18, 0.55);
+  --ds-glass: #f8f7f2;
+
+  /* New roles: the second voice on the ink panel */
+  --ds-text-inverse-secondary: #a8a59b;
+  --ds-border-inverse: #6b685d;
+  --ds-bg-inverse-hover: #26241d;
+  --ds-border-focus-inverse: #f5b90f;
+}
+
+/* Depth · marquee-one-lift — flat hairlines everywhere; --ds-shadow-3 is the single real lift,
+   reserved for the current item. Every other level is the flat facet's hairline. */
+[data-depth="marquee-one-lift"] {
+  --hairline: 0 0 0 1px var(--ds-border-default);
+
+  --ds-shadow-0: var(--hairline);
+  --ds-shadow-1: var(--hairline);
+  --ds-shadow-2: var(--hairline);
+  --ds-shadow-3:
+    inset 0 1px 0 var(--ds-light),
+    0 1px 2px color-mix(in srgb, var(--ds-shade) 30%, transparent),
+    0 26px 44px -20px color-mix(in srgb, var(--ds-shade) 85%, transparent);
+  --ds-shadow-frame: var(--hairline);
+  --ds-shadow-accent: none;
+  --ds-filter-1: none;
+  --ds-filter-2: none;
+
+  --ds-shadow-inset: inset 0 0 0 1px var(--ds-border-default);
+  --ds-shadow-inset-sm: inset 0 0 0 1px var(--ds-border-default);
+  --ds-shadow-control: var(--hairline);
+  --ds-shadow-tile: var(--hairline);
+  --ds-shadow-selected: none;
+  --ds-track-size: 4px;
+
+  --ds-rail-fill: var(--ds-bg-inverse);
+  --ds-rail-fg: var(--ds-text-inverse);
+  --ds-rail-active-bg: var(--ds-bg-accent);
+  --ds-rail-active-fg: var(--ds-text-on-accent);
+  --ds-rail-active-shadow: none;
+  --ds-rail-filter: none;
+
+  /* New role: the hairline on the ink panel */
+  --ds-shadow-control-inverse: inset 0 0 0 1px var(--ds-border-inverse);
+}
+
+/* Shape · marquee-quarter — square blocks; each block may round exactly one corner, and that
+   corner is a large quarter-round (top right, the way the bloom leans). No pills, no soft corners:
+   every scale radius is zero, so a farm component under this facet is square. */
+[data-shape="marquee-quarter"] {
+  --ds-radius-xs: 0px;
+  --ds-radius-sm: 0px;
+  --ds-radius-md: 0px;
+  --ds-radius-lg: 0px;
+  --ds-radius-xl: 0px;
+  --ds-radius-2xl: 0px;
+
+  /* New roles. A block lower than the quarter gets a full quarter-circle end (the browser
+     scales the radius to the block's height); a taller block keeps a straight run below it. */
+  --ds-radius-quarter: 6.5rem;
+  --ds-corner-block: 0 var(--ds-radius-quarter) 0 0;
+  --ds-corner-badge: 0 100% 0 0;
+}
+
+/* Type · marquee-din — condensed grotesque from the system: Bahnschrift's width axis
+   (75 display, 87.5 text). Fallbacks are narrow faces first, then the platform sans. */
+[data-type="marquee-din"] {
+  --ds-font-sans: Bahnschrift, "DIN Alternate", "DIN Condensed", "Roboto Condensed", "Arial Narrow",
+    "Helvetica Neue", Arial, sans-serif;
+  --ds-font-display: var(--ds-font-sans);
+
+  /* New roles: width, the poster size and its setting */
+  --ds-font-stretch-display: 75%;
+  --ds-font-stretch-text: 87.5%;
+  --ds-weight-display: 600;
+  --ds-text-hero: clamp(2.5rem, 15.5cqi, 6.5rem); /* cqi: a share of the hero panel's width */
+  --ds-leading-hero: 1; /* below 1 the descenders of one line meet the ascenders of the next */
+}

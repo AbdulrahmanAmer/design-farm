@@ -41,6 +41,7 @@ reference image ──► measure (tools/palette.py) ──► facets ──► 
 | `node tools/curve.mjs rail \| at-x \| at-y` | Solves cubic-Bézier geometry: where a silhouette reaches an x or y, and the content inset that clears a curve by N px. |
 | `node tools/shoot.mjs [--recipe] [--page] [--width] [--remix N]` | Screenshot matrix of pages × recipes × viewports into `shots/`. Needs `npm i -D playwright && npx playwright install chromium`. |
 | `node tools/export-css.mjs [--fonts] [--dark <palette>] [--strip] [--out f]` | Flattens every facet into one CSS file for consumers that can't import the farm (static HTML, other stacks). `--dark` adds no-JS dark mode from `prefers-color-scheme` / `[data-theme="dark"]`. First consumer: Nightshift's `docs/design/system-diagram.theme.css`. |
+| `python -I tools/remix.py init \| fingerprint \| distance \| check \| sheet \| calibrate` | Remix mode ([remix.md](remix.md)): fingerprints an image (accent share, hue families, quiet ground), measures structure and palette distance between two images, and gates a remix run (`NEW` / `RESKIN` / `PALETTE-LIFT` / `COPY`). Pillow only. |
 | `tools/snippets/frame-viewport.js` | Renders the page in a 1440px iframe scaled to the pane, for narrow preview panes. |
 | `tools/snippets/measure.js` | `measure(".selector")` prints boxes, pitch and gaps, to check spacing against the math. |
 | Playground **Mixer** | Remix facets live, try presets, shuffle, and copy the recipe JSON. |

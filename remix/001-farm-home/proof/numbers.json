@@ -1,0 +1,629 @@
+{
+  "remix": "001-farm-home",
+  "reference": "001-planify-dashboard",
+  "thresholds": {
+    "structure": 0.6,
+    "accent": 0.12,
+    "hue": 30.0,
+    "surface": 0.08
+  },
+  "reference_metrics": {
+    "tone": 0.921,
+    "contrast_span": 0.385,
+    "accent_share": 0.0699,
+    "accent_hues": 1,
+    "accent_hue": 281.0,
+    "quiet": 0.201
+  },
+  "reference_accent": [
+    "#726ef1",
+    "#6c67ee",
+    "#7a76ec"
+  ],
+  "directions": {
+    "ledger": {
+      "status": "PASS",
+      "metrics": {
+        "tone": 0.919,
+        "contrast_span": 0.215,
+        "accent_share": 0.028,
+        "accent_hues": 1,
+        "accent_hue": 34.3,
+        "quiet": 0.43
+      },
+      "vs_reference": {
+        "structure": 0.933,
+        "edges_sim": 0.067,
+        "ink_sim": -0.222,
+        "mirrored_closer": false,
+        "accent": 0.294,
+        "hue_gap": 113.3,
+        "surface": 0.067,
+        "structure_far": true,
+        "palette_far": true,
+        "verdict": "NEW"
+      },
+      "keep": [
+        {
+          "id": "one-hue",
+          "kind": "measured",
+          "metric": "accent_hues",
+          "value": 1,
+          "min": null,
+          "max": 1,
+          "ok": true
+        },
+        {
+          "id": "scarce-colour",
+          "kind": "measured",
+          "metric": "accent_share",
+          "value": 0.028,
+          "min": 0.01,
+          "max": 0.2,
+          "ok": true
+        },
+        {
+          "id": "depth-is-now",
+          "kind": "eye",
+          "question": "Is exactly one thing (two at most) lifted, lit or raised, and is it the current item?",
+          "ok": true,
+          "evidence": "Only the \"No. 004 / Last entry\" slip casts a shadow; it lies across two rules of the table. Everything else is rules on paper."
+        },
+        {
+          "id": "steep-scale",
+          "kind": "eye",
+          "question": "Is the hero text at least 3x the body size, with no more than one size between them in the first viewport?",
+          "ok": true,
+          "evidence": "Hero \"Four references in, 1,980 looks out.\" at 84 px against 16 px body (builder figure, 5.2x); one size between (26 px slip title, table figures)."
+        },
+        {
+          "id": "one-irregular",
+          "kind": "eye",
+          "question": "Is there exactly one shape that breaks the page geometry, and is the rest regular?",
+          "ok": true,
+          "evidence": "The hand-drawn vermilion ring around \"1,980 looks\" is the only non-rectilinear mark on a page of rules and columns."
+        },
+        {
+          "id": "air",
+          "kind": "measured",
+          "metric": "quiet",
+          "value": 0.43,
+          "min": 0.2,
+          "max": null,
+          "ok": true
+        }
+      ],
+      "drop": [
+        {
+          "id": "violet-lavender",
+          "ok": true,
+          "evidence": "Vermilion on warm paper; measured hue gap 113 degrees."
+        },
+        {
+          "id": "wave-rail",
+          "ok": true,
+          "evidence": "No rail, no navigation column."
+        },
+        {
+          "id": "framed-app",
+          "ok": true,
+          "evidence": "The page is the paper; no window on a canvas."
+        },
+        {
+          "id": "card-mosaic",
+          "ok": true,
+          "evidence": "One column, a ruled table and one slip. No cards."
+        },
+        {
+          "id": "line-art",
+          "ok": true,
+          "evidence": "No illustration; the ring is an annotation mark."
+        },
+        {
+          "id": "soft-geometric-sans",
+          "ok": true,
+          "evidence": "Serif throughout."
+        },
+        {
+          "id": "pill-controls",
+          "ok": true,
+          "evidence": "Square button, underlined text links."
+        }
+      ],
+      "contrast": [
+        {
+          "text": "--ds-text-primary",
+          "ground": "--ds-bg-app",
+          "ratio": 14.51,
+          "min": 4.5,
+          "must": true,
+          "ok": true
+        },
+        {
+          "text": "--ds-text-primary",
+          "ground": "--ds-bg-surface",
+          "ratio": 16.08,
+          "min": 4.5,
+          "must": true,
+          "ok": true
+        },
+        {
+          "text": "--ds-text-secondary",
+          "ground": "--ds-bg-app",
+          "ratio": 6.6,
+          "min": 4.5,
+          "must": true,
+          "ok": true
+        },
+        {
+          "text": "--ds-text-secondary",
+          "ground": "--ds-bg-surface",
+          "ratio": 7.31,
+          "min": 4.5,
+          "must": true,
+          "ok": true
+        },
+        {
+          "text": "--ds-text-inverse",
+          "ground": "--ds-bg-inverse",
+          "ratio": 16.08,
+          "min": 4.5,
+          "must": true,
+          "ok": true
+        },
+        {
+          "text": "--ds-text-on-accent",
+          "ground": "--ds-bg-accent",
+          "ratio": 5.08,
+          "min": 4.5,
+          "must": true,
+          "ok": true
+        },
+        {
+          "text": "--ds-text-accent",
+          "ground": "--ds-bg-app",
+          "ratio": 5.48,
+          "min": 4.5,
+          "must": false,
+          "ok": true
+        },
+        {
+          "text": "--ds-text-muted",
+          "ground": "--ds-bg-app",
+          "ratio": 3.33,
+          "min": 3.0,
+          "must": false,
+          "ok": true
+        }
+      ],
+      "role_lint": [],
+      "accent": [
+        "#c33113",
+        "#c84327",
+        "#c5391c"
+      ],
+      "ground": "#f2ebde"
+    },
+    "observatory": {
+      "status": "PASS",
+      "metrics": {
+        "tone": 0.192,
+        "contrast_span": 0.23,
+        "accent_share": 0.0225,
+        "accent_hues": 1,
+        "accent_hue": 160.3,
+        "quiet": 0.227
+      },
+      "vs_reference": {
+        "structure": 0.768,
+        "edges_sim": 0.232,
+        "ink_sim": 0.079,
+        "mirrored_closer": false,
+        "accent": 0.309,
+        "hue_gap": 120.7,
+        "surface": 0.762,
+        "structure_far": true,
+        "palette_far": true,
+        "verdict": "NEW"
+      },
+      "keep": [
+        {
+          "id": "one-hue",
+          "kind": "measured",
+          "metric": "accent_hues",
+          "value": 1,
+          "min": null,
+          "max": 1,
+          "ok": true
+        },
+        {
+          "id": "scarce-colour",
+          "kind": "measured",
+          "metric": "accent_share",
+          "value": 0.0225,
+          "min": 0.01,
+          "max": 0.2,
+          "ok": true
+        },
+        {
+          "id": "depth-is-now",
+          "kind": "eye",
+          "question": "Is exactly one thing (two at most) lifted, lit or raised, and is it the current item?",
+          "ok": true,
+          "evidence": "Only the 004 station in the harvest log has a lit border and glow; the other three stations and all bands are hairlines."
+        },
+        {
+          "id": "steep-scale",
+          "kind": "eye",
+          "question": "Is the hero text at least 3x the body size, with no more than one size between them in the first viewport?",
+          "ok": true,
+          "evidence": "Hero sentence about 56 px against 13 px labels (over 4x); the axis counts (about 20 px) are the one size between."
+        },
+        {
+          "id": "one-irregular",
+          "kind": "eye",
+          "question": "Is there exactly one shape that breaks the page geometry, and is the rest regular?",
+          "ok": true,
+          "evidence": "The tilted field of 1,980 points hangs over the hero rule; every other element sits in full-width bands."
+        },
+        {
+          "id": "air",
+          "kind": "measured",
+          "metric": "quiet",
+          "value": 0.227,
+          "min": 0.2,
+          "max": null,
+          "ok": true
+        }
+      ],
+      "drop": [
+        {
+          "id": "violet-lavender",
+          "ok": true,
+          "evidence": "Phosphor green on green-black; measured hue gap 121 degrees."
+        },
+        {
+          "id": "wave-rail",
+          "ok": true,
+          "evidence": "No rail."
+        },
+        {
+          "id": "framed-app",
+          "ok": true,
+          "evidence": "Edge-to-edge bands, no window."
+        },
+        {
+          "id": "card-mosaic",
+          "ok": true,
+          "evidence": "Bands and a four-station strip; one outlined station is the \"now\" marker, not a card grid."
+        },
+        {
+          "id": "line-art",
+          "ok": true,
+          "evidence": "The point field is a plot of the data (one point per look), not an illustration."
+        },
+        {
+          "id": "soft-geometric-sans",
+          "ok": true,
+          "evidence": "Monospace throughout."
+        },
+        {
+          "id": "pill-controls",
+          "ok": true,
+          "evidence": "Square buttons, square markers."
+        }
+      ],
+      "contrast": [
+        {
+          "text": "--ds-text-primary",
+          "ground": "--ds-bg-app",
+          "ratio": 15.68,
+          "min": 4.5,
+          "must": true,
+          "ok": true
+        },
+        {
+          "text": "--ds-text-primary",
+          "ground": "--ds-bg-surface",
+          "ratio": 15.08,
+          "min": 4.5,
+          "must": true,
+          "ok": true
+        },
+        {
+          "text": "--ds-text-secondary",
+          "ground": "--ds-bg-app",
+          "ratio": 8.72,
+          "min": 4.5,
+          "must": true,
+          "ok": true
+        },
+        {
+          "text": "--ds-text-secondary",
+          "ground": "--ds-bg-surface",
+          "ratio": 8.38,
+          "min": 4.5,
+          "must": true,
+          "ok": true
+        },
+        {
+          "text": "--ds-text-inverse",
+          "ground": "--ds-bg-inverse",
+          "ratio": 16.09,
+          "min": 4.5,
+          "must": true,
+          "ok": true
+        },
+        {
+          "text": "--ds-text-on-accent",
+          "ground": "--ds-bg-accent",
+          "ratio": 10.71,
+          "min": 4.5,
+          "must": true,
+          "ok": true
+        },
+        {
+          "text": "--ds-text-accent",
+          "ground": "--ds-bg-app",
+          "ratio": 11.26,
+          "min": 4.5,
+          "must": false,
+          "ok": true
+        },
+        {
+          "text": "--ds-text-muted",
+          "ground": "--ds-bg-app",
+          "ratio": 5.56,
+          "min": 3.0,
+          "must": false,
+          "ok": true
+        }
+      ],
+      "role_lint": [],
+      "accent": [
+        "#194e37",
+        "#1c5a3f",
+        "#15412d"
+      ],
+      "ground": "#090f0d"
+    },
+    "marquee": {
+      "status": "PASS",
+      "metrics": {
+        "tone": 0.689,
+        "contrast_span": 0.776,
+        "accent_share": 0.0577,
+        "accent_hues": 1,
+        "accent_hue": 85.3,
+        "quiet": 0.477
+      },
+      "vs_reference": {
+        "structure": 0.868,
+        "edges_sim": 0.015,
+        "ink_sim": 0.132,
+        "mirrored_closer": false,
+        "accent": 0.396,
+        "hue_gap": 164.3,
+        "surface": 0.263,
+        "structure_far": true,
+        "palette_far": true,
+        "verdict": "NEW"
+      },
+      "keep": [
+        {
+          "id": "one-hue",
+          "kind": "measured",
+          "metric": "accent_hues",
+          "value": 1,
+          "min": null,
+          "max": 1,
+          "ok": true
+        },
+        {
+          "id": "scarce-colour",
+          "kind": "measured",
+          "metric": "accent_share",
+          "value": 0.0577,
+          "min": 0.01,
+          "max": 0.2,
+          "ok": true
+        },
+        {
+          "id": "depth-is-now",
+          "kind": "eye",
+          "question": "Is exactly one thing (two at most) lifted, lit or raised, and is it the current item?",
+          "ok": true,
+          "evidence": "Only the 004 \"Came in last\" block is lifted (lighter surface, shadow); 003 to 001 are outlines on the field."
+        },
+        {
+          "id": "steep-scale",
+          "kind": "eye",
+          "question": "Is the hero text at least 3x the body size, with no more than one size between them in the first viewport?",
+          "ok": true,
+          "evidence": "Hero 59 px against 16 px body after round 2 (builder figure, 3.7x); one size between (24 px block title and totals)."
+        },
+        {
+          "id": "one-irregular",
+          "kind": "eye",
+          "question": "Is there exactly one shape that breaks the page geometry, and is the rest regular?",
+          "ok": true,
+          "evidence": "The saffron bloom on the ink panel is the only free-form shape; rows, buttons and panel edge are straight with one repeated quarter-round corner."
+        },
+        {
+          "id": "air",
+          "kind": "measured",
+          "metric": "quiet",
+          "value": 0.477,
+          "min": 0.2,
+          "max": null,
+          "ok": true
+        }
+      ],
+      "drop": [
+        {
+          "id": "violet-lavender",
+          "ok": true,
+          "evidence": "Saffron on ink and bone; measured hue gap 164 degrees."
+        },
+        {
+          "id": "wave-rail",
+          "ok": true,
+          "evidence": "The ink panel is a straight split and holds the hero, not navigation. The bloom is organic but is not a rail."
+        },
+        {
+          "id": "framed-app",
+          "ok": true,
+          "evidence": "Two full-bleed fields."
+        },
+        {
+          "id": "card-mosaic",
+          "ok": true,
+          "evidence": "One stacked list of four rows."
+        },
+        {
+          "id": "line-art",
+          "ok": true,
+          "evidence": "The bloom is a filled glyph with dotted axes, no drawn objects. Closest call of the run: it is the one decorative figure on the three pages."
+        },
+        {
+          "id": "soft-geometric-sans",
+          "ok": true,
+          "evidence": "Condensed DIN-style grotesque (Bahnschrift), bold."
+        },
+        {
+          "id": "pill-controls",
+          "ok": true,
+          "evidence": "Round 2: square blocks with one quarter-round corner; no capsule, no disc."
+        }
+      ],
+      "contrast": [
+        {
+          "text": "--ds-text-primary",
+          "ground": "--ds-bg-app",
+          "ratio": 13.84,
+          "min": 4.5,
+          "must": true,
+          "ok": true
+        },
+        {
+          "text": "--ds-text-primary",
+          "ground": "--ds-bg-surface",
+          "ratio": 16.88,
+          "min": 4.5,
+          "must": true,
+          "ok": true
+        },
+        {
+          "text": "--ds-text-secondary",
+          "ground": "--ds-bg-app",
+          "ratio": 5.96,
+          "min": 4.5,
+          "must": true,
+          "ok": true
+        },
+        {
+          "text": "--ds-text-secondary",
+          "ground": "--ds-bg-surface",
+          "ratio": 7.27,
+          "min": 4.5,
+          "must": true,
+          "ok": true
+        },
+        {
+          "text": "--ds-text-inverse",
+          "ground": "--ds-bg-inverse",
+          "ratio": 14.63,
+          "min": 4.5,
+          "must": true,
+          "ok": true
+        },
+        {
+          "text": "--ds-text-on-accent",
+          "ground": "--ds-bg-accent",
+          "ratio": 10.2,
+          "min": 4.5,
+          "must": true,
+          "ok": true
+        },
+        {
+          "text": "--ds-text-accent",
+          "ground": "--ds-bg-app",
+          "ratio": 5.8,
+          "min": 4.5,
+          "must": false,
+          "ok": true
+        },
+        {
+          "text": "--ds-text-muted",
+          "ground": "--ds-bg-app",
+          "ratio": 4.59,
+          "min": 3.0,
+          "must": false,
+          "ok": true
+        }
+      ],
+      "role_lint": [],
+      "accent": [
+        "#f6ba10",
+        "#816411",
+        "#ffc60f"
+      ],
+      "ground": "#e3e1da"
+    }
+  },
+  "pairs": [
+    {
+      "a": "ledger",
+      "b": "observatory",
+      "structure": 0.77,
+      "edges_sim": 0.23,
+      "ink_sim": 0.16,
+      "mirrored_closer": false,
+      "accent": 0.283,
+      "hue_gap": 126.0,
+      "surface": 0.749,
+      "structure_far": true,
+      "palette_far": true,
+      "verdict": "NEW",
+      "distinct": true
+    },
+    {
+      "a": "ledger",
+      "b": "marquee",
+      "structure": 0.852,
+      "edges_sim": 0.148,
+      "ink_sim": 0.069,
+      "mirrored_closer": true,
+      "accent": 0.261,
+      "hue_gap": 51.0,
+      "surface": 0.232,
+      "structure_far": true,
+      "palette_far": true,
+      "verdict": "NEW",
+      "distinct": true
+    },
+    {
+      "a": "observatory",
+      "b": "marquee",
+      "structure": 0.744,
+      "edges_sim": 0.256,
+      "ink_sim": 0.084,
+      "mirrored_closer": true,
+      "accent": 0.392,
+      "hue_gap": 75.0,
+      "surface": 0.529,
+      "structure_far": true,
+      "palette_far": true,
+      "verdict": "NEW",
+      "distinct": true
+    }
+  ],
+  "chosen": "ledger",
+  "ranking": [
+    "ledger",
+    "observatory",
+    "marquee"
+  ],
+  "why": "Ledger keeps all six principles most plainly (one vermilion at 2.8 % of the pixels, one lifted slip, an 84 px sentence over 16 px text, one pen ring on a ruled page) and is the furthest from the reference in structure (0.933). Observatory is the showpiece, its hero is the data itself (1,980 points), but it is the densest of the three (quiet 0.227 against a 0.20 line). Marquee needed a second round and its bloom says the least. All three pass and all three are kept; if the aim is to impress first, take observatory.",
+  "judge": "design-remix worker session (Fable): wrote the contract, built none of the pages. A separate reviewer answers the same questions independently."
+}

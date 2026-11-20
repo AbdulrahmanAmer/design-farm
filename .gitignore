@@ -2,6 +2,7 @@ node_modules/
 dist/
 shots/
 *.log
+__pycache__/
 .claude/settings.local.json
 
 # Reference images are other people's work: kept locally, never committed. notes.md is committed.
@@ -10,3 +11,7 @@ refs/*/*.jpg
 refs/*/*.jpeg
 refs/*/*.webp
 refs/*/*.gif
+
+# Remix: a sheet that shows the reference beside our directions stays local for the same reason.
+remix/*/proof/*.local.png
+remix/*/reference.*

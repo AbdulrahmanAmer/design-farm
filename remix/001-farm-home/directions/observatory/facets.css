@@ -1,0 +1,114 @@
+/* Remix 001-farm-home · direction "observatory" — a night instrument.
+   New facets, written from the inspiration contract (clean room). Raw colours live only here. */
+
+/* Palette · observatory-night — green-black ground, one phosphor green (hue 154), soft green-white ink.
+   The ground keeps a very low chroma so the accent is the only saturated thing on the plane. */
+[data-palette="observatory-night"] {
+  color-scheme: dark;
+
+  --ds-bg-canvas: #080d0b;
+  --ds-bg-app: #0b110e;
+  --ds-bg-surface: #0f1613;
+  --ds-bg-sunken: #050807;
+  --ds-bg-hover: #131c18;
+  --ds-bg-inverse: #e2ebe6;
+  --ds-bg-accent: #3ddc97;
+  --ds-bg-accent-hover: #6be8b3;
+  --ds-bg-accent-soft: #12291f;
+  --ds-bg-accent-subtle: #0c1812;
+  --ds-bg-success: #3ddc97;
+  --ds-bg-success-soft: #11261b;
+  --ds-bg-danger: #e5484d;
+  --ds-bg-danger-soft: #2b1214;
+  --ds-bg-warn-soft: #2a2110;
+
+  --ds-text-primary: #e2ebe6;
+  --ds-text-secondary: #a3b3ab;
+  --ds-text-muted: #7f8e86;
+  --ds-text-inverse: #080d0b;
+  --ds-text-on-accent: #03140c;
+  --ds-text-accent: #45e09c;
+  --ds-text-success: #5bd08f;
+  --ds-text-danger: #ff7b7f;
+  --ds-text-on-danger: #1a0506;
+  --ds-text-warn: #e0b252;
+
+  --ds-border-subtle: #17201c;
+  --ds-border-default: #25322c;
+  --ds-border-dashed: #2f5545;
+  --ds-border-focus: #3ddc97;
+
+  --ds-status-online: #3ddc97;
+  --ds-status-new: #45e09c;
+  --ds-status-attention: #e0b252;
+  --ds-chart-track: #2a3832;
+
+  --ds-bg-selected: var(--ds-bg-accent);
+  --ds-text-on-selected: var(--ds-text-on-accent);
+  --ds-bg-highlight: #c9f5e0;
+  --ds-text-on-highlight: #03140c;
+  --ds-ink: #e2ebe6;
+  --ds-promo-cta-bg: #e2ebe6;
+  --ds-promo-cta-fg: #080d0b;
+
+  --ds-light: rgba(160, 255, 214, 0.1);
+  --ds-shade: rgba(0, 0, 0, 0.6);
+  --ds-glass: #0f1613;
+}
+
+/* Depth · observatory-glow — everything is a hairline; the one accent shadow is a phosphor glow,
+   spent on the current reading only. */
+[data-depth="observatory-glow"] {
+  --hairline: 0 0 0 1px var(--ds-border-default);
+  --glow:
+    0 0 0 1px var(--ds-bg-accent),
+    0 0 26px -2px color-mix(in srgb, var(--ds-bg-accent) 46%, transparent),
+    inset 0 0 22px -10px color-mix(in srgb, var(--ds-bg-accent) 50%, transparent);
+
+  --ds-shadow-0: var(--hairline);
+  --ds-shadow-1: var(--hairline);
+  --ds-shadow-2: var(--hairline);
+  --ds-shadow-3: 0 0 0 1px var(--ds-text-muted);
+  --ds-shadow-frame: var(--hairline);
+  --ds-shadow-accent: var(--glow);
+  --ds-filter-1: none;
+  --ds-filter-2: none;
+
+  --ds-shadow-inset: inset 0 0 0 1px var(--ds-border-default);
+  --ds-shadow-inset-sm: inset 0 0 0 1px var(--ds-border-default);
+  --ds-shadow-control: inset 0 0 0 1px var(--ds-text-muted);
+  --ds-shadow-tile: var(--hairline);
+  --ds-shadow-selected: var(--glow);
+  --ds-track-size: 4px;
+
+  --ds-rail-fill: var(--ds-bg-app);
+  --ds-rail-fg: var(--ds-text-secondary);
+  --ds-rail-active-bg: var(--ds-bg-accent-subtle);
+  --ds-rail-active-fg: var(--ds-text-accent);
+  --ds-rail-active-shadow: var(--glow);
+  --ds-rail-filter: none;
+
+  /* New role: the lit text of the current reading. */
+  --ds-glow-text: 0 0 14px color-mix(in srgb, var(--ds-bg-accent) 60%, transparent);
+}
+
+/* Shape · observatory-square — instrument corners: square, with a 2px ease on controls. */
+[data-shape="observatory-square"] {
+  --ds-radius-xs: 0px;
+  --ds-radius-sm: 1px;
+  --ds-radius-md: 2px;
+  --ds-radius-lg: 2px;
+  --ds-radius-xl: 3px;
+  --ds-radius-2xl: 4px;
+}
+
+/* Type · observatory-mono — one monospace voice, system stack, no webfont. */
+[data-type="observatory-mono"] {
+  --ds-font-sans: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, "SF Mono", Menlo,
+    "DejaVu Sans Mono", "Liberation Mono", monospace;
+  --ds-font-display: var(--ds-font-sans);
+
+  /* New roles: the hero sentence, four times the body size (three times on a phone). */
+  --ds-text-hero: 3.5rem;
+  --ds-text-hero-narrow: 2.625rem;
+}

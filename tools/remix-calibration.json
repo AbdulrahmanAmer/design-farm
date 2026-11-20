@@ -1,0 +1,203 @@
+[
+ {
+  "name": "001 vs itself, 60% size",
+  "a": "refs/001-planify-dashboard/reference.webp",
+  "b": {
+   "of": "refs/001-planify-dashboard/reference.webp",
+   "variant": "small"
+  },
+  "expect": "COPY"
+ },
+ {
+  "name": "001 vs itself, cropped 3% (shifted)",
+  "a": "refs/001-planify-dashboard/reference.webp",
+  "b": {
+   "of": "refs/001-planify-dashboard/reference.webp",
+   "variant": "cropshift"
+  },
+  "expect": "COPY"
+ },
+ {
+  "name": "001 vs itself, mirrored",
+  "a": "refs/001-planify-dashboard/reference.webp",
+  "b": {
+   "of": "refs/001-planify-dashboard/reference.webp",
+   "variant": "mirror"
+  },
+  "expect": "COPY"
+ },
+ {
+  "name": "001 vs itself, hue turned 60",
+  "a": "refs/001-planify-dashboard/reference.webp",
+  "b": {
+   "of": "refs/001-planify-dashboard/reference.webp",
+   "variant": "hue60"
+  },
+  "expect": "RESKIN"
+ },
+ {
+  "name": "001 vs itself, hue turned 150",
+  "a": "refs/001-planify-dashboard/reference.webp",
+  "b": {
+   "of": "refs/001-planify-dashboard/reference.webp",
+   "variant": "hue150"
+  },
+  "expect": "RESKIN"
+ },
+ {
+  "name": "001 vs itself, hue turned 150 and mirrored",
+  "a": "refs/001-planify-dashboard/reference.webp",
+  "b": {
+   "of": "refs/001-planify-dashboard/reference.webp",
+   "variant": "hue150-mirror"
+  },
+  "expect": "RESKIN"
+ },
+ {
+  "name": "001 vs itself, inverted (dark)",
+  "a": "refs/001-planify-dashboard/reference.webp",
+  "b": {
+   "of": "refs/001-planify-dashboard/reference.webp",
+   "variant": "invert"
+  },
+  "expect": "RESKIN"
+ },
+ {
+  "name": "001 vs the farm's faithful rebuild (playground dashboard, 1360x900)",
+  "a": "refs/001-planify-dashboard/reference.webp",
+  "b": "refs/001-planify-dashboard/rebuild-1360.png",
+  "expect": [
+   "COPY",
+   "RESKIN"
+  ]
+ },
+ {
+  "name": "003 home: nocturne vs daybreak",
+  "a": "refs/003-lens-glass/frame-home-nocturne.png",
+  "b": "refs/003-lens-glass/frame-home-daybreak.png",
+  "expect": [
+   "RESKIN",
+   "COPY"
+  ]
+ },
+ {
+  "name": "003 home: nocturne vs tide",
+  "a": "refs/003-lens-glass/frame-home-nocturne.png",
+  "b": "refs/003-lens-glass/frame-home-tide.png",
+  "expect": "RESKIN"
+ },
+ {
+  "name": "003 home: nocturne vs ember",
+  "a": "refs/003-lens-glass/frame-home-nocturne.png",
+  "b": "refs/003-lens-glass/frame-home-ember.png",
+  "expect": "RESKIN"
+ },
+ {
+  "name": "004 home: ink vs porcelain",
+  "a": "refs/004-quiet-glass/frame-1-ink-home.png",
+  "b": "refs/004-quiet-glass/frame-4-porcelain-home.png",
+  "expect": "RESKIN"
+ },
+ {
+  "name": "004 home: ink vs ember",
+  "a": "refs/004-quiet-glass/frame-1-ink-home.png",
+  "b": "refs/004-quiet-glass/frame-5-ember-home.png",
+  "expect": "RESKIN"
+ },
+ {
+  "name": "004 home: ink vs celadon",
+  "a": "refs/004-quiet-glass/frame-1-ink-home.png",
+  "b": "refs/004-quiet-glass/frame-6-celadon-home.png",
+  "expect": "RESKIN"
+ },
+ {
+  "name": "016 queue: dark vs light",
+  "a": "refs/016-nightshift-app/queue-dark.png",
+  "b": "refs/016-nightshift-app/queue-light.png",
+  "expect": [
+   "COPY",
+   "RESKIN"
+  ]
+ },
+ {
+  "name": "003 nocturne: home vs devices (same paint, other screen)",
+  "a": "refs/003-lens-glass/frame-home-nocturne.png",
+  "b": "refs/003-lens-glass/frame-devices-nocturne.png",
+  "expect": [
+   "PALETTE-LIFT",
+   "COPY"
+  ]
+ },
+ {
+  "name": "004 ink: home vs devices (same paint, other screen)",
+  "a": "refs/004-quiet-glass/frame-1-ink-home.png",
+  "b": "refs/004-quiet-glass/frame-2-ink-devices.png",
+  "expect": [
+   "PALETTE-LIFT",
+   "COPY"
+  ]
+ },
+ {
+  "name": "016 dark: queue vs results (same paint, other screen)",
+  "a": "refs/016-nightshift-app/queue-dark.png",
+  "b": "refs/016-nightshift-app/results-dark.png",
+  "expect": [
+   "PALETTE-LIFT",
+   "COPY"
+  ]
+ },
+ {
+  "name": "001 vs 002 soft widgets",
+  "a": "refs/001-planify-dashboard/reference.webp",
+  "b": "refs/002-soft-widgets/reference.png",
+  "expect": "NEW"
+ },
+ {
+  "name": "001 vs 003 home nocturne",
+  "a": "refs/001-planify-dashboard/reference.webp",
+  "b": "refs/003-lens-glass/frame-home-nocturne.png",
+  "expect": "NEW"
+ },
+ {
+  "name": "001 vs 004 home porcelain",
+  "a": "refs/001-planify-dashboard/reference.webp",
+  "b": "refs/004-quiet-glass/frame-4-porcelain-home.png",
+  "expect": "NEW"
+ },
+ {
+  "name": "001 vs 008 carbon status",
+  "a": "refs/001-planify-dashboard/reference.webp",
+  "b": "refs/008-carbon-status/reference.png",
+  "expect": "INFO"
+ },
+ {
+  "name": "001 vs 012 stripe api reference",
+  "a": "refs/001-planify-dashboard/reference.webp",
+  "b": "refs/012-stripe-api-reference/reference.png",
+  "expect": "INFO"
+ },
+ {
+  "name": "001 vs 013 workflow node cards",
+  "a": "refs/001-planify-dashboard/reference.webp",
+  "b": "refs/013-workflow-node-cards/reference.png",
+  "expect": "INFO"
+ },
+ {
+  "name": "001 vs 016 queue dark",
+  "a": "refs/001-planify-dashboard/reference.webp",
+  "b": "refs/016-nightshift-app/queue-dark.png",
+  "expect": "INFO"
+ },
+ {
+  "name": "002 vs 012 stripe api reference",
+  "a": "refs/002-soft-widgets/reference.png",
+  "b": "refs/012-stripe-api-reference/reference.png",
+  "expect": "INFO"
+ },
+ {
+  "name": "003 home nocturne vs 004 home ink (same screen, two languages)",
+  "a": "refs/003-lens-glass/frame-home-nocturne.png",
+  "b": "refs/004-quiet-glass/frame-1-ink-home.png",
+  "expect": "INFO"
+ }
+]

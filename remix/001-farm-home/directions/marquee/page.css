@@ -1,0 +1,326 @@
+/* Farm home · direction "marquee". Reads --ds-* roles only.
+   System: one seam, two grounds. Four type sizes: hero, one mid size, body 16, small 14.
+   One margin (space-10) on every outer edge; the phone layout is the base, the split starts at 64rem. */
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+.ds-page {
+  --mid: var(--ds-text-xl);
+  margin: 0;
+  background: var(--ds-bg-app);
+  color: var(--ds-text-primary);
+  font-family: var(--ds-font-sans);
+  font-stretch: var(--ds-font-stretch-text);
+  font-size: var(--ds-text-lg);
+  font-weight: var(--ds-weight-regular);
+  line-height: var(--ds-leading-snug);
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Reset at zero specificity, so every block below can set its own spacing. */
+:where(.ds-page) :where(h1, h2, h3, p, ol, dl, dd) { margin: 0; padding: 0; }
+
+.ds-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- The ink panel ------------------------------------------------------ */
+.ds-hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-8);
+  padding: var(--ds-space-8) var(--ds-space-5) var(--ds-space-10);
+  background: var(--ds-bg-inverse);
+  color: var(--ds-text-inverse);
+  /* The hero size is a share of this panel's width, so the longest word always fits it. */
+  container-type: inline-size;
+}
+
+.ds-hero__top { position: relative; }
+
+.ds-hero__mark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-weight: var(--ds-weight-semibold);
+}
+
+.ds-bloom {
+  display: block;
+  width: 100%;
+  max-width: 23.75rem;
+  height: auto;
+}
+.ds-bloom__shape { fill: var(--ds-bg-accent); }
+.ds-bloom__seeds { fill: var(--ds-text-on-accent); }
+.ds-bloom__labels {
+  fill: var(--ds-text-inverse-secondary);
+  font-size: var(--ds-text-md);
+}
+.ds-bloom__count {
+  fill: var(--ds-text-inverse);
+  font-weight: var(--ds-weight-semibold);
+}
+
+.ds-hero__line {
+  font-family: var(--ds-font-display);
+  font-stretch: var(--ds-font-stretch-display);
+  font-size: var(--ds-text-hero);
+  font-weight: var(--ds-weight-display);
+  line-height: var(--ds-leading-hero);
+}
+/* Three set lines: clause, clause, noun. If a line cannot fit it wraps; it never overflows. */
+.ds-hero__row { display: block; }
+
+.ds-hero__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--ds-space-3);
+}
+
+.ds-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--ds-control-lg);
+  padding: 0 var(--ds-space-4);
+  border-radius: var(--ds-corner-block);
+  box-shadow: var(--ds-shadow-control-inverse);
+  color: var(--ds-text-inverse);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--ds-duration-fast) var(--ds-ease-out);
+}
+.ds-action:hover { background: var(--ds-bg-inverse-hover); }
+.ds-action:focus-visible {
+  outline: 2px solid var(--ds-border-focus-inverse);
+  outline-offset: 3px;
+}
+
+.ds-action--primary {
+  grid-column: 1 / -1;
+  justify-content: space-between;
+  padding: 0 var(--ds-space-4) 0 var(--ds-space-5);
+  background: var(--ds-bg-accent);
+  box-shadow: none;
+  color: var(--ds-text-on-accent);
+  font-weight: var(--ds-weight-semibold);
+}
+.ds-action--primary:hover { background: var(--ds-bg-accent-hover); }
+
+.ds-action__arrow {
+  width: var(--ds-icon-lg);
+  height: var(--ds-icon-lg);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---- The bone field ----------------------------------------------------- */
+.ds-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-12);
+  padding: var(--ds-space-8) var(--ds-space-5) var(--ds-space-10);
+}
+
+.ds-field__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ds-space-1) var(--ds-space-4);
+  margin-bottom: var(--ds-space-6);
+}
+.ds-field__title {
+  font-size: var(--ds-text-lg);
+  font-weight: var(--ds-weight-semibold);
+}
+.ds-field__note {
+  color: var(--ds-text-secondary);
+  font-size: var(--ds-text-md);
+}
+
+/* Rows: square blocks with one quarter-round corner. Phone: the block is the row's head and
+   the detail hangs below it. */
+.ds-refs {
+  display: grid;
+  gap: var(--ds-space-6);
+  list-style: none;
+}
+
+.ds-ref__head {
+  display: flex;
+  align-items: center;
+  min-height: 3.5rem;
+  padding-right: var(--ds-space-8);
+  border-radius: var(--ds-corner-block);
+  box-shadow: var(--ds-shadow-1);
+}
+
+.ds-ref__num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 5rem;
+  margin-right: var(--ds-space-3);
+  color: var(--ds-text-secondary);
+  font-family: var(--ds-font-display);
+  font-stretch: var(--ds-font-stretch-display);
+  font-size: var(--mid);
+  font-weight: var(--ds-weight-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.ds-ref__name { min-width: 0; }
+.ds-ref__title {
+  font-size: var(--ds-text-lg);
+  font-weight: var(--ds-weight-semibold);
+  line-height: var(--ds-leading-tight);
+}
+.ds-ref__flag {
+  color: var(--ds-text-secondary);
+  font-size: var(--ds-text-md);
+}
+
+.ds-ref__brought,
+.ds-ref__date {
+  padding: 0 var(--ds-space-5);
+  color: var(--ds-text-secondary);
+  font-size: var(--ds-text-md);
+}
+.ds-ref__brought { margin-top: var(--ds-space-3); }
+.ds-ref__date {
+  margin-top: var(--ds-space-1);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The one lifted thing on the page: the reference that came in last. */
+.ds-ref.is-current .ds-ref__head {
+  min-height: 5rem;
+  background: var(--ds-bg-surface);
+  box-shadow: var(--ds-shadow-3);
+}
+/* Its number is a saffron quarter, flush with the block's square end. */
+.ds-ref.is-current .ds-ref__num {
+  align-self: stretch;
+  min-height: 5rem;
+  border-radius: var(--ds-corner-badge);
+  background: var(--ds-bg-accent);
+  color: var(--ds-text-on-accent);
+}
+.ds-ref.is-current .ds-ref__title {
+  font-family: var(--ds-font-display);
+  font-stretch: var(--ds-font-stretch-display);
+  font-size: var(--mid);
+  font-weight: var(--ds-weight-display);
+}
+.ds-ref.is-current .ds-ref__brought { color: var(--ds-text-primary); font-size: var(--ds-text-lg); }
+
+/* What the farm holds: three figures on one rule. */
+.ds-holds__list {
+  display: grid;
+  gap: var(--ds-space-4);
+  padding-top: var(--ds-space-5);
+  border-top: 1px solid var(--ds-border-default);
+}
+.ds-holds__item {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--ds-space-1);
+}
+.ds-holds__figure {
+  font-family: var(--ds-font-display);
+  font-stretch: var(--ds-font-stretch-display);
+  font-size: var(--mid);
+  font-weight: var(--ds-weight-display);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--ds-leading-tight);
+}
+.ds-holds__label {
+  color: var(--ds-text-secondary);
+  font-size: var(--ds-text-md);
+}
+
+/* ---- The split: a fixed third of ink beside the field -------------------- */
+@media (min-width: 64rem) {
+  .ds-page { --mid: var(--ds-text-2xl); }
+
+  .ds-split {
+    display: grid;
+    grid-template-columns: minmax(0, 35fr) minmax(0, 65fr);
+    min-height: 100vh;
+  }
+
+  .ds-hero {
+    align-self: start;
+    min-height: 100vh;
+    padding: var(--ds-space-10);
+  }
+  /* The emblem holds the top; the sentence and the actions are set from the bottom. */
+  .ds-hero__line { margin-top: auto; }
+
+  .ds-field {
+    justify-content: space-between;
+    padding: var(--ds-space-10) var(--ds-space-16);
+  }
+
+  .ds-refs { gap: var(--ds-space-3); }
+
+  /* The whole row becomes the block; the head dissolves into the row's grid. */
+  .ds-ref {
+    display: grid;
+    grid-template-columns: 10rem minmax(0, 1fr) auto;
+    grid-template-areas:
+      "num name date"
+      "num brought brought";
+    align-content: center;
+    column-gap: var(--ds-space-5);
+    row-gap: var(--ds-space-1);
+    min-height: 6.5rem;
+    padding-right: var(--ds-space-10);
+    border-radius: var(--ds-corner-block);
+    box-shadow: var(--ds-shadow-1);
+  }
+  .ds-ref__head { display: contents; }
+  .ds-ref__num { grid-area: num; place-self: center; width: auto; margin: 0; }
+  .ds-ref__name { grid-area: name; }
+  .ds-ref__brought { grid-area: brought; margin: 0; padding: 0; }
+  .ds-ref__date { grid-area: date; align-self: end; margin: 0; padding: 0; }
+
+  /* Two equal tracks, so the saffron quarter can fill the block from edge to edge. */
+  .ds-ref.is-current {
+    grid-template-rows: 1fr 1fr;
+    align-content: stretch;
+    min-height: 10rem;
+    row-gap: var(--ds-space-3);
+    background: var(--ds-bg-surface);
+    box-shadow: var(--ds-shadow-3);
+  }
+  .ds-ref.is-current .ds-ref__num { place-self: stretch; }
+  .ds-ref.is-current .ds-ref__name { align-self: end; }
+  .ds-ref.is-current .ds-ref__brought { align-self: start; }
+
+  .ds-holds__list {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--ds-space-10);
+  }
+}
+
+/* Tall enough for the whole poster: pin the ink panel while the field scrolls. */
+@media (min-width: 64rem) and (min-height: 50rem) {
+  .ds-hero {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+  }
+}
