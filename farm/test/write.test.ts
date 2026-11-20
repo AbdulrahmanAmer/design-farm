@@ -4,7 +4,7 @@
  */
 import { strict as assert } from "node:assert";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, rmdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { after, describe, test } from "node:test";
 import { call, type Op, type Result } from "../ops.ts";
@@ -12,7 +12,8 @@ import { contrastOf, lintCss } from "../lib/lint.ts";
 import { AXES } from "../lib/registry.ts";
 import { syncFiles } from "../lib/sync.ts";
 import { drift } from "../ops/read.ts";
-import { componentDone, componentNew } from "../ops/component.ts";
+import { compareSheet } from "../ops/check.ts";
+import { componentDone, componentNew, componentVariant } from "../ops/component.ts";
 import { registryMerge } from "../ops/merge.ts";
 import { remixBank, remixCheck, remixStart } from "../ops/remix.ts";
 import { facetAdd, recipeAdd, refAdd, sync } from "../ops/write.ts";
@@ -403,6 +404,53 @@ describe("component_done, and what component_new keeps", () => {
     assert.deepEqual(good(await run(componentDone, { name: "Gauge" }, s)).changed, []);
     refused(await run(componentDone, { name: "Nope" }, s), /No component "Nope"/, /Drafts:/);
     assert.deepEqual(drift(s.root), []);
+  });
+  after(() => s.dispose());
+});
+
+describe("compare_sheet", () => {
+  const s = makeSandbox("sheet");
+  const other = "remix/001-farm-home/directions/marquee/shot-1360.png";
+  const ours = "remix/001-farm-home/directions/ledger/shot-1360.png";
+  test("writes one PNG with both renders and their numbers", async () => {
+    const r = good(await run(compareSheet, { a: ours, b: other, out: "shots/compare/pair.png" }, s));
+    assert.deepEqual(r.changed, ["shots/compare/pair.png"]);
+    const png = readFileSync(join(s.root, "shots/compare/pair.png"));
+    assert.equal(png.readUInt32BE(0), 0x89504e47);
+    assert.ok(png.readUInt32BE(16) > 1300, "two tiles wide");
+    assert.equal((r.data as { local_only: boolean }).local_only, false);
+    assert.match(r.summary, /structure [\d.]+ \(far from [\d.]+\)/);
+  });
+  test("a sheet that shows a reference is written beside the reference, or not at all", async () => {
+    copyFileSync(join(s.root, ours), join(s.root, "refs/001-planify-dashboard/reference.png"));
+    refused(await run(compareSheet, { a: "refs/001-planify-dashboard/reference.png", b: other, out: "docs/compare.png" }, s), /would show a reference \(refs\/001-planify-dashboard\/\) outside its folder/, /refs\/001-planify-dashboard\/<name>\.png/);
+    assert.ok(!existsSync(join(s.root, "docs/compare.png")));
+    const r = good(await run(compareSheet, { a: "refs/001-planify-dashboard/reference.png", b: other, out: "refs/001-planify-dashboard/rebuild-compare.png" }, s));
+    assert.equal((r.data as { local_only: boolean }).local_only, true);
+    assert.match(r.summary, /stays on this machine/);
+    refused(await run(compareSheet, { a: ours, b: other, out: "../outside.png" }, s), /outside the farm/, /inside the farm root/);
+    refused(await run(compareSheet, { a: ours, b: other, out: "shots/x.jpg" }, s), /not a \.png/, /\.png/);
+  });
+  after(() => s.dispose());
+});
+
+describe("variant before new, recorded", () => {
+  const s = makeSandbox("variant");
+  test("component_variant wants the code first, then records; a repeat is a no-op", async () => {
+    refused(await run(componentVariant, { name: "Button", variant: "quiet-link" }, s), /Button has no variant quiet-link yet: .*Button\.tsx does not name "quiet-link".*Button\.css has no class ending in --quiet-link/, /Write the variant first/);
+    write(s, "ui/components/primitives/Button.tsx", read(s, "ui/components/primitives/Button.tsx").replace('"primary"', '"primary" | "quiet-link"'));
+    write(s, "ui/components/primitives/Button.css", read(s, "ui/components/primitives/Button.css") + "\n.ds-btn--quiet-link { background: none; color: var(--ds-text-accent); }\n");
+    const r = good(await run(componentVariant, { name: "Button", variant: "quiet-link" }, s));
+    assert.deepEqual(r.changed, ["registry.json"]);
+    assert.ok(registry(s).components.find((c: { name: string }) => c.name === "Button").variants.includes("quiet-link"));
+    assert.deepEqual(good(await run(componentVariant, { name: "Button", variant: "quiet-link" }, s)).changed, []);
+    refused(await run(componentVariant, { name: "Nope", variant: "x" }, s), /No component "Nope"/, /farm_list/);
+  });
+  test("component_new with variant_of is the caller's decision: other near names do not refuse it", async () => {
+    refused(await run(componentNew, { name: "RunList", layer: "widget", purpose: "The steps of a run." }, s), /shares a word with registered components: .*TaskList \(list\)/, /variant_of/);
+    const r = good(await run(componentNew, { name: "RunList", layer: "widget", purpose: "The steps of a run.", variant_of: "TaskList" }, s));
+    assert.match(r.summary, /Scaffolded RunList/);
+    assert.deepEqual(registry(s).components.at(-1).from, ["TaskList"]);
   });
   after(() => s.dispose());
 });

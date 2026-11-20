@@ -230,6 +230,11 @@
       {
         "id": "dispatch",
         "ref": "017-flowly-dispatch"
+      },
+      {
+        "id": "slate-indigo",
+        "ref": "012-stripe-api-reference",
+        "note": "White paper, slate ink, one indigo for links and the current page; code tints on the success, warn and accent text roles."
       }
     ],
     "depth": [
@@ -270,6 +275,11 @@
       {
         "id": "capsule",
         "ref": "003-lens-glass"
+      },
+      {
+        "id": "steady",
+        "ref": "012-stripe-api-reference",
+        "note": "One 8 px corner for controls and panes, 4 px for small marks."
       }
     ],
     "type": [
@@ -469,6 +479,13 @@
       "shape": "crisp",
       "type": "system",
       "density": "comfortable"
+    },
+    "manual": {
+      "palette": "slate-indigo",
+      "depth": "flat",
+      "shape": "steady",
+      "type": "system",
+      "density": "comfortable"
     }
   },
   "recipeRefs": {
@@ -490,7 +507,8 @@
     "map-still": "015-whimsical-architecture-templates",
     "map-still-night": "014-isometric-workflow",
     "ledger": "001-planify-dashboard",
-    "dispatch": "017-flowly-dispatch"
+    "dispatch": "017-flowly-dispatch",
+    "manual": "012-stripe-api-reference"
   },
   "recipeNotes": {
     "ledger": {
@@ -500,6 +518,9 @@
     "ledger-night": {
       "remix": "001-farm-home",
       "status": "candidate"
+    },
+    "manual": {
+      "note": "The look of a reference manual: white paper, one rule colour, indigo links."
     }
   },
   "roles": [
@@ -599,7 +620,8 @@
         "ghost",
         "dashed",
         "danger",
-        "danger-soft"
+        "danger-soft",
+        "link"
       ],
       "variantRefs": {
         "danger": "003-lens-glass",
@@ -1050,6 +1072,38 @@
         "ledger"
       ],
       "note": "A day's plan, an agenda or a run's steps in order on a ruled list; the entry happening now is the only thing that leaves the plane."
+    },
+    {
+      "name": "SectionNav",
+      "file": "ui/components/navigation/SectionNav.tsx",
+      "layer": "navigation",
+      "note": "The contents of a manual down the side: runs of text links in folding groups, one level of pages under a link, and one current page.",
+      "ref": "012-stripe-api-reference",
+      "from": [
+        "012-stripe-api-reference"
+      ]
+    },
+    {
+      "name": "DefinitionList",
+      "file": "ui/components/widgets/DefinitionList.tsx",
+      "layer": "widget",
+      "note": "Reference entries for names the code uses: the name in mono with its type beside it, the long text under it, one rule between entries, and an entry's own fields folded behind one button.",
+      "ref": "012-stripe-api-reference",
+      "from": [
+        "012-stripe-api-reference",
+        "KeyValueList",
+        "KeyValueList"
+      ]
+    },
+    {
+      "name": "CodePane",
+      "file": "ui/components/widgets/CodePane.tsx",
+      "layer": "widget",
+      "note": "Code beside the text it belongs to: a titled pane on the sunken ground, set in mono, with JSON tinted by kind through the text roles.",
+      "ref": "012-stripe-api-reference",
+      "from": [
+        "012-stripe-api-reference"
+      ]
     }
   ],
   "kits": [
@@ -1107,6 +1161,15 @@
         "017-flowly-dispatch"
       ],
       "note": "Dispatch: recipe dispatch, built by farm_language_build."
+    },
+    {
+      "id": "manual",
+      "dir": "kits/manual",
+      "recipe": "manual",
+      "refs": [
+        "012-stripe-api-reference"
+      ],
+      "note": "Manual: recipe manual, built by farm_language_build."
     }
   ]
 }

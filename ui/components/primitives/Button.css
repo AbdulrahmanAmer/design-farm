@@ -50,6 +50,10 @@
 .ds-btn--danger-soft { background: var(--ds-bg-danger-soft); color: var(--ds-text-danger); box-shadow: var(--ds-shadow-control); }
 .ds-btn--danger-soft:hover { background: color-mix(in srgb, var(--ds-bg-danger-soft), var(--ds-text-danger) 10%); }
 
+/* link = an action set as a link in a bar or beside a heading: the accent label, no ground */
+.ds-btn--link { background: transparent; color: var(--ds-text-accent); padding-inline: var(--ds-space-2); }
+.ds-btn--link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
 /* IconButton */
 .ds-icon-btn {
   position: relative;

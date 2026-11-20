@@ -1,0 +1,55 @@
+/* Palette · slate-indigo: white paper, slate ink (hue 214) and one saturated indigo for links and the page being
+   read, from reference 012 (a technical reference page). Three reading tints for code ride on the text roles:
+   green strings (success), burnt-orange numbers (warn), indigo words (accent). */
+[data-palette="slate-indigo"] {
+  color-scheme: light;
+
+  --ds-bg-canvas: #f4f7fa;
+  --ds-bg-app: #ffffff;
+  --ds-bg-surface: #ffffff;
+  --ds-bg-sunken: #f4f7fa;
+  --ds-bg-hover: #ecf1f6;
+  --ds-bg-inverse: #1a2c44;
+  --ds-bg-accent: #533afd;
+  --ds-bg-accent-hover: #4530d9;
+  --ds-bg-accent-soft: #edebff;
+  --ds-bg-accent-subtle: #f6f5ff;
+  --ds-bg-success: #217005;
+  --ds-bg-success-soft: #e3f1dd;
+  --ds-bg-danger: #c0123c;
+  --ds-bg-danger-soft: #fde8ec;
+  --ds-bg-warn-soft: #fdeedd;
+
+  --ds-text-primary: #1a2c44;
+  --ds-text-secondary: #50617a;
+  --ds-text-muted: #64748b;
+  --ds-text-inverse: #ffffff;
+  --ds-text-on-accent: #ffffff;
+  --ds-text-accent: #533afd;
+  --ds-text-success: #217005;
+  --ds-text-danger: #c0123c;
+  --ds-text-on-danger: #ffffff;
+  --ds-text-warn: #b13600;
+
+  --ds-border-subtle: #e4eaf1;
+  --ds-border-default: #d4dee9;
+  --ds-border-dashed: #a99dfe;
+  --ds-border-focus: #533afd;
+
+  --ds-status-online: #217005;
+  --ds-status-new: #045ad0;
+  --ds-status-attention: #b13600;
+  --ds-chart-track: #ecf1f6;
+
+  --ds-bg-selected: var(--ds-bg-accent);
+  --ds-text-on-selected: var(--ds-text-on-accent);
+  --ds-bg-highlight: #edebff;
+  --ds-text-on-highlight: #1a2c44;
+  --ds-ink: #1a2c44;
+  --ds-promo-cta-bg: #1a2c44;
+  --ds-promo-cta-fg: #ffffff;
+
+  --ds-light: rgba(255, 255, 255, 0.95);
+  --ds-shade: rgba(26, 44, 68, 0.42);
+  --ds-glass: #ffffff;
+}

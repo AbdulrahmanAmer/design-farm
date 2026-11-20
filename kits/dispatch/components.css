@@ -113,6 +113,10 @@ button {
 .ds-btn--danger-soft { background: var(--ds-bg-danger-soft); color: var(--ds-text-danger); box-shadow: var(--ds-shadow-control); }
 .ds-btn--danger-soft:hover { background: color-mix(in srgb, var(--ds-bg-danger-soft), var(--ds-text-danger) 10%); }
 
+/* link = an action set as a link in a bar or beside a heading: the accent label, no ground */
+.ds-btn--link { background: transparent; color: var(--ds-text-accent); padding-inline: var(--ds-space-2); }
+.ds-btn--link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
 /* IconButton */
 .ds-icon-btn {
   position: relative;
@@ -1778,3 +1782,196 @@ button {
   border-radius: 50%;
   background: var(--ds-bg-accent);
 }
+
+/* ui/components/navigation/SectionNav.css */
+/* SectionNav: text carries the list; colour is spent once, on the page being read. */
+.ds-sectionnav {
+  min-width: 0;
+  font-size: var(--ds-text-md);
+  line-height: 1.43;
+  color: var(--ds-text-secondary);
+}
+.ds-sectionnav__group + .ds-sectionnav__group { margin-top: var(--ds-space-4); }
+.ds-sectionnav__heading {
+  margin: 0 0 var(--ds-space-1);
+  font-size: inherit;
+}
+.ds-sectionnav__fold {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-2);
+  width: 100%;
+  min-height: var(--ds-space-8);
+  padding: 0 var(--ds-space-2);
+  border: 0;
+  border-radius: var(--ds-radius-xs);
+  background: transparent;
+  font-weight: var(--ds-weight-semibold);
+  line-height: inherit;
+  color: var(--ds-text-primary);
+  text-align: start;
+}
+.ds-sectionnav__fold:hover { background: var(--ds-bg-hover); }
+.ds-sectionnav__chevron {
+  flex: none;
+  color: var(--ds-text-secondary);
+  transition: transform var(--ds-duration-fast) var(--ds-ease-out);
+}
+.ds-sectionnav__fold.is-open .ds-sectionnav__chevron { transform: rotate(90deg); }
+
+.ds-sectionnav__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ds-sectionnav__list--nested { margin-left: var(--ds-space-4); }
+.ds-sectionnav__link {
+  display: block;
+  padding: calc(var(--ds-space-1) + 2px) var(--ds-space-4);
+  border-radius: var(--ds-radius-xs);
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.ds-sectionnav__link--nested { padding-block: var(--ds-space-1); }
+.ds-sectionnav__link:hover {
+  background: var(--ds-bg-hover);
+  color: var(--ds-text-primary);
+}
+.ds-sectionnav__link.is-current {
+  background: var(--ds-bg-accent-soft);
+  font-weight: var(--ds-weight-semibold);
+  color: var(--ds-text-accent);
+}
+
+/* ui/components/widgets/DefinitionList.css */
+/* DefinitionList: a name the code uses, its type beside it, the long text under it, one rule between entries. */
+.ds-deflist {
+  min-width: 0;
+  color: var(--ds-text-primary);
+}
+.ds-deflist__title {
+  margin-bottom: calc(var(--ds-space-3) + 2px);
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-text-lg);
+  font-weight: var(--ds-weight-semibold);
+  line-height: var(--ds-leading-normal);
+}
+.ds-deflist__rows,
+.ds-deflist__fields { margin: 0; }
+.ds-deflist__row {
+  padding: var(--ds-space-5) 0 var(--ds-space-4);
+  border-top: 1px solid var(--ds-border-default);
+}
+.ds-deflist__term {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ds-space-1) var(--ds-space-2);
+  line-height: var(--ds-leading-tight);
+}
+.ds-deflist__name {
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-sm);
+  font-weight: var(--ds-weight-bold);
+  overflow-wrap: anywhere;
+}
+.ds-deflist__type {
+  font-size: var(--ds-text-xs);
+  color: var(--ds-text-secondary);
+}
+.ds-deflist__flag {
+  font-size: var(--ds-text-xs);
+  color: var(--ds-text-accent);
+}
+.ds-deflist__text {
+  margin: calc(var(--ds-space-3) - 1px) 0 0;
+  font-size: var(--ds-text-md);
+  line-height: 1.57;
+}
+.ds-deflist__prose { max-width: 68ch; }
+.ds-deflist__prose p + p { margin-top: var(--ds-space-3); }
+/* a link in running text keeps a quiet underline: colour alone does not mark it for everyone */
+.ds-deflist__prose a {
+  font-weight: var(--ds-weight-medium);
+  color: var(--ds-text-accent);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
+  text-underline-offset: 3px;
+}
+.ds-deflist__prose a:hover { text-decoration-color: currentColor; }
+.ds-deflist__prose code {
+  padding: 1px var(--ds-space-1);
+  border: 1px solid var(--ds-border-default);
+  border-radius: var(--ds-radius-xs);
+  background: var(--ds-bg-sunken);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-xs);
+}
+
+/* the one control: a pill on the surface, so it reads as a way in, not as an action on the page */
+.ds-deflist__fold {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  width: fit-content;
+  min-height: calc(var(--ds-control-sm) + 2px);
+  margin: var(--ds-space-4) 0 var(--ds-space-1);
+  padding: 0 var(--ds-space-4) 0 var(--ds-space-3);
+  border: 1px solid var(--ds-border-default);
+  border-radius: var(--ds-radius-pill);
+  background: var(--ds-bg-surface);
+  font-size: var(--ds-text-md);
+  font-weight: var(--ds-weight-semibold);
+  line-height: 1;
+  color: var(--ds-text-secondary);
+}
+.ds-deflist__fold:hover {
+  background: var(--ds-bg-hover);
+  color: var(--ds-text-primary);
+}
+.ds-deflist__fields {
+  margin-top: var(--ds-space-3);
+  padding: 0 var(--ds-space-4);
+  border: 1px solid var(--ds-border-default);
+  border-radius: var(--ds-radius-lg);
+}
+.ds-deflist__fields > .ds-deflist__row:first-child { border-top: 0; }
+
+/* ui/components/widgets/CodePane.css */
+/* CodePane: the sunken ground, one rule round it, and a head one step toward the rule colour.
+   The tints are text roles (success, warn, accent), so every palette brings its own. */
+.ds-codepane {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--ds-border-default);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-bg-sunken);
+  color: var(--ds-text-primary);
+}
+.ds-codepane__head {
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border-bottom: 1px solid var(--ds-border-default);
+  background: color-mix(in srgb, var(--ds-bg-sunken), var(--ds-border-default) 25%);
+  font-size: var(--ds-text-xs);
+  font-weight: var(--ds-weight-semibold);
+  line-height: var(--ds-leading-snug);
+}
+.ds-codepane__body {
+  margin: 0;
+  padding: var(--ds-space-2) var(--ds-space-4);
+  overflow-x: auto;
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-2xs);
+  line-height: 1.42;
+  tab-size: 2;
+}
+.ds-codepane__body:focus-visible { box-shadow: inset var(--ds-focus-ring); }
+.ds-codepane__body code { font: inherit; }
+.ds-codepane__key { color: var(--ds-text-primary); }
+.ds-codepane__string { color: var(--ds-text-success); }
+.ds-codepane__number { color: var(--ds-text-warn); }
+.ds-codepane__literal { color: var(--ds-text-accent); }
+.ds-codepane__mark { color: var(--ds-text-secondary); }

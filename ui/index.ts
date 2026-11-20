@@ -16,6 +16,7 @@ export * from "./components/primitives/Sparkline";
 
 /* Navigation & layout */
 export * from "./components/navigation/Navigation";
+export * from "./components/navigation/SectionNav";
 
 /* Widgets */
 export * from "./components/widgets/Hero";
@@ -35,6 +36,8 @@ export * from "./components/widgets/Meters";
 /* Status and facts (from the glass references) */
 export * from "./components/widgets/Status";
 export * from "./components/widgets/Rundown";
+export * from "./components/widgets/DefinitionList";
+export * from "./components/widgets/CodePane";
 
 /* Illustrations */
 export * from "./components/illustrations/Illustrations";

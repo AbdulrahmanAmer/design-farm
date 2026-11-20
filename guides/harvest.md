@@ -10,6 +10,8 @@ path; for something new, use job 4 (remix).
    work: the image stays local (gitignored); only `notes.md` is committed.
 2. **Measure, do not eyeball.** `farm_measure_image` (and again with `crop` for a single widget). The accent
    fills are the designer's exact values; the quantized table gives surfaces; ink is the darkest frequent colour.
+   A screenshot's thin text has coloured edges, which can come back as a blue or orange accent that is not
+   there: read an accent from a crop of a filled shape (a button, a bar), never from the whole frame alone.
 3. **Split into facets.** For each axis decide: reuse an existing option (`farm_list` with kind facet and the
    axis, `farm_get` for the roles one sets, `farm_contrast` for its text pairs) or add one. Write a new facet as one CSS file holding `[data-<axis>="<id>"] { … }`:
    - palette: every role `palette/violet` sets, including `--ds-light` and `--ds-shade` (the light physics);
@@ -22,7 +24,9 @@ path; for something new, use job 4 (remix).
 5. **Components: variant before new.** List every component in the image; for each, job 2
    (`farm_guide` with job `component`). Give `ref` so the registry knows where it came from.
 6. **Rebuild the reference as a page** from library components only, with its real content, and compare:
-   `farm_render` the page at the reference's width, list concrete differences, fix, repeat. Then render the new
+   `farm_render` the page at the reference's width, `farm_compare` for the numbers, `farm_compare_sheet` to see both
+   side by side (the sheet stays in the reference's folder, which is never committed); list concrete differences,
+   fix, repeat. Then render the new
    facets against **other** palettes and depths; fix what only works in its own recipe.
 7. **Make it a language.** `farm_language_build` from the recipe: flat tokens, component CSS, a specimen and
    `LANGUAGE.md` for projects that cannot import the farm. A project that only needs the tokens of every look

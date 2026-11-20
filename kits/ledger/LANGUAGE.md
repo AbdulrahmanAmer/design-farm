@@ -241,6 +241,11 @@ Where `ledger-night` differs (43 roles), under `:root[data-theme="dark"]` and th
 - Readout (widget)
 - KeyValueList (widget)
 - Illustrations (illustration)
+- Sparkline (primitive)
+- Rundown (widget)
+- SectionNav (navigation)
+- DefinitionList (widget)
+- CodePane (widget)
 
 ## Rules
 

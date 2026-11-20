@@ -113,6 +113,10 @@ button {
 .ds-btn--danger-soft { background: var(--ds-bg-danger-soft); color: var(--ds-text-danger); box-shadow: var(--ds-shadow-control); }
 .ds-btn--danger-soft:hover { background: color-mix(in srgb, var(--ds-bg-danger-soft), var(--ds-text-danger) 10%); }
 
+/* link = an action set as a link in a bar or beside a heading: the accent label, no ground */
+.ds-btn--link { background: transparent; color: var(--ds-text-accent); padding-inline: var(--ds-space-2); }
+.ds-btn--link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
 /* IconButton */
 .ds-icon-btn {
   position: relative;
@@ -1588,3 +1592,386 @@ button {
   height: auto;
   color: var(--ds-text-primary);
 }
+
+/* ui/components/primitives/Sparkline.css */
+/* Sparkline: one stroke in a role colour. The plot stretches; stroke, dot and rule keep their pixel size. */
+.ds-sparkline {
+  --ds-sparkline-ink: var(--ds-text-accent);
+  --ds-sparkline-stroke: 2px;
+  --ds-sparkline-dot: 7px;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  /* room for half the dot at the latest value, and for the stroke at the high and the low */
+  padding: 4px 4px 4px 1px;
+}
+.ds-sparkline--neutral { --ds-sparkline-ink: var(--ds-text-primary); }
+.ds-sparkline--success { --ds-sparkline-ink: var(--ds-text-success); }
+.ds-sparkline--danger { --ds-sparkline-ink: var(--ds-text-danger); }
+.ds-sparkline--sm { --ds-sparkline-stroke: 1.5px; --ds-sparkline-dot: 5px; }
+
+.ds-sparkline__plot {
+  position: relative;
+  height: var(--ds-space-10);
+}
+.ds-sparkline--sm .ds-sparkline__plot { height: var(--ds-space-5); }
+.ds-sparkline--lg .ds-sparkline__plot { height: var(--ds-space-16); }
+
+.ds-sparkline__svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ds-sparkline__line {
+  fill: none;
+  stroke: var(--ds-sparkline-ink);
+  stroke-width: var(--ds-sparkline-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.ds-sparkline__area {
+  fill: var(--ds-sparkline-ink);
+  fill-opacity: 0.12;
+  stroke: none;
+}
+.ds-sparkline__dot {
+  position: absolute;
+  inset-inline-end: 0;
+  width: var(--ds-sparkline-dot);
+  height: var(--ds-sparkline-dot);
+  margin: calc(var(--ds-sparkline-dot) / -2);
+  border-radius: 50%;
+  background: var(--ds-sparkline-ink);
+}
+/* The reference level, and the whole drawing when there is nothing to draw yet. */
+.ds-sparkline__rule {
+  position: absolute;
+  inset-inline: 0;
+  border-top: 1px dashed var(--ds-text-muted);
+}
+
+/* ui/components/widgets/Rundown.css */
+/* Rundown: rules carry the order, and depth is spent once, on the entry happening now. */
+.ds-rundown {
+  /* the first line of every row: time, title and end fact sit in one line box of this height */
+  --ds-rundown-line: calc(var(--ds-text-md) * var(--ds-leading-snug));
+  min-width: 0;
+  color: var(--ds-text-primary);
+}
+.ds-rundown__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ds-space-4);
+  padding-bottom: var(--ds-space-3);
+  border-bottom: 1px solid var(--ds-rule-strong);
+}
+.ds-rundown__heading {
+  min-width: 0;
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-text-xl);
+  font-weight: var(--ds-weight-semibold);
+  line-height: var(--ds-leading-tight);
+  letter-spacing: -0.01em;
+}
+.ds-rundown__summary {
+  flex: none;
+  font-size: var(--ds-text-sm);
+  color: var(--ds-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* One grid for the whole list, so the times and the end marks line up down the page. */
+.ds-rundown__list {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  column-gap: var(--ds-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ds-rundown__list:first-child { border-top: 1px solid var(--ds-rule-strong); }
+.ds-rundown__entry {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: start;
+  padding-block: var(--ds-space-3);
+  border-top: 1px solid var(--ds-border-subtle);
+}
+.ds-rundown__entry:first-child { border-top-color: transparent; }
+
+.ds-rundown__when {
+  font-size: var(--ds-text-sm);
+  line-height: var(--ds-rundown-line);
+  font-variant-numeric: tabular-nums;
+  color: var(--ds-text-secondary);
+  white-space: nowrap;
+}
+.ds-rundown__body { min-width: 0; }
+.ds-rundown__title {
+  font-size: var(--ds-text-md);
+  font-weight: var(--ds-weight-semibold);
+  line-height: var(--ds-leading-snug);
+  overflow-wrap: anywhere;
+}
+.ds-rundown__detail {
+  margin-top: 2px;
+  font-size: var(--ds-text-sm);
+  line-height: var(--ds-leading-snug);
+  color: var(--ds-text-secondary);
+}
+.ds-rundown__end {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ds-space-2);
+  height: var(--ds-rundown-line);
+  font-size: var(--ds-text-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--ds-text-secondary);
+  white-space: nowrap;
+}
+.ds-rundown__tick { flex: none; }
+
+/* Done: still readable, no longer asking for anything. */
+.ds-rundown__entry.is-done .ds-rundown__title {
+  font-weight: var(--ds-weight-regular);
+  color: var(--ds-text-secondary);
+}
+
+/* Now: the one entry on its own surface. It bleeds by its own padding, so its text keeps the list's columns. */
+.ds-rundown__entry.is-now {
+  position: relative;
+  z-index: var(--ds-z-raised);
+  margin: var(--ds-space-1) calc(var(--ds-space-3) * -1);
+  padding: var(--ds-space-4) var(--ds-space-3);
+  border-top-color: transparent;
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-bg-surface);
+  box-shadow: var(--ds-shadow-now);
+}
+.ds-rundown__entry.is-now + .ds-rundown__entry { border-top-color: transparent; }
+.ds-rundown__entry.is-now .ds-rundown__when {
+  font-weight: var(--ds-weight-semibold);
+  color: var(--ds-text-primary);
+}
+.ds-rundown__entry.is-now .ds-rundown__title {
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-text-lg);
+}
+.ds-rundown__now {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  min-height: var(--ds-rundown-line);
+  margin-bottom: 2px;
+  font-size: var(--ds-text-sm);
+  font-weight: var(--ds-weight-semibold);
+  color: var(--ds-text-accent);
+}
+.ds-rundown__now::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ds-bg-accent);
+}
+
+/* ui/components/navigation/SectionNav.css */
+/* SectionNav: text carries the list; colour is spent once, on the page being read. */
+.ds-sectionnav {
+  min-width: 0;
+  font-size: var(--ds-text-md);
+  line-height: 1.43;
+  color: var(--ds-text-secondary);
+}
+.ds-sectionnav__group + .ds-sectionnav__group { margin-top: var(--ds-space-4); }
+.ds-sectionnav__heading {
+  margin: 0 0 var(--ds-space-1);
+  font-size: inherit;
+}
+.ds-sectionnav__fold {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-2);
+  width: 100%;
+  min-height: var(--ds-space-8);
+  padding: 0 var(--ds-space-2);
+  border: 0;
+  border-radius: var(--ds-radius-xs);
+  background: transparent;
+  font-weight: var(--ds-weight-semibold);
+  line-height: inherit;
+  color: var(--ds-text-primary);
+  text-align: start;
+}
+.ds-sectionnav__fold:hover { background: var(--ds-bg-hover); }
+.ds-sectionnav__chevron {
+  flex: none;
+  color: var(--ds-text-secondary);
+  transition: transform var(--ds-duration-fast) var(--ds-ease-out);
+}
+.ds-sectionnav__fold.is-open .ds-sectionnav__chevron { transform: rotate(90deg); }
+
+.ds-sectionnav__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ds-sectionnav__list--nested { margin-left: var(--ds-space-4); }
+.ds-sectionnav__link {
+  display: block;
+  padding: calc(var(--ds-space-1) + 2px) var(--ds-space-4);
+  border-radius: var(--ds-radius-xs);
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.ds-sectionnav__link--nested { padding-block: var(--ds-space-1); }
+.ds-sectionnav__link:hover {
+  background: var(--ds-bg-hover);
+  color: var(--ds-text-primary);
+}
+.ds-sectionnav__link.is-current {
+  background: var(--ds-bg-accent-soft);
+  font-weight: var(--ds-weight-semibold);
+  color: var(--ds-text-accent);
+}
+
+/* ui/components/widgets/DefinitionList.css */
+/* DefinitionList: a name the code uses, its type beside it, the long text under it, one rule between entries. */
+.ds-deflist {
+  min-width: 0;
+  color: var(--ds-text-primary);
+}
+.ds-deflist__title {
+  margin-bottom: calc(var(--ds-space-3) + 2px);
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-text-lg);
+  font-weight: var(--ds-weight-semibold);
+  line-height: var(--ds-leading-normal);
+}
+.ds-deflist__rows,
+.ds-deflist__fields { margin: 0; }
+.ds-deflist__row {
+  padding: var(--ds-space-5) 0 var(--ds-space-4);
+  border-top: 1px solid var(--ds-border-default);
+}
+.ds-deflist__term {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ds-space-1) var(--ds-space-2);
+  line-height: var(--ds-leading-tight);
+}
+.ds-deflist__name {
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-sm);
+  font-weight: var(--ds-weight-bold);
+  overflow-wrap: anywhere;
+}
+.ds-deflist__type {
+  font-size: var(--ds-text-xs);
+  color: var(--ds-text-secondary);
+}
+.ds-deflist__flag {
+  font-size: var(--ds-text-xs);
+  color: var(--ds-text-accent);
+}
+.ds-deflist__text {
+  margin: calc(var(--ds-space-3) - 1px) 0 0;
+  font-size: var(--ds-text-md);
+  line-height: 1.57;
+}
+.ds-deflist__prose { max-width: 68ch; }
+.ds-deflist__prose p + p { margin-top: var(--ds-space-3); }
+/* a link in running text keeps a quiet underline: colour alone does not mark it for everyone */
+.ds-deflist__prose a {
+  font-weight: var(--ds-weight-medium);
+  color: var(--ds-text-accent);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
+  text-underline-offset: 3px;
+}
+.ds-deflist__prose a:hover { text-decoration-color: currentColor; }
+.ds-deflist__prose code {
+  padding: 1px var(--ds-space-1);
+  border: 1px solid var(--ds-border-default);
+  border-radius: var(--ds-radius-xs);
+  background: var(--ds-bg-sunken);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-xs);
+}
+
+/* the one control: a pill on the surface, so it reads as a way in, not as an action on the page */
+.ds-deflist__fold {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  width: fit-content;
+  min-height: calc(var(--ds-control-sm) + 2px);
+  margin: var(--ds-space-4) 0 var(--ds-space-1);
+  padding: 0 var(--ds-space-4) 0 var(--ds-space-3);
+  border: 1px solid var(--ds-border-default);
+  border-radius: var(--ds-radius-pill);
+  background: var(--ds-bg-surface);
+  font-size: var(--ds-text-md);
+  font-weight: var(--ds-weight-semibold);
+  line-height: 1;
+  color: var(--ds-text-secondary);
+}
+.ds-deflist__fold:hover {
+  background: var(--ds-bg-hover);
+  color: var(--ds-text-primary);
+}
+.ds-deflist__fields {
+  margin-top: var(--ds-space-3);
+  padding: 0 var(--ds-space-4);
+  border: 1px solid var(--ds-border-default);
+  border-radius: var(--ds-radius-lg);
+}
+.ds-deflist__fields > .ds-deflist__row:first-child { border-top: 0; }
+
+/* ui/components/widgets/CodePane.css */
+/* CodePane: the sunken ground, one rule round it, and a head one step toward the rule colour.
+   The tints are text roles (success, warn, accent), so every palette brings its own. */
+.ds-codepane {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--ds-border-default);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-bg-sunken);
+  color: var(--ds-text-primary);
+}
+.ds-codepane__head {
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border-bottom: 1px solid var(--ds-border-default);
+  background: color-mix(in srgb, var(--ds-bg-sunken), var(--ds-border-default) 25%);
+  font-size: var(--ds-text-xs);
+  font-weight: var(--ds-weight-semibold);
+  line-height: var(--ds-leading-snug);
+}
+.ds-codepane__body {
+  margin: 0;
+  padding: var(--ds-space-2) var(--ds-space-4);
+  overflow-x: auto;
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-2xs);
+  line-height: 1.42;
+  tab-size: 2;
+}
+.ds-codepane__body:focus-visible { box-shadow: inset var(--ds-focus-ring); }
+.ds-codepane__body code { font: inherit; }
+.ds-codepane__key { color: var(--ds-text-primary); }
+.ds-codepane__string { color: var(--ds-text-success); }
+.ds-codepane__number { color: var(--ds-text-warn); }
+.ds-codepane__literal { color: var(--ds-text-accent); }
+.ds-codepane__mark { color: var(--ds-text-secondary); }

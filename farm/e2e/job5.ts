@@ -9,9 +9,16 @@
  * docs/proof/e2e/job5/run-1.md.
  */
 import { spawnSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { writeFileSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { repo, run } from "./client.ts";
+
+/**
+ * The design work this run wrote is in the farm now, and the run reads it from there, so there is one copy. The
+ * record beside it (docs/proof/e2e) is the run as it happened; on a farm without these files the run cannot
+ * make them again.
+ */
+const here = (path: string): string => readFileSync(join(repo, path), "utf8");
 
 const NAME = "Rundown";
 const DIR = "ui/components/widgets";
@@ -55,251 +62,11 @@ const TAKEN: { from: string; took: string; why: string }[] = [
 // 2. A done entry without a fact showed its tick 4 px higher than the ticks beside a fact (baseline alignment
 //    of an icon alone). Time, title and end now share one line box (--ds-rundown-line) and align at the top.
 // 3. The current entry lost its duration to the mark; it keeps it now, like every other row.
-const TSX = `import { useId, type ReactNode } from "react";
-import { cx } from "../../lib/cx";
-import { Icon } from "../primitives/Icon";
-import "./Rundown.css";
+const TSX = here(FILES[0]);
 
-export interface RundownEntry {
-  id: string;
-  /** When it happens, as the screen should say it: "09:30", "Step 3", "Tue 14". */
-  when: string;
-  title: string;
-  /** One more line under the title. */
-  detail?: ReactNode;
-  /** A short fact at the end of the row, e.g. how long it takes or took. Keep it short: the widest one sets the column. */
-  trailing?: ReactNode;
-}
+const CSS = here(FILES[1]);
 
-export interface RundownProps {
-  /** In order, earliest first. */
-  entries: readonly RundownEntry[];
-  /** The entry happening now: it alone leaves the plane. Entries before it read as done, entries after it as to come. Left out: nothing lifts. */
-  nowId?: string;
-  /** Everything is over: every entry reads as done and nothing lifts. */
-  finished?: boolean;
-  /** Names the list, e.g. the date. Drawn as a head over one strong rule. */
-  title?: string;
-  /** A short count beside the title, e.g. "2 of 6 done". */
-  summary?: ReactNode;
-  /** Accessible name when there is no title. */
-  label?: string;
-  /** The words on the current entry's mark, a line over its title, e.g. "Now, until 11:15" or "Running". */
-  nowLabel?: string;
-  className?: string;
-}
-
-/** A day's plan or a run's steps in order on a ruled list. The entry happening now is the only thing that leaves the plane. */
-export function Rundown({ entries, nowId, finished, title, summary, label, nowLabel = "Now", className }: RundownProps) {
-  const headId = useId();
-  const nowAt = finished ? -1 : entries.findIndex((entry) => entry.id === nowId);
-  return (
-    <section className={cx("ds-rundown", className)} aria-labelledby={title ? headId : undefined} aria-label={title ? undefined : label}>
-      {title && (
-        <header className="ds-rundown__head">
-          <h3 className="ds-rundown__heading" id={headId}>{title}</h3>
-          {summary && <p className="ds-rundown__summary">{summary}</p>}
-        </header>
-      )}
-      <ol className="ds-rundown__list">
-        {entries.map((entry, i) => {
-          const done = finished || i < nowAt;
-          const now = i === nowAt;
-          return (
-            <li key={entry.id} className={cx("ds-rundown__entry", done && "is-done", now && "is-now")} aria-current={now ? "step" : undefined}>
-              <span className="ds-rundown__when">{entry.when}</span>
-              <div className="ds-rundown__body">
-                {now && <p className="ds-rundown__now">{nowLabel}</p>}
-                <p className="ds-rundown__title">{entry.title}</p>
-                {entry.detail && <p className="ds-rundown__detail">{entry.detail}</p>}
-              </div>
-              <span className="ds-rundown__end">
-                {entry.trailing}
-                {done && <Icon name="check" size={16} strokeWidth={2} label="Done" className="ds-rundown__tick" />}
-              </span>
-            </li>
-          );
-        })}
-      </ol>
-    </section>
-  );
-}
-`;
-
-const CSS = `/* Rundown: rules carry the order, and depth is spent once, on the entry happening now. */
-.ds-rundown {
-  /* the first line of every row: time, title and end fact sit in one line box of this height */
-  --ds-rundown-line: calc(var(--ds-text-md) * var(--ds-leading-snug));
-  min-width: 0;
-  color: var(--ds-text-primary);
-}
-.ds-rundown__head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--ds-space-4);
-  padding-bottom: var(--ds-space-3);
-  border-bottom: 1px solid var(--ds-rule-strong);
-}
-.ds-rundown__heading {
-  min-width: 0;
-  font-family: var(--ds-font-display);
-  font-size: var(--ds-text-xl);
-  font-weight: var(--ds-weight-semibold);
-  line-height: var(--ds-leading-tight);
-  letter-spacing: -0.01em;
-}
-.ds-rundown__summary {
-  flex: none;
-  font-size: var(--ds-text-sm);
-  color: var(--ds-text-secondary);
-  font-variant-numeric: tabular-nums;
-}
-
-/* One grid for the whole list, so the times and the end marks line up down the page. */
-.ds-rundown__list {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr) max-content;
-  column-gap: var(--ds-space-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.ds-rundown__list:first-child { border-top: 1px solid var(--ds-rule-strong); }
-.ds-rundown__entry {
-  display: grid;
-  grid-template-columns: subgrid;
-  grid-column: 1 / -1;
-  align-items: start;
-  padding-block: var(--ds-space-3);
-  border-top: 1px solid var(--ds-border-subtle);
-}
-.ds-rundown__entry:first-child { border-top-color: transparent; }
-
-.ds-rundown__when {
-  font-size: var(--ds-text-sm);
-  line-height: var(--ds-rundown-line);
-  font-variant-numeric: tabular-nums;
-  color: var(--ds-text-secondary);
-  white-space: nowrap;
-}
-.ds-rundown__body { min-width: 0; }
-.ds-rundown__title {
-  font-size: var(--ds-text-md);
-  font-weight: var(--ds-weight-semibold);
-  line-height: var(--ds-leading-snug);
-  overflow-wrap: anywhere;
-}
-.ds-rundown__detail {
-  margin-top: 2px;
-  font-size: var(--ds-text-sm);
-  line-height: var(--ds-leading-snug);
-  color: var(--ds-text-secondary);
-}
-.ds-rundown__end {
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--ds-space-2);
-  height: var(--ds-rundown-line);
-  font-size: var(--ds-text-sm);
-  font-variant-numeric: tabular-nums;
-  color: var(--ds-text-secondary);
-  white-space: nowrap;
-}
-.ds-rundown__tick { flex: none; }
-
-/* Done: still readable, no longer asking for anything. */
-.ds-rundown__entry.is-done .ds-rundown__title {
-  font-weight: var(--ds-weight-regular);
-  color: var(--ds-text-secondary);
-}
-
-/* Now: the one entry on its own surface. It bleeds by its own padding, so its text keeps the list's columns. */
-.ds-rundown__entry.is-now {
-  position: relative;
-  z-index: var(--ds-z-raised);
-  margin: var(--ds-space-1) calc(var(--ds-space-3) * -1);
-  padding: var(--ds-space-4) var(--ds-space-3);
-  border-top-color: transparent;
-  border-radius: var(--ds-radius-lg);
-  background: var(--ds-bg-surface);
-  box-shadow: var(--ds-shadow-now);
-}
-.ds-rundown__entry.is-now + .ds-rundown__entry { border-top-color: transparent; }
-.ds-rundown__entry.is-now .ds-rundown__when {
-  font-weight: var(--ds-weight-semibold);
-  color: var(--ds-text-primary);
-}
-.ds-rundown__entry.is-now .ds-rundown__title {
-  font-family: var(--ds-font-display);
-  font-size: var(--ds-text-lg);
-}
-.ds-rundown__now {
-  display: flex;
-  align-items: center;
-  gap: var(--ds-space-2);
-  min-height: var(--ds-rundown-line);
-  margin-bottom: 2px;
-  font-size: var(--ds-text-sm);
-  font-weight: var(--ds-weight-semibold);
-  color: var(--ds-text-accent);
-}
-.ds-rundown__now::before {
-  content: "";
-  flex: none;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--ds-bg-accent);
-}
-`;
-
-const EXAMPLE = `import { Card } from "../primitives/Card";
-import { Rundown, type RundownEntry } from "./Rundown";
-
-const day: RundownEntry[] = [
-  { id: "standup", when: "08:30", title: "Stand-up", detail: "Three people, fifteen minutes", trailing: "15 min" },
-  { id: "firmware", when: "09:00", title: "Read the router firmware notes", detail: "V100R019C105B629, released on Monday", trailing: "40 min" },
-  { id: "review", when: "10:30", title: "Design review: the farm home", detail: "The ledger direction at 1280 and 390 wide", trailing: "45 min" },
-  { id: "lunch", when: "12:00", title: "Lunch", trailing: "45 min" },
-  { id: "harvest", when: "13:30", title: "Harvest reference 017, measure its palette and write the notes", trailing: "1 h 30" },
-  { id: "handover", when: "16:00", title: "Write the hand-over", detail: "What is done, what is not, what is unproven", trailing: "30 min" },
-];
-
-const night: RundownEntry[] = [
-  { id: "backup", when: "23:10", title: "Back up the photo library", detail: "214 GB to the second disk", trailing: "42 min" },
-  { id: "router", when: "23:52", title: "Update the router", detail: "It restarts once; Wi-Fi drops for about 2 minutes", trailing: "6 min" },
-  { id: "sheets", when: "23:58", title: "Render the proof sheets", detail: "19 recipes at 1280 and 390 wide", trailing: "22 min" },
-  { id: "index", when: "00:20", title: "Rebuild the search index", trailing: "about 4 min" },
-  { id: "report", when: "07:00", title: "Send the morning report", trailing: "1 min" },
-];
-
-export const examples: Record<string, () => JSX.Element> = {
-  "A day in a card, the third entry happening now": () => (
-    <div style={{ width: 460, maxWidth: "100%" }}>
-      <Card padding="lg">
-        <Rundown title="Thursday 20 November" summary="2 of 6 done" entries={day} nowId="review" nowLabel="Now, until 11:15" />
-      </Card>
-    </div>
-  ),
-  "A night run straight on the canvas, no head": () => (
-    <div style={{ width: 420, maxWidth: "100%", padding: "0 12px" }}>
-      <Rundown label="Tonight's run" entries={night} nowId="sheets" nowLabel="Running" />
-    </div>
-  ),
-  "Not started: nothing is current, so nothing lifts": () => (
-    <div style={{ width: 420, maxWidth: "100%" }}>
-      <Rundown title="Tonight's run" summary="Starts at 23:10" entries={night.slice(0, 3)} />
-    </div>
-  ),
-  "Finished: every entry done": () => (
-    <div style={{ width: 420, maxWidth: "100%" }}>
-      <Rundown title="Last night's run" summary="5 of 5 done" entries={night} finished />
-    </div>
-  ),
-};
-`;
+const EXAMPLE = here(FILES[2]);
 
 await run("job 5, a new component from what the farm knows (Rundown)", async (tool, note) => {
   await tool("farm_status");

@@ -2,7 +2,7 @@
 /**
  * dupes.mjs: how many lines of the farm are written twice.
  *
- *   node scripts/dupes.mjs [--root <dir>] [--window 5] [--min-chars 100] [--also <dir>]... [--top 15] [--json]
+ *   node scripts/dupes.mjs [--root <dir>] [--window 5] [--min-chars 100] [--also <dir>]... [--skip <regex>] [--top 15] [--json]
  *
  * Method (fixed, so a before and an after can be compared):
  *   - files: every text file git tracks under --root (plus every file under each --also dir), with the
@@ -11,6 +11,8 @@
  *   - a block is --window consecutive lines with at least --min-chars characters in total;
  *   - a line is "duplicated" when it lies in a block whose exact text occurs at a second place.
  * Prints duplicated lines / counted lines, and the file pairs that share the most.
+ * --skip leaves out the files whose path matches, for a second figure beside the plain one: for example the
+ * languages farm_language_build generated (kits/<id>/ built from tokens/ and ui/, copies by design, like dist/).
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
@@ -26,13 +28,14 @@ const MIN_CHARS = Number(flag("min-chars", 100));
 const TOP = Number(flag("top", 15));
 export const EXT = /\.(ts|tsx|mjs|js|css|py|md|html)$/;
 export const EXCLUDE = /^(vendor|node_modules|dist|shots|refs|remix)\//;
+const SKIP = flag("skip") ? new RegExp(flag("skip")) : null;
 
 const walk = (dir) => readdirSync(dir).flatMap((n) => {
   const p = join(dir, n);
   return statSync(p).isDirectory() ? (n === "node_modules" || n === ".git" ? [] : walk(p)) : [p];
 });
 const tracked = execFileSync("git", ["-C", root, "ls-files"], { encoding: "utf8", timeout: 30000 }).split("\n").filter(Boolean)
-  .filter((f) => EXT.test(f) && !EXCLUDE.test(f)).map((f) => ({ name: f, path: join(root, f) })).filter((f) => existsSync(f.path));
+  .filter((f) => EXT.test(f) && !EXCLUDE.test(f) && !SKIP?.test(f)).map((f) => ({ name: f, path: join(root, f) })).filter((f) => existsSync(f.path));
 const extra = flags("also").flatMap((d) => walk(resolve(d)).filter((p) => EXT.test(p))
   .map((p) => ({ name: "+" + relative(resolve(d, ".."), p).replace(/\\/g, "/"), path: p })));
 
@@ -58,7 +61,7 @@ files.forEach((f, fi) => {
 const total = files.reduce((n, f) => n + f.lines.length, 0);
 const dup = files.reduce((n, f) => n + f.dup.reduce((a, b) => a + b, 0), 0);
 const result = {
-  settings: { window: WINDOW, minChars: MIN_CHARS, ext: EXT.source, exclude: EXCLUDE.source, also: flags("also") },
+  settings: { window: WINDOW, minChars: MIN_CHARS, ext: EXT.source, exclude: EXCLUDE.source, also: flags("also"), skip: SKIP?.source ?? null },
   files: files.length, lines: total, duplicated: dup, percent: Number(((100 * dup) / Math.max(total, 1)).toFixed(2)),
   pairs: [...pairs].sort((a, b) => b[1] - a[1]).slice(0, TOP).map(([pair, blocks]) => ({ pair, blocks })),
 };

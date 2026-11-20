@@ -1,6 +1,6 @@
 /** Operations that measure work against the farm's rules: slop, lint, contrast, an image's numbers, how far two renders are apart, curve geometry. */
 import { existsSync, readFileSync } from "node:fs";
-import { extname, isAbsolute, resolve } from "node:path";
+import { extname, isAbsolute, relative, resolve, sep } from "node:path";
 import * as z from "zod/v4";
 import { defineOp, FarmError, type Op } from "../ops.ts";
 import { firstAt, DEFAULT_CAP, railInset, round2 } from "../lib/curve.ts";
@@ -208,6 +208,36 @@ export const compare = defineOp({
         pixel_diff: d.pixel_diff, thresholds: d.thresholds,
       },
       next: d.verdict === "NEW" ? [] : ["Change what is close: the layout for RESKIN or COPY, the palette for PALETTE-LIFT or COPY, then compare again"],
+    };
+  },
+});
+
+export const compareSheet = defineOp({
+  name: "compare_sheet",
+  title: "Two renders side by side",
+  description:
+    "One PNG with image a (the original or reference) on the left, image b (your render) on the right, both at one scale and cut to the same height so positions can be compared, and their distance above: the verdict, structure, accent, hue gap, surface and pixel difference of farm_compare. For the last step of a rebuild or a remix: look at both at once. A sheet that shows a reference shows other people's work, so when a or b lies under refs/ the sheet must be written into that same refs/<id>/ folder, where images are never committed; any other out is refused.",
+  kind: "write",
+  jobs: [3, 4],
+  input: z.strictObject({
+    a: z.string().min(1).describe("The original or reference image"),
+    b: z.string().min(1).describe("The candidate image, e.g. a farm_render of the rebuilt page"),
+    out: z.string().min(1).describe("The PNG to write, relative to the farm root, e.g. \"refs/012-name/rebuild-compare.png\""),
+  }),
+  example: { a: "remix/001-farm-home/directions/ledger/shot-1360.png", b: "remix/001-farm-home/directions/marquee/shot-1360.png", out: "shots/compare/ledger-marquee.png" },
+  run({ a, b, out }, { root }) {
+    const file = resolve(root, out);
+    const where = relative(resolve(root), file).split(sep).join("/");
+    if (where.startsWith("..") || isAbsolute(where)) throw new FarmError(`${out} is outside the farm.`, "Give a path inside the farm root, e.g. shots/compare/name.png.");
+    if (!where.toLowerCase().endsWith(".png")) throw new FarmError(`${out} is not a .png.`, "The sheet is a PNG: end the name in .png.");
+    const refDir = [a, b].map((p) => /^refs\/[^/]+\//.exec(relative(resolve(root), resolve(root, p)).split(sep).join("/"))?.[0]).find(Boolean);
+    if (refDir && !where.startsWith(refDir)) throw new FarmError(`The sheet would show a reference (${refDir}) outside its folder.`, `References are other people's work and their images are never committed: write the sheet to ${refDir}<name>.png.`);
+    const d = pyJson<Distance>(root, "remix.py", ["distance", imageAt(root, a), imageAt(root, b), "--sheet", file]).value;
+    return {
+      summary: `${where}: a and b side by side; ${d.verdict}, structure ${d.structure} (far from ${d.thresholds.structure}), accent ${d.accent}, hue gap ${d.hue_gap ?? "n/a"}, pixel difference ${d.pixel_diff}.${refDir ? " It shows a reference: it stays on this machine." : ""}`,
+      data: { a, b, sheet: where, local_only: Boolean(refDir), verdict: d.verdict, structure: d.structure, palette: { accent: d.accent, hue_gap: d.hue_gap, surface: d.surface }, pixel_diff: d.pixel_diff },
+      changed: [where],
+      next: ["Look at the sheet and list the concrete differences; fix, render again, compare again"],
     };
   },
 });

@@ -193,6 +193,9 @@ Recipe `dispatch`. Built by farm_language_build from the farm's tokens and compo
 - Illustrations (illustration)
 - Sparkline (primitive)
 - Rundown (widget)
+- SectionNav (navigation)
+- DefinitionList (widget)
+- CodePane (widget)
 
 ## Rules
 

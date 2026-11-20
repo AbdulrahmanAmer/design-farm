@@ -15,25 +15,29 @@ import { FarmError } from "../ops.ts";
 
 export type Shot = { url: string; width: number; height: number; out: string; fullPage?: boolean; scale?: number; waitFor?: string };
 /** A finished shot: the PNG's own pixel size (width and height times the scale) and its bytes. */
-/** A box that scrolls inside the page (or a frame taller inside than outside): the PNG does not show `hidden` px of it. */
-export type Clipped = { what: string; hidden: number };
+/** A box that scrolls inside the page (or a frame larger inside than outside): the PNG does not show `hidden` px of its height or `across` px of its width. */
+export type Clipped = { what: string; hidden: number; across: number };
 export type ShotResult = { out: string; width: number; height: number; bytes: number; clipped: Clipped[] };
+export type ShootOptions = { root: string; /** false runs in this process, without the lock wrapper (the worker does). */ lock?: boolean };
 
-/** Run in the page: every visible box whose content is taller than the box and scrolls, and every same-origin frame like it. */
+/** Run in the page: every visible box whose content is larger than the box and scrolls, and every same-origin frame like it. */
 const CLIPPED = `(() => {
   const out = [];
   const name = (el) => el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") + (el.classList[0] ? "." + el.classList[0] : "");
   for (const el of document.querySelectorAll("*")) {
     if (el === document.documentElement || el === document.body || !el.clientHeight) continue;
-    let hidden = 0;
+    let hidden = 0, across = 0;
     if (el.tagName === "IFRAME") {
-      try { hidden = el.contentDocument.documentElement.scrollHeight - el.contentWindow.innerHeight; } catch { continue; }
-    } else if (/auto|scroll/.test(getComputedStyle(el).overflowY)) hidden = el.scrollHeight - el.clientHeight;
-    if (hidden > 1) out.push({ what: name(el), hidden: Math.round(hidden) });
+      try { const d = el.contentDocument.documentElement; hidden = d.scrollHeight - el.contentWindow.innerHeight; across = d.scrollWidth - el.contentWindow.innerWidth; } catch { continue; }
+    } else {
+      const s = getComputedStyle(el);
+      if (/auto|scroll/.test(s.overflowY)) hidden = el.scrollHeight - el.clientHeight;
+      if (/auto|scroll/.test(s.overflowX)) across = el.scrollWidth - el.clientWidth;
+    }
+    if (hidden > 1 || across > 1) out.push({ what: name(el), hidden: Math.max(0, Math.round(hidden)), across: Math.max(0, Math.round(across)) });
   }
   return out.slice(0, 20);
 })()`;
-export type ShootOptions = { root: string; /** false runs in this process, without the lock wrapper (the worker does). */ lock?: boolean };
 
 const LIMITS = { launchMs: 20000, sendMs: 30000, loadMs: 45000, waitForMs: 15000, fontsMs: 8000, idleMs: 8000, workerMs: 600000 };
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));

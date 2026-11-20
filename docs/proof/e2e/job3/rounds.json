@@ -1,0 +1,66 @@
+{
+  "1": {
+    "at": "2026-11-20T08:19:22.292Z",
+    "changed": [
+      "First build of the page, the three components, the palette and the shape."
+    ],
+    "seen": [],
+    "numbers": {
+      "verdict": "COPY",
+      "structure": 0.182,
+      "edges_sim": 0.818,
+      "ink_sim": 0.807,
+      "accent": 0,
+      "hue_gap": null,
+      "surface": 0.005,
+      "pixel_diff": 0.021
+    },
+    "sheet": "refs/012-stripe-api-reference/rebuild-compare-round-1.png",
+    "shot": "docs/proof/e2e/job3/rebuild/round-1/shot-1360.png"
+  },
+  "2": {
+    "at": "2026-11-20T08:22:47.514Z",
+    "changed": [
+      "Page content: the sample call gains mix, full_page and a third next line, so the pane is 5 lines longer.",
+      "Page content: the answer list gains its summary entry, so the text column runs to the frame's end.",
+      "Page CSS, narrow layout: the contents list's inset is 8 px, so its group titles start on the page's 16 px edge.",
+      "Nothing in a component or a facet changed: the language built in round 1 is still what the library holds."
+    ],
+    "seen": [
+      "Left as they are, each for the reason in round 1's list: the search field's height and ground, the bar's label ink and size, the missing hairlines between the tools, the small button's accent label.",
+      "Deliberate: links in the text keep a quiet underline, the pane's head is sentence case, and the answer's data entry is shown open to show the nested fields."
+    ],
+    "numbers": {
+      "verdict": "COPY",
+      "structure": 0.129,
+      "edges_sim": 0.849,
+      "ink_sim": 0.871,
+      "accent": 0,
+      "hue_gap": null,
+      "surface": 0.004,
+      "pixel_diff": 0.021
+    },
+    "sheet": "refs/012-stripe-api-reference/rebuild-compare-round-2.png",
+    "shot": "docs/proof/e2e/job3/rebuild/round-2/shot-1360.png"
+  },
+  "3": {
+    "at": "2026-11-20T08:24:50.360Z",
+    "changed": [
+      "Palette slate-indigo: --ds-shade from rgba(26, 44, 68, 0.2) to rgba(26, 44, 68, 0.42), so cards separate on depths that draw shadows. The facet is this run's own and farm_facet_add never overwrites, so the file is edited by the script and farm_sync is called; the same token is brought up to date in kits/manual/tokens.css.",
+      "Nothing on the rebuilt page changed: the recipe's depth is flat and draws no shade."
+    ],
+    "seen": [],
+    "numbers": {
+      "verdict": "COPY",
+      "structure": 0.129,
+      "edges_sim": 0.849,
+      "ink_sim": 0.871,
+      "accent": 0,
+      "hue_gap": null,
+      "surface": 0.004,
+      "pixel_diff": 0.021
+    },
+    "sheet": "refs/012-stripe-api-reference/rebuild-compare-round-3.png",
+    "shot": "docs/proof/e2e/job3/rebuild/round-3/shot-1360.png"
+  }
+}

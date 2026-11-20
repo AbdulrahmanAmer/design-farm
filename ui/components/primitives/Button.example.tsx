@@ -10,6 +10,7 @@ export const examples: Record<string, () => JSX.Element> = {
       <Button variant="surface" leadingIcon="refresh">Refresh</Button>
       <Button variant="ghost" leadingIcon="edit">Edit</Button>
       <Button variant="dashed" leadingIcon="plus">Add item</Button>
+      <Button variant="link">Read the guide</Button>
     </>
   ),
   "Danger": () => (

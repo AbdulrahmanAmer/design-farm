@@ -6,7 +6,8 @@ A farm component reads only roles, so it works in every look the farm holds and 
 
 1. **Variant before new.** `farm_search` the job the component does (kinds: component), or `farm_list` a whole
    layer. The same job in another form is a variant prop on the existing component, not a new one;
-   `farm_component_code` shows its source.
+   `farm_component_code` shows its source, and
+   `farm_component_variant` records the variant once it is written.
 2. **Scaffold.** `farm_component_new` with the name, the layer and one sentence of purpose. It writes
    `Name.tsx`, `Name.css` and `Name.example.tsx`, adds the export and registers the component as a draft. It
    refuses when a near match exists and names it; pass `force` only with a reason.

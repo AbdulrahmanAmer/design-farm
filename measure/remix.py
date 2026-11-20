@@ -589,6 +589,16 @@ def _tile(path, first_viewport=True):
     return im
 
 
+def _pair(a, b, width=680, tallest=1500):
+    """Two images at one scale and one height, so a thing at the same place sits at the same place."""
+    out = []
+    for p in (a, b):
+        im = Image.open(p).convert("RGB")
+        out.append(im.resize((width, max(1, round(im.height * width / im.width)))))
+    h = min(out[0].height, out[1].height, tallest)
+    return [im.crop((0, 0, width, h)) for im in out]
+
+
 def _labels(did, r):
     v = r.get("vs_reference")
     if not v:
@@ -603,7 +613,7 @@ def _labels(did, r):
                 "ok" if not contrast_bad else "FAIL", "clean" if not r["role_lint"] else "RAW COLOUR")]
 
 
-def _compose(tiles, out):
+def _compose(tiles, out, quiet=False):
     pad, bar, f = 20, 76, _font(17)
     W = pad + sum(t[0].width + pad for t in tiles)
     H = pad + bar + max(t[0].height for t in tiles) + pad
@@ -617,7 +627,8 @@ def _compose(tiles, out):
         x += im.width + pad
     os.makedirs(os.path.dirname(out), exist_ok=True)
     sheet.save(out)
-    print(out, "%dx%d" % sheet.size)
+    if not quiet:
+        print(out, "%dx%d" % sheet.size)
 
 
 def cmd_sheet(remix_dir, reference=None):
@@ -766,9 +777,16 @@ def main(argv):
     if cmd == "fingerprint" and len(argv) >= 3:
         fp = fingerprint(argv[2]); fp.pop("maps"); fp.pop("tight")
         print(json.dumps(fp, indent=2)); return 0
+    sheet = opt("--sheet")
     if cmd == "distance" and len(argv) >= 4:
         d = distance(fingerprint(argv[2]), fingerprint(argv[3])); d["pixel_diff"] = pixel_diff(argv[2], argv[3])
         d["thresholds"] = {"structure": T_STRUCTURE, "accent": T_ACCENT, "hue_gap": T_HUE, "surface": T_SURFACE}
+        if sheet:
+            ta, tb = _pair(argv[2], argv[3])
+            _compose([(ta, ["a: %s" % os.path.basename(argv[2]), "both at one scale, cut to the shorter of the two", ""]),
+                      (tb, ["b: %s  %s" % (os.path.basename(argv[3]), d["verdict"]),
+                                        "structure %s (far from %s)  accent %s  hue gap %s" % (d["structure"], T_STRUCTURE, d["accent"], d["hue_gap"]),
+                                        "surface %s  pixel diff %s" % (d["surface"], d["pixel_diff"])])], sheet, quiet=True)
         print(json.dumps(d, indent=2)); return 0
     if cmd == "check" and len(argv) >= 3:
         ref = opt("--reference"); width = opt("--width") or "1360"

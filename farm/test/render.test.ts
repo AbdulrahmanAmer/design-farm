@@ -98,8 +98,13 @@ test("a box that scrolls inside the page is named, with what the picture does no
   writeFileSync(join(sandbox.root, "shots-in/whole.html"), page(""));
   const cut = await call(render, { target: "shots-in/scrolls.html", widths: [400], height: 300, full_page: true }, { root: sandbox.root });
   assert.ok(cut.ok, JSON.stringify(cut));
-  assert.deepEqual((cut.data as { files: { clipped: unknown[] }[] }).files[0].clipped, [{ what: "div#list.rows", hidden: 400 }]);
-  assert.match(cut.summary, /Not all of it is in the picture: div#list\.rows scrolls and hides 400 px/);
+  assert.deepEqual((cut.data as { files: { clipped: unknown[] }[] }).files[0].clipped, [{ what: "div#list.rows", hidden: 400, across: 0 }]);
+  assert.match(cut.summary, /Not all of it is in the picture: div#list\.rows scrolls and hides 400 px down\./);
+  writeFileSync(join(sandbox.root, "shots-in/sideways.html"), `<!doctype html><html><body style="margin:0"><pre id="code" style="width:200px;overflow-x:auto;margin:0"><span style="display:inline-block;width:900px">a long line</span></pre></body></html>`);
+  const side = await call(render, { target: "shots-in/sideways.html", widths: [400], height: 300 }, { root: sandbox.root });
+  assert.ok(side.ok, JSON.stringify(side));
+  assert.deepEqual((side.data as { files: { clipped: unknown[] }[] }).files[0].clipped, [{ what: "pre#code", hidden: 0, across: 700 }]);
+  assert.match(side.summary, /pre#code scrolls and hides 700 px across\./);
   const whole = await call(render, { target: "shots-in/whole.html", widths: [400], height: 300, full_page: true }, { root: sandbox.root });
   assert.ok(whole.ok, JSON.stringify(whole));
   assert.deepEqual((whole.data as { files: { clipped: unknown[] }[] }).files[0].clipped, []);

@@ -1,23 +1,24 @@
 /**
  * Job 1: fix AI slop in an existing screen. The screen is the farm's own slop fixture (a "Flowly" team
- * dashboard, farm/test/fixtures/slop/before.html); the fixed screen is job1/after.html. The run follows
+ * dashboard, farm/test/fixtures/slop/before.html); the fixed screen, which is the design work of this job, is
+ * docs/proof/e2e/job1/after.html (one copy: the run reads it there). The run follows
  * guides/unslop.md: look, audit, size, direction, the passes, check. Runs any number of times.
  */
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { repo, run } from "./client.ts";
 
 const DIR = "docs/proof/e2e/job1";
+const BEFORE = "farm/test/fixtures/slop/before.html";
 
 await run("job 1, fix AI slop in an existing screen", async (tool, note) => {
   const guide = await tool("farm_guide", { job: "unslop" });
   console.log("   guide steps: " + (guide.data.guide.match(/^\d+\. \*\*[^*]+\*\*/gm) ?? []).join(" "));
-  mkdirSync(join(repo, DIR), { recursive: true });
-  copyFileSync(join(repo, "farm/test/fixtures/slop/before.html"), join(repo, DIR, "before.html"));
+  if (!existsSync(join(repo, DIR, "after.html"))) throw new Error(DIR + "/after.html is missing: it is the fixed screen this run checks");
 
   note("1. Look, 2. Audit, 3. Size the job");
-  await tool("farm_render", { target: DIR + "/before.html", widths: [1280, 390], out_dir: DIR + "/before" });
-  const before = await tool("farm_slop_audit", { path: DIR + "/before.html", limit: 100 });
+  await tool("farm_render", { target: BEFORE, widths: [1280, 390], out_dir: DIR + "/before" });
+  const before = await tool("farm_slop_audit", { path: BEFORE, limit: 100 });
   console.log("   verdict " + before.data.verdict + "; by sign: " + JSON.stringify(before.data.by_sign));
 
   note("4. Direction, in five lines");
@@ -35,7 +36,6 @@ await run("job 1, fix AI slop in an existing screen", async (tool, note) => {
   const tokens = await tool("farm_tokens", { recipe: "schematic" });
   const roles = tokens.data.roles as Record<string, string>;
   console.log("   taken from the farm: the 4 px spacing step (--ds-space-1 " + roles["--ds-space-1"] + "), radii " + roles["--ds-radius-xs"] + " and " + roles["--ds-radius-sm"] + ", weights " + roles["--ds-weight-regular"] + " and " + roles["--ds-weight-semibold"] + ". The colours are the screen's own (its direction), not a farm palette.");
-  writeFileSync(join(repo, DIR, "after.html"), readFileSync(join(repo, "farm/e2e/job1.after.html"), "utf8"));
   console.log([
     "spacing: every value on the 4 px grid; one rail width (224), one page measure (960).",
     "colour: one neutral ramp (paper, surface, sunken; three inks), one petrol accent on the lead figure, the first bar, the primary action and the current section; no gradient, glow, blob or glass.",

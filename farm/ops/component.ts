@@ -27,7 +27,7 @@ export const componentNew = defineOp({
   name: "component_new",
   title: "Scaffold a new component",
   description:
-    "Scaffolds a working, role-only component: ui/components/<folder>/<Name>.tsx, .css (reads only --ds-* roles) and .example.tsx, adds its export to ui/index.ts and registers it as a draft. Variant before new: refuses, with the candidates, when a registered component has the same name or shares a word with it (StatCard and StatTile share Stat); add a variant prop to the existing one, or pass force true when it is truly different. from records the ids the idea came from (a reference, component, language, recipe, facet as axis/id, or principle as <run>/<keep-id>; an id the farm does not hold is refused); the purpose is kept as the entry's note; variant_of names a registered component this one deliberately sits beside. Next: farm_lint on the CSS, farm_render, and farm_component_done when it is finished.",
+    "Scaffolds a working, role-only component: ui/components/<folder>/<Name>.tsx, .css (reads only --ds-* roles) and .example.tsx, adds its export to ui/index.ts and registers it as a draft. Variant before new: refuses, with the candidates, when a registered component has the same name or shares a word with it (StatCard and StatTile share Stat); add a variant prop to the existing one (and record it with farm_component_variant), or say it is deliberately another thing: variant_of names the registered component it sits beside, force true when it sits beside none. from records the ids the idea came from (a reference, component, language, recipe, facet as axis/id, or principle as <run>/<keep-id>; an id the farm does not hold is refused); the purpose is kept as the entry's note; variant_of names a registered component this one deliberately sits beside. Next: farm_lint on the CSS, farm_render, and farm_component_done when it is finished.",
   kind: "write",
   jobs: [2, 5],
   input: z.strictObject({
@@ -64,7 +64,7 @@ export const componentNew = defineOp({
       .filter((c) => c.name !== variant_of)
       .map((c) => ({ name: c.name, shared: words(c.name).filter((w) => mine.includes(w)) }))
       .filter((c) => c.shared.length);
-    if (near.length && !force) {
+    if (near.length && !force && !variant_of) {
       throw new FarmError(
         `${name} shares a word with registered components: ${near.map((c) => `${c.name} (${c.shared.join(", ")})`).join(", ")}.`,
         `Variant before new: add a variant prop to one of them (farm_component_code shows its source). If ${name} is truly a different thing, call again with force true, or with variant_of naming the one it sits beside.`,
@@ -122,4 +122,31 @@ export const componentDone = defineOp({
   },
 });
 
-export const componentOps: Op[] = [componentNew, componentDone];
+export const componentVariant = defineOp({
+  name: "component_variant",
+  title: "Record a variant of a component",
+  description:
+    "Variant before new, recorded. After you have added a variant to an existing component (a value of its variant prop, and the CSS for it), this checks that the component's TSX names the value in quotes and that its CSS has a modifier class ending in --<variant>, then adds the value to the component's variants in the registry. It does not write the code: you do, and farm_lint and farm_render check it. The same call again changes nothing.",
+  kind: "write",
+  jobs: [2, 3, 5],
+  input: z.strictObject({
+    name: z.string().min(1).describe("The registered component, e.g. \"Button\""),
+    variant: z.string().regex(/^[a-z][a-z0-9-]*$/).describe("The variant's value, lowercase with hyphens, e.g. \"link\""),
+  }),
+  example: { name: "Button", variant: "primary" },
+  run({ name, variant }, { root }) {
+    const reg = loadRegistry(root);
+    const entry = reg.components.find((x) => x.name === name);
+    if (!entry) throw new FarmError(`No component "${name}".`, "farm_list with kind component shows the names; farm_search finds one by what it does.");
+    if (entry.variants?.includes(variant)) return { summary: `${name} already lists the variant ${variant}; nothing changed.`, data: { name, variants: entry.variants }, changed: [] };
+    const read = (p: string) => (existsSync(join(root, p)) ? readFileSync(join(root, p), "utf8") : "");
+    const left: string[] = [];
+    if (!new RegExp(`["'\`]${variant}["'\`]`).test(read(entry.file))) left.push(`${entry.file} does not name "${variant}" (add it to the variant type)`);
+    if (!new RegExp(`--${variant}(?![a-z0-9-])`).test(read(cssPathOf(entry)))) left.push(`${cssPathOf(entry)} has no class ending in --${variant}`);
+    if (left.length) throw new FarmError(`${name} has no variant ${variant} yet: ${left.join("; ")}.`, "Write the variant first (farm_component_code shows the source), then call again.");
+    entry.variants = [...(entry.variants ?? []), variant];
+    return { summary: `Recorded the variant ${variant} of ${name} (${entry.variants.length} variants).`, data: { name, variants: entry.variants }, changed: [saveRegistry(root, reg)], next: [`Show it in ${examplePathOf(entry)}, then farm_render`] };
+  },
+});
+
+export const componentOps: Op[] = [componentNew, componentVariant, componentDone];

@@ -1,0 +1,92 @@
+/* DefinitionList: a name the code uses, its type beside it, the long text under it, one rule between entries. */
+.ds-deflist {
+  min-width: 0;
+  color: var(--ds-text-primary);
+}
+.ds-deflist__title {
+  margin-bottom: calc(var(--ds-space-3) + 2px);
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-text-lg);
+  font-weight: var(--ds-weight-semibold);
+  line-height: var(--ds-leading-normal);
+}
+.ds-deflist__rows,
+.ds-deflist__fields { margin: 0; }
+.ds-deflist__row {
+  padding: var(--ds-space-5) 0 var(--ds-space-4);
+  border-top: 1px solid var(--ds-border-default);
+}
+.ds-deflist__term {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ds-space-1) var(--ds-space-2);
+  line-height: var(--ds-leading-tight);
+}
+.ds-deflist__name {
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-sm);
+  font-weight: var(--ds-weight-bold);
+  overflow-wrap: anywhere;
+}
+.ds-deflist__type {
+  font-size: var(--ds-text-xs);
+  color: var(--ds-text-secondary);
+}
+.ds-deflist__flag {
+  font-size: var(--ds-text-xs);
+  color: var(--ds-text-accent);
+}
+.ds-deflist__text {
+  margin: calc(var(--ds-space-3) - 1px) 0 0;
+  font-size: var(--ds-text-md);
+  line-height: 1.57;
+}
+.ds-deflist__prose { max-width: 68ch; }
+.ds-deflist__prose p + p { margin-top: var(--ds-space-3); }
+/* a link in running text keeps a quiet underline: colour alone does not mark it for everyone */
+.ds-deflist__prose a {
+  font-weight: var(--ds-weight-medium);
+  color: var(--ds-text-accent);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
+  text-underline-offset: 3px;
+}
+.ds-deflist__prose a:hover { text-decoration-color: currentColor; }
+.ds-deflist__prose code {
+  padding: 1px var(--ds-space-1);
+  border: 1px solid var(--ds-border-default);
+  border-radius: var(--ds-radius-xs);
+  background: var(--ds-bg-sunken);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-xs);
+}
+
+/* the one control: a pill on the surface, so it reads as a way in, not as an action on the page */
+.ds-deflist__fold {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  width: fit-content;
+  min-height: calc(var(--ds-control-sm) + 2px);
+  margin: var(--ds-space-4) 0 var(--ds-space-1);
+  padding: 0 var(--ds-space-4) 0 var(--ds-space-3);
+  border: 1px solid var(--ds-border-default);
+  border-radius: var(--ds-radius-pill);
+  background: var(--ds-bg-surface);
+  font-size: var(--ds-text-md);
+  font-weight: var(--ds-weight-semibold);
+  line-height: 1;
+  color: var(--ds-text-secondary);
+}
+.ds-deflist__fold:hover {
+  background: var(--ds-bg-hover);
+  color: var(--ds-text-primary);
+}
+.ds-deflist__fields {
+  margin-top: var(--ds-space-3);
+  padding: 0 var(--ds-space-4);
+  border: 1px solid var(--ds-border-default);
+  border-radius: var(--ds-radius-lg);
+}
+.ds-deflist__fields > .ds-deflist__row:first-child { border-top: 0; }

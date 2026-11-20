@@ -92,3 +92,27 @@ test("unknown recipe, dark recipe, component and a bad id are refused with what 
   assert.equal((await bad({ id: "Bad Id", recipe: "quiet-ink" })).ok, false);
   assert.equal(loadRegistry(root).kits.some((k) => k.id.startsWith("x-")), false, "a refusal writes nothing");
 });
+
+test("refresh true rebuilds the same language after a facet changed, keeps the Rules and the dark partner", async () => {
+  const md = "kits/test-language/LANGUAGE.md";
+  writeFileSync(join(root, md), read(md).replace(/\n## Rules\n[\s\S]*$/, "\n## Rules\n\nOne accent on a screen, never two.\n"));
+  const facet = "tokens/facets/palette/ink.css";
+  const value = /--ds-bg-accent:\s*([^;]+);/.exec(read(facet))![1];
+  writeFileSync(join(root, facet), read(facet).replace(`--ds-bg-accent: ${value};`, "--ds-bg-accent: #123456;"));
+  const again = await call(languageBuild, { id: "test-language", recipe: "quiet-ink", dark: "quiet-ember", title: "Test language", components: ["Badge", "Card"] }, { root });
+  assert.equal(again.ok, false, "without refresh a changed language is still refused");
+  const r = await call(languageBuild, { id: "test-language", recipe: "quiet-ink", components: ["Badge", "Card"], refresh: true }, { root });
+  assert.ok(r.ok, JSON.stringify(r));
+  assert.match(r.summary, /^Rebuilt language test-language from recipe quiet-ink and dark quiet-ember/);
+  assert.ok(r.changed.includes("kits/test-language/tokens.css") && !r.changed.includes("registry.json"));
+  assert.ok(read("kits/test-language/tokens.css").includes("#123456"));
+  assert.ok(read("kits/test-language/tokens.css").includes('[data-theme="dark"]'), "the dark partner is still there");
+  assert.ok(read(md).endsWith("## Rules\n\nOne accent on a screen, never two.\n"));
+  assert.equal(loadRegistry(root).kits.filter((k) => k.id === "test-language").length, 1);
+  const other = await call(languageBuild, { id: "test-language", recipe: "quiet-celadon", refresh: true }, { root });
+  assert.equal(other.ok, false, "refresh is for the same recipe only");
+  const hand = loadRegistry(root).kits.find((k) => k.id === "map-lens")!;
+  const made = await call(languageBuild, { id: "map-lens", recipe: hand.recipe, refresh: true }, { root });
+  assert.equal(made.ok, false);
+  assert.match((made as { error: string }).error, /made by hand/);
+});

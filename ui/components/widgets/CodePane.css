@@ -1,0 +1,35 @@
+/* CodePane: the sunken ground, one rule round it, and a head one step toward the rule colour.
+   The tints are text roles (success, warn, accent), so every palette brings its own. */
+.ds-codepane {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--ds-border-default);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-bg-sunken);
+  color: var(--ds-text-primary);
+}
+.ds-codepane__head {
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border-bottom: 1px solid var(--ds-border-default);
+  background: color-mix(in srgb, var(--ds-bg-sunken), var(--ds-border-default) 25%);
+  font-size: var(--ds-text-xs);
+  font-weight: var(--ds-weight-semibold);
+  line-height: var(--ds-leading-snug);
+}
+.ds-codepane__body {
+  margin: 0;
+  padding: var(--ds-space-2) var(--ds-space-4);
+  overflow-x: auto;
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-2xs);
+  line-height: 1.42;
+  tab-size: 2;
+}
+.ds-codepane__body:focus-visible { box-shadow: inset var(--ds-focus-ring); }
+.ds-codepane__body code { font: inherit; }
+.ds-codepane__key { color: var(--ds-text-primary); }
+.ds-codepane__string { color: var(--ds-text-success); }
+.ds-codepane__number { color: var(--ds-text-warn); }
+.ds-codepane__literal { color: var(--ds-text-accent); }
+.ds-codepane__mark { color: var(--ds-text-secondary); }

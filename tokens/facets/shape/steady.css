@@ -1,0 +1,10 @@
+/* Shape · steady: one 8 px corner for controls and panes alike, 4 px for small marks, from reference 012.
+   Between crisp (controls 4, panes 6) and rounded (controls 10, panes 16): nothing is square, nothing is soft. */
+[data-shape="steady"] {
+  --ds-radius-xs: 4px;
+  --ds-radius-sm: 6px;
+  --ds-radius-md: 8px;
+  --ds-radius-lg: 8px;
+  --ds-radius-xl: 12px;
+  --ds-radius-2xl: 16px;
+}

@@ -121,7 +121,7 @@ export const render = defineOp({
       return {
         summary:
           `${files.length} PNG${files.length === 1 ? "" : "s"} of ${target ?? show} in ${ms} ms: ${files.map((f) => `${f.path} (${f.width}x${f.height})`).join(", ")}.` +
-          (hides.length ? ` Not all of it is in the picture: ${hides[0].clipped.slice(0, 4).map((c) => `${c.what} scrolls and hides ${c.hidden} px`).join("; ")}${hides[0].clipped.length > 4 ? "; …" : ""}.` : "") +
+          (hides.length ? ` Not all of it is in the picture: ${hides[0].clipped.slice(0, 4).map((c) => `${c.what} scrolls and hides ${[c.hidden ? `${c.hidden} px down` : "", c.across ? `${c.across} px across` : ""].filter(Boolean).join(" and ")}`).join("; ")}${hides[0].clipped.length > 4 ? "; …" : ""}.` : "") +
           (capped.length ? " The page is taller than 16000 px; the picture stops there." : ""),
         data: { files, ms },
         changed: files.map((f) => f.path),

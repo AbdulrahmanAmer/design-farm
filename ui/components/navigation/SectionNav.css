@@ -1,0 +1,60 @@
+/* SectionNav: text carries the list; colour is spent once, on the page being read. */
+.ds-sectionnav {
+  min-width: 0;
+  font-size: var(--ds-text-md);
+  line-height: 1.43;
+  color: var(--ds-text-secondary);
+}
+.ds-sectionnav__group + .ds-sectionnav__group { margin-top: var(--ds-space-4); }
+.ds-sectionnav__heading {
+  margin: 0 0 var(--ds-space-1);
+  font-size: inherit;
+}
+.ds-sectionnav__fold {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-2);
+  width: 100%;
+  min-height: var(--ds-space-8);
+  padding: 0 var(--ds-space-2);
+  border: 0;
+  border-radius: var(--ds-radius-xs);
+  background: transparent;
+  font-weight: var(--ds-weight-semibold);
+  line-height: inherit;
+  color: var(--ds-text-primary);
+  text-align: start;
+}
+.ds-sectionnav__fold:hover { background: var(--ds-bg-hover); }
+.ds-sectionnav__chevron {
+  flex: none;
+  color: var(--ds-text-secondary);
+  transition: transform var(--ds-duration-fast) var(--ds-ease-out);
+}
+.ds-sectionnav__fold.is-open .ds-sectionnav__chevron { transform: rotate(90deg); }
+
+.ds-sectionnav__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ds-sectionnav__list--nested { margin-left: var(--ds-space-4); }
+.ds-sectionnav__link {
+  display: block;
+  padding: calc(var(--ds-space-1) + 2px) var(--ds-space-4);
+  border-radius: var(--ds-radius-xs);
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.ds-sectionnav__link--nested { padding-block: var(--ds-space-1); }
+.ds-sectionnav__link:hover {
+  background: var(--ds-bg-hover);
+  color: var(--ds-text-primary);
+}
+.ds-sectionnav__link.is-current {
+  background: var(--ds-bg-accent-soft);
+  font-weight: var(--ds-weight-semibold);
+  color: var(--ds-text-accent);
+}

@@ -8,9 +8,16 @@
  * docs/proof/e2e/job2/run-1.md.
  */
 import { spawnSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { writeFileSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { repo, run } from "./client.ts";
+
+/**
+ * The design work this run wrote is in the farm now, and the run reads it from there, so there is one copy. The
+ * record beside it (docs/proof/e2e) is the run as it happened; on a farm without these files the run cannot
+ * make them again.
+ */
+const here = (path: string): string => readFileSync(join(repo, path), "utf8");
 
 const NAME = "Sparkline";
 const DIR = "ui/components/primitives";
@@ -30,220 +37,11 @@ const PROOF = "docs/proof/e2e/job2";
 //    now carries the decimals a speed test gives, and whole-number counts stay on curve "straight".
 // 3. One reading drew the same dashed rule as none. One reading is now the rule and a dot: what is known.
 // 4. The 900 px viewport cut the last examples off in three looks: the renders are full_page now.
-const TSX = `import { cx } from "../../lib/cx";
-import "./Sparkline.css";
+const TSX = here(FILES[0]);
 
-export interface SparklineProps {
-  /** The series, oldest first. With fewer than two finite values there is no stroke: a dashed rule, and a dot when one value is known. */
-  values: readonly number[];
-  /** What the series is, e.g. "Download speed, last 12 hours". Read out with the first, last, low and high value. */
-  label: string;
-  /** line: the stroke alone. area: the stroke over a faint fill, for a series that is a quantity. */
-  variant?: "line" | "area";
-  /** The stroke's role: accent for the one series a screen is about, neutral beside other colour. */
-  tone?: "accent" | "neutral" | "success" | "danger";
-  /** sm sits in a row of text, md under a figure, lg alone in a card. */
-  size?: "sm" | "md" | "lg";
-  /** smooth never overshoots a value; straight is for counts that jump. */
-  curve?: "smooth" | "straight";
-  /** A reference level in the units of values (a target, a limit): a dashed rule across the plot. */
-  baseline?: number;
-  /** Formats the numbers in the spoken summary, e.g. (v) => v + " MB/s". */
-  format?: (value: number) => string;
-  className?: string;
-}
+const CSS = here(FILES[1]);
 
-const round = (n: number) => Math.round(n * 100) / 100;
-const at = (x: number, y: number) => round(x) + " " + round(y);
-
-/** The path through evenly spaced points: straight segments, or a monotone cubic (Fritsch-Butland tangents). */
-function trace(ys: readonly number[], smooth: boolean): string {
-  const step = 100 / (ys.length - 1);
-  let d = "M" + at(0, ys[0]);
-  if (!smooth) {
-    for (let i = 1; i < ys.length; i++) d += "L" + at(i * step, ys[i]);
-    return d;
-  }
-  const slope = ys.slice(1).map((y, i) => (y - ys[i]) / step);
-  const tangent = ys.map((_, i) => {
-    if (i === 0) return slope[0];
-    if (i === ys.length - 1) return slope[i - 1];
-    return slope[i - 1] * slope[i] <= 0 ? 0 : (2 * slope[i - 1] * slope[i]) / (slope[i - 1] + slope[i]);
-  });
-  for (let i = 0; i < ys.length - 1; i++) {
-    const third = step / 3;
-    d += "C" + at(i * step + third, ys[i] + tangent[i] * third) + " " + at((i + 1) * step - third, ys[i + 1] - tangent[i + 1] * third) + " " + at((i + 1) * step, ys[i + 1]);
-  }
-  return d;
-}
-
-/** A series over time as one stroke with a dot on the latest value. No axes: the figure beside it gives the scale. */
-export function Sparkline({ values, label, variant = "line", tone = "accent", size = "md", curve = "smooth", baseline, format = String, className }: SparklineProps) {
-  const points = values.filter((v) => Number.isFinite(v));
-  const empty = points.length < 2;
-  const low = Math.min(...points);
-  const high = Math.max(...points);
-  const lowest = baseline === undefined ? low : Math.min(low, baseline);
-  const highest = baseline === undefined ? high : Math.max(high, baseline);
-  /* An area keeps some body under its lowest value, so the fill never pinches out to nothing. */
-  const floor = variant === "area" ? lowest - (highest - lowest) * 0.2 : lowest;
-  const span = highest - floor;
-  const y = (v: number) => (span === 0 ? 50 : 100 - ((v - floor) / span) * 100);
-  const ys = points.map(y);
-  const line = empty ? "" : trace(ys, curve === "smooth");
-  const spoken = empty
-    ? label + (points.length ? ": one reading, " + format(points[0]) : ": no data yet")
-    : label + ": " + points.length + " points, from " + format(points[0]) + " to " + format(points[points.length - 1]) + ", low " + format(low) + ", high " + format(high) + (baseline === undefined ? "" : ", reference " + format(baseline));
-  return (
-    <div className={cx("ds-sparkline", \`ds-sparkline--\${variant}\`, \`ds-sparkline--\${tone}\`, \`ds-sparkline--\${size}\`, empty && "is-empty", className)} role="img" aria-label={spoken}>
-      <div className="ds-sparkline__plot">
-        {empty && <span className="ds-sparkline__rule" style={{ top: "50%" }} />}
-        {!empty && baseline !== undefined && <span className="ds-sparkline__rule" style={{ top: y(baseline) + "%" }} />}
-        {!empty && (
-          <svg className="ds-sparkline__svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden focusable="false">
-            {variant === "area" && <path className="ds-sparkline__area" d={line + "L100 100L0 100Z"} />}
-            <path className="ds-sparkline__line" d={line} />
-          </svg>
-        )}
-        {points.length > 0 && <span className="ds-sparkline__dot" style={{ top: (empty ? 50 : ys[ys.length - 1]) + "%" }} />}
-      </div>
-    </div>
-  );
-}
-`;
-
-const CSS = `/* Sparkline: one stroke in a role colour. The plot stretches; stroke, dot and rule keep their pixel size. */
-.ds-sparkline {
-  --ds-sparkline-ink: var(--ds-text-accent);
-  --ds-sparkline-stroke: 2px;
-  --ds-sparkline-dot: 7px;
-  display: block;
-  width: 100%;
-  min-width: 0;
-  /* room for half the dot at the latest value, and for the stroke at the high and the low */
-  padding: 4px 4px 4px 1px;
-}
-.ds-sparkline--neutral { --ds-sparkline-ink: var(--ds-text-primary); }
-.ds-sparkline--success { --ds-sparkline-ink: var(--ds-text-success); }
-.ds-sparkline--danger { --ds-sparkline-ink: var(--ds-text-danger); }
-.ds-sparkline--sm { --ds-sparkline-stroke: 1.5px; --ds-sparkline-dot: 5px; }
-
-.ds-sparkline__plot {
-  position: relative;
-  height: var(--ds-space-10);
-}
-.ds-sparkline--sm .ds-sparkline__plot { height: var(--ds-space-5); }
-.ds-sparkline--lg .ds-sparkline__plot { height: var(--ds-space-16); }
-
-.ds-sparkline__svg {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.ds-sparkline__line {
-  fill: none;
-  stroke: var(--ds-sparkline-ink);
-  stroke-width: var(--ds-sparkline-stroke);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
-}
-.ds-sparkline__area {
-  fill: var(--ds-sparkline-ink);
-  fill-opacity: 0.12;
-  stroke: none;
-}
-.ds-sparkline__dot {
-  position: absolute;
-  inset-inline-end: 0;
-  width: var(--ds-sparkline-dot);
-  height: var(--ds-sparkline-dot);
-  margin: calc(var(--ds-sparkline-dot) / -2);
-  border-radius: 50%;
-  background: var(--ds-sparkline-ink);
-}
-/* The reference level, and the whole drawing when there is nothing to draw yet. */
-.ds-sparkline__rule {
-  position: absolute;
-  inset-inline: 0;
-  border-top: 1px dashed var(--ds-text-muted);
-}
-`;
-
-const EXAMPLE = `import { Card } from "../primitives/Card";
-import { KeyValueList, Readout, ReadoutGroup } from "../widgets/Status";
-import { Sparkline } from "./Sparkline";
-
-/* One home line over twelve hours, read once an hour. */
-const download = [38, 41, 40, 44, 39, 42, 47, 45, 48, 46, 51, 52];
-const upload = [11.2, 11.9, 12.4, 11.6, 12.8, 12.1, 12.6, 13.9, 13.2, 13.5, 14.3, 14.1];
-const ping = [21, 19, 22, 20, 24, 23, 31, 38, 35, 42, 40, 47];
-const devices = [4, 4, 5, 5, 3, 3, 4, 6, 6, 5, 4, 4];
-const signal = [52, 55, 61, 60, 66, 70, 69, 74, 78, 77, 81, 84];
-const speed = (v: number) => v + " MB/s";
-
-export const examples: Record<string, () => JSX.Element> = {
-  "Tones: accent, neutral, success, danger": () => (
-    <>
-      <div style={{ width: 160 }}><Sparkline values={download} label="Download speed, last 12 hours" format={speed} /></div>
-      <div style={{ width: 160 }}><Sparkline tone="neutral" values={upload} label="Upload speed, last 12 hours" format={speed} /></div>
-      <div style={{ width: 160 }}><Sparkline tone="success" values={signal} label="Wi-Fi signal in percent, last 12 hours" /></div>
-      <div style={{ width: 160 }}><Sparkline tone="danger" values={ping} label="Ping in milliseconds, last 12 hours" /></div>
-    </>
-  ),
-  "Area with a reference level (the 40 MB/s the plan promises)": () => (
-    <div style={{ width: 320 }}>
-      <Sparkline variant="area" size="lg" values={download} baseline={40} label="Download speed, last 12 hours" format={speed} />
-    </div>
-  ),
-  "Sizes: sm, md, lg": () => (
-    <>
-      <div style={{ width: 96 }}><Sparkline size="sm" values={download} label="Download speed, last 12 hours" format={speed} /></div>
-      <div style={{ width: 160 }}><Sparkline values={download} label="Download speed, last 12 hours" format={speed} /></div>
-      <div style={{ width: 240 }}><Sparkline size="lg" values={download} label="Download speed, last 12 hours" format={speed} /></div>
-    </>
-  ),
-  "Straight segments, for a count that jumps": () => (
-    <div style={{ width: 240 }}><Sparkline curve="straight" tone="neutral" values={devices} label="Devices online, last 12 hours" /></div>
-  ),
-  "Under a figure, in a card": () => (
-    <div style={{ width: 360 }}>
-      <Card>
-        <ReadoutGroup title="Line speed, last 12 hours">
-          <Readout label="Download" icon="arrowDown" value="52" unit="MB/s" />
-          <Readout label="Upload" icon="arrowUp" value="14" unit="MB/s" />
-        </ReadoutGroup>
-        <div style={{ marginTop: 12 }}>
-          <Sparkline variant="area" values={download} baseline={40} label="Download speed, last 12 hours" format={speed} />
-        </div>
-      </Card>
-    </div>
-  ),
-  "In a row of facts": () => (
-    <div style={{ width: 360 }}>
-      <Card padding="none">
-        <KeyValueList
-          label="Router, last 12 hours"
-          rows={[
-            { label: "Download", value: <div style={{ display: "flex", alignItems: "center", gap: 12 }}><div style={{ width: 72 }}><Sparkline size="sm" values={download} label="Download speed" format={speed} /></div>52 MB/s</div> },
-            { label: "Ping", value: <div style={{ display: "flex", alignItems: "center", gap: 12 }}><div style={{ width: 72 }}><Sparkline size="sm" tone="danger" values={ping} label="Ping in milliseconds" /></div>47 ms</div> },
-            { label: "Devices", value: <div style={{ display: "flex", alignItems: "center", gap: 12 }}><div style={{ width: 72 }}><Sparkline size="sm" tone="neutral" curve="straight" values={devices} label="Devices online" /></div>4</div> },
-          ]}
-        />
-      </Card>
-    </div>
-  ),
-  "No data yet: nothing read, and one reading since the restart": () => (
-    <>
-      <div style={{ width: 160 }}><Sparkline values={[]} label="Download speed since the restart" format={speed} /></div>
-      <div style={{ width: 160 }}><Sparkline values={[52]} label="Download speed since the restart" format={speed} /></div>
-    </>
-  ),
-};
-`;
+const EXAMPLE = here(FILES[2]);
 
 await run("job 2, a new component from scratch on the farm's tokens (Sparkline)", async (tool, note) => {
   await tool("farm_status");

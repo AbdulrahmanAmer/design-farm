@@ -1,0 +1,42 @@
+[
+ {
+  "name": "build",
+  "cmd": "npm run build"
+ },
+ {
+  "name": "typecheck",
+  "cmd": "npx tsc --noEmit"
+ },
+ {
+  "name": "typecheck-farm",
+  "cmd": "npx tsc -p farm"
+ },
+ {
+  "name": "test",
+  "cmd": "npm test"
+ },
+ {
+  "name": "harvest-measure",
+  "cmd": "node bin/farm.mjs measure_image --image refs/002-soft-widgets/reference.png"
+ },
+ {
+  "name": "remix-check",
+  "cmd": "node bin/farm.mjs remix_check --run 001-farm-home --reference refs/001-planify-dashboard/reference.webp"
+ },
+ {
+  "name": "export-tokens",
+  "cmd": "node bin/farm.mjs tokens_export --out shots/timing/export.css"
+ },
+ {
+  "name": "render",
+  "cmd": "node bin/farm.mjs render --target remix/001-farm-home/directions/ledger/page.html --out-dir shots/timing"
+ },
+ {
+  "name": "status",
+  "cmd": "node bin/farm.mjs status"
+ },
+ {
+  "name": "search",
+  "cmd": "node bin/farm.mjs search --query \"quiet glass card\""
+ }
+]

@@ -2,7 +2,7 @@
 
 Harvested 2026-11-20. Origin: Own work: docs/proof/e2e/job1/after.html, rendered by farm_render at 1280 px
 
-The run that harvested it, call by call: `docs/proof/e2e/job3.md` (job 3, through the MCP server).
+The run that harvested it, call by call: `docs/proof/e2e/job3-own-work.md` (job 3 on own work, through the MCP server).
 
 ## Measured
 
@@ -44,5 +44,5 @@ StatCard, ProgressBar, SideRail and Button cover it.
 ## Not done
 
 The reference was not rebuilt as a page of library components (guide step 6) and so not compared against its
-rebuild. The look was checked on the library's dashboard page (`docs/proof/e2e/job3/dashboard`), and with glass,
-capsule, manrope and roomy in place of its own facets (`docs/proof/e2e/job3/other-facets`).
+rebuild. The look was checked on the library's dashboard page (`docs/proof/e2e/job3-own-work/dashboard`), and with glass,
+capsule, manrope and roomy in place of its own facets (`docs/proof/e2e/job3-own-work/other-facets`).

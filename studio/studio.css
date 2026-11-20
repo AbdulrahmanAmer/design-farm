@@ -493,7 +493,7 @@ button.ds-row { width: 100%; background: none; border-inline: 0; border-bottom: 
 .ds-swatch__bars i { display: block; width: calc(10px * var(--ds-density, 1)); height: calc(28px * var(--ds-density, 1)); background: var(--ds-text-primary); }
 
 /* ---- Code and long text -------------------------------------------------- */
-.ds-code { margin: 0; padding: var(--ds-space-4); overflow-x: auto; background: var(--ds-bg-surface); border: 1px solid var(--ds-border-default); font-family: var(--ds-font-mono); font-size: var(--ds-text-sm); line-height: 1.55; white-space: pre; tab-size: 2; }
+.ds-code { margin: 0; padding: var(--ds-space-4); overflow-x: auto; background: var(--ds-bg-surface); border: 1px solid var(--ds-border-default); font-family: var(--ds-font-mono); font-size: var(--ds-text-sm); line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 2; }
 .ds-prose { font-size: var(--ds-text-md); overflow-wrap: anywhere; }
 .ds-prose h3 { margin: var(--ds-space-6) 0 var(--ds-space-2); font-family: var(--ds-font-display); font-size: var(--ds-text-xl); font-weight: var(--ds-weight-regular); }
 .ds-prose > div:first-child > h3 { margin-top: 0; }

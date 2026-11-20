@@ -20,6 +20,7 @@
 @import "./facets/palette/ledger-paper.css";
 @import "./facets/palette/ledger-night.css";
 @import "./facets/palette/dispatch.css";
+@import "./facets/palette/slate-indigo.css";
 @import "./facets/depth/lifted.css";
 @import "./facets/depth/neumorphic.css";
 @import "./facets/depth/flat.css";
@@ -29,6 +30,7 @@
 @import "./facets/shape/soft.css";
 @import "./facets/shape/crisp.css";
 @import "./facets/shape/capsule.css";
+@import "./facets/shape/steady.css";
 @import "./facets/type/urbanist.css";
 @import "./facets/type/manrope.css";
 @import "./facets/type/system.css";
