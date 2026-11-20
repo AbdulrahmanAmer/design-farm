@@ -789,8 +789,14 @@ def main(argv):
                                         "surface %s  pixel diff %s" % (d["surface"], d["pixel_diff"])])], sheet, quiet=True)
         print(json.dumps(d, indent=2)); return 0
     if cmd == "check" and len(argv) >= 3:
+        both = "--with-sheet" in argv  # the numbers and the sheet in one start of Python
+        if both:
+            argv.remove("--with-sheet")
         ref = opt("--reference"); width = opt("--width") or "1360"
-        return cmd_check(argv[2], ref, width)
+        code = cmd_check(argv[2], ref, width)
+        if both:
+            cmd_sheet(argv[2], ref)
+        return code
     if cmd == "sheet" and len(argv) >= 3:
         ref = opt("--reference")
         cmd_sheet(argv[2], ref); return 0

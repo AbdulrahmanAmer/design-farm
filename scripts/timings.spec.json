@@ -5,15 +5,15 @@
  },
  {
   "name": "typecheck",
-  "cmd": "npx tsc --noEmit"
- },
- {
-  "name": "typecheck-farm",
-  "cmd": "npx tsc -p farm"
+  "cmd": "npm run typecheck"
  },
  {
   "name": "test",
   "cmd": "npm test"
+ },
+ {
+  "name": "test-python",
+  "cmd": "npm run test:py"
  },
  {
   "name": "harvest-measure",

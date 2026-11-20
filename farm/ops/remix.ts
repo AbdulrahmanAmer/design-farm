@@ -88,11 +88,9 @@ export const remixCheck = defineOp({
     if (reference && !existsSync(abs(root, reference))) throw new FarmError(`The reference image ${reference} does not exist.`, "Pass a path in reference, or set DESIGN_FARM_REFS to the folder that holds the local refs/ images.");
     const missing = (stderr: string) => /reference image not found/.test(stderr);
     const refError = () => new FarmError("The reference image is not on this machine (reference images are gitignored).", "Pass reference (a path to the image), or set DESIGN_FARM_REFS to the folder that holds the local refs/ images.");
-    const check = py(root, "remix.py", ["check", join(root, dir), ...ref]);
+    const check = py(root, "remix.py", ["check", join(root, dir), "--with-sheet", ...ref]);
     if (missing(check.stderr)) throw refError();
     if (!existsSync(join(root, dir, "proof", "numbers.json")) || /Traceback/.test(check.stderr)) throw new FarmError(`remix check failed: ${lastLine(check.stderr) || lastLine(check.stdout)}`, "Check that contract.json is valid and each direction has shot-1360.png.");
-    const sheet = py(root, "remix.py", ["sheet", join(root, dir), ...ref]);
-    if (missing(sheet.stderr)) throw refError();
     const n = readJson(join(root, dir, "proof", "numbers.json")) as Numbers;
     const directions = Object.entries(n.directions).map(([did, d]) => ({
       id: did, status: d.status,

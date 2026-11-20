@@ -41,6 +41,8 @@ const CLIPPED = `(() => {
 
 const LIMITS = { launchMs: 20000, sendMs: 30000, loadMs: 45000, waitForMs: 15000, fontsMs: 8000, idleMs: 8000, workerMs: 600000 };
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+/** A page is idle when no request is on the wire and none has started or ended for this long. */
+const QUIET_MS = 250;
 
 export function findBrowser(): string | undefined {
   const candidates = [
@@ -96,7 +98,7 @@ class Cdp {
     const cdp = new Cdp(proc, profile, !shared);
     try {
       let wsUrl = "";
-      for (let t0 = Date.now(); Date.now() - t0 < LIMITS.launchMs && !wsUrl; await sleep(100)) {
+      for (let t0 = Date.now(); Date.now() - t0 < LIMITS.launchMs && !wsUrl; await sleep(25)) {
         try {
           const [port, path] = readFileSync(join(profile, "DevToolsActivePort"), "utf8").trim().split("\n");
           if (port && path) { wsUrl = `ws://127.0.0.1:${port}${path}`; cdp.port = Number(port); }
@@ -134,6 +136,8 @@ class Cdp {
       this.ws = new WebSocket(url);
       this.ws.onopen = () => { clearTimeout(timer); ok(); };
       this.ws.onerror = () => { clearTimeout(timer); err(new Error("the DevTools socket failed")); };
+      // A closed socket answers nothing more: end every wait now, or its timer keeps the process alive.
+      this.ws.onclose = () => { for (const waiting of [...this.pending.values()]) waiting.err(new Error("the DevTools socket closed")); this.pending.clear(); };
       this.ws.onmessage = (m) => {
         const msg = JSON.parse(String(m.data));
         const waiting = msg.id ? this.pending.get(msg.id) : undefined;
@@ -162,7 +166,8 @@ class Cdp {
   /** Ask the browser to quit, then end its process tree, then remove a profile that is ours. Safe to call twice. */
   async close(): Promise<void> {
     if (this.ws?.readyState === 1) {
-      try { await Promise.race([this.send("Browser.close", {}, undefined, 2000), sleep(2000)]); } catch { /* the kills follow */ }
+      // No second timer beside send's own: one left running held the worker open for 2 s after every shot.
+      try { await this.send("Browser.close", {}, undefined, 2000); } catch { /* closed before it answered, or late: the kills follow */ }
     }
     try { this.ws?.close(); } catch { /* already closed */ }
     // The process we started is not always the browser that keeps running (Edge hands off), so "gone" means the
@@ -230,8 +235,8 @@ async function shootOne(cdp: Cdp, shot: Shot): Promise<ShotResult> {
       }
       await run(`Promise.race([document.fonts ? document.fonts.ready.then(() => true) : true, new Promise((r) => setTimeout(r, ${LIMITS.fontsMs}))])`, true, LIMITS.fontsMs + 5000);
       const settle = async () => {
-        for (const t0 = Date.now(); (inflightIds.size > 0 || Date.now() - lastActivity < 400) && Date.now() - t0 < LIMITS.idleMs; ) await sleep(50);
-        await sleep(100);
+        for (const t0 = Date.now(); (inflightIds.size > 0 || Date.now() - lastActivity < QUIET_MS) && Date.now() - t0 < LIMITS.idleMs; ) await sleep(25);
+        await sleep(50); // one more frame painted
       };
       await settle();
       const params: Record<string, unknown> = { format: "png" };
