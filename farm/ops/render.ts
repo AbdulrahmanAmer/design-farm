@@ -1,0 +1,131 @@
+/** render: a PNG of a local page, an HTML file, or anything the stage shows (a component, a page, a sheet) in any look. */
+import { existsSync, readdirSync, statSync } from "node:fs";
+import { basename, dirname, extname, join, resolve, sep } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import * as z from "zod/v4";
+import { defineOp, FarmError, type Op } from "../ops.ts";
+import { shoot, type Shot } from "../lib/browser.ts";
+import { AXES, loadRegistry } from "../lib/registry.ts";
+import { rel } from "../lib/root.ts";
+
+const CODE = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const SHOW = /^(?:component:[A-Za-z0-9]+|page:[A-Za-z0-9_-]+|sheet:[A-Za-z0-9_-]+|all)$/;
+const slugOf = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80) || "page";
+const inside = (root: string, path: string) => path === root || path.startsWith(root + sep);
+const sameFolder = (a: string, b: string) => (process.platform === "win32" ? a.toLowerCase() === b.toLowerCase() : a === b);
+
+/** The page to photograph for a target: a local http URL as given, or an HTML file as a file URL. */
+function targetUrl(root: string, target: string): { url: string; slug: string } {
+  if (/^[a-z][a-z0-9+.-]+:\/\//i.test(target)) {
+    let u: URL;
+    try { u = new URL(target); } catch { throw new FarmError(`"${target}" is not a valid URL.`, "Give an http://127.0.0.1:<port>/… URL or an HTML file path."); }
+    if (!["http:", "https:"].includes(u.protocol) || !["127.0.0.1", "localhost"].includes(u.hostname))
+      throw new FarmError(`${u.host || target} is not a local address.`, "farm_render photographs local work only: an http://127.0.0.1 or http://localhost URL, or an HTML file under the farm.");
+    return { url: u.href, slug: slugOf(`${u.hostname}-${u.port}${u.pathname}`) };
+  }
+  const file = resolve(root, target);
+  if (!existsSync(file) || !statSync(file).isFile()) throw new FarmError(`No file ${file}.`, "Give an absolute path or one relative to the farm root, to an .html file.");
+  if (![".html", ".htm"].includes(extname(file).toLowerCase())) throw new FarmError(`${basename(file)} is not an HTML file.`, "Give an .html file, or a local http URL.");
+  return { url: pathToFileURL(file).href, slug: slugOf(`${basename(dirname(file))}-${basename(file, extname(file))}`) };
+}
+
+/** A Studio server for this root: the one already on the default port when it names the same root, else one for this call. */
+async function stageServer(root: string): Promise<{ origin: string; close(): Promise<void> }> {
+  const studio = await import("../studio.ts");
+  try {
+    const res = await fetch(`http://127.0.0.1:${studio.DEFAULT_PORT}/api/studio`, { signal: AbortSignal.timeout(1500) });
+    const info = (await res.json()) as { root?: string };
+    if (info.root && sameFolder(resolve(info.root), resolve(root))) return { origin: `http://127.0.0.1:${studio.DEFAULT_PORT}`, close: async () => {} };
+  } catch { /* none running there */ }
+  const started = await studio.startStudio({ root, port: await studio.freePort() });
+  return { origin: started.url, close: started.close };
+}
+
+/** Check the `show` value against what exists, so a typo is an error and not a picture of an empty note. */
+function checkShow(root: string, show: string): void {
+  const [kind, name = ""] = show.split(":");
+  if (kind === "component") {
+    const known = loadRegistry(root).components.map((c) => c.name);
+    if (!known.some((n) => n.toLowerCase() === name.toLowerCase())) throw new FarmError(`No component "${name}".`, `Registered components: ${known.slice(0, 60).join(", ")}.`);
+  } else if (kind === "page") {
+    let pages: string[] = [];
+    try { pages = readdirSync(join(CODE, "studio", "rebuilds")).filter((f) => f.endsWith(".tsx")).map((f) => f.replace(/\.tsx$/, "")); } catch { /* none yet */ }
+    if (!pages.some((p) => p.toLowerCase() === name.toLowerCase())) throw new FarmError(`No rebuilt page "${name}".`, `Pages: ${pages.join(", ") || "none yet"}.`);
+  } else if (kind === "sheet") {
+    if (!existsSync(join(CODE, "ui", "components", name))) throw new FarmError(`No component folder "${name}".`, "A sheet is one folder of ui/components: primitives, navigation, widgets, illustrations.");
+  }
+}
+
+export const render = defineOp({
+  name: "render",
+  title: "Render a PNG",
+  description:
+    "A PNG of anything the farm can show, at the widths asked, one browser for all of them. Give exactly one of target (an http://127.0.0.1 or http://localhost URL, or an HTML file such as a remix direction's page.html; any other host is refused) or show (component:<Name>, page:<name>, sheet:<folder> or all: the stage, in the look given by recipe or mix). Writes shots/<slug>/<slug>-<width>.png, or shot-<width>.png in out_dir (the remix step 4: widths 1360 and 390 beside the page). Returns each file's path, pixel size and bytes. Use farm_compare to measure two renders; look at the PNG yourself to judge it.",
+  kind: "write",
+  jobs: [1, 2, 3, 4, 5],
+  input: z.strictObject({
+    target: z.string().min(1).optional().describe("A local URL (http://127.0.0.1:… or http://localhost:…) or an HTML file, absolute or relative to the farm root"),
+    show: z.string().regex(SHOW, 'component:<Name>, page:<name>, sheet:<folder> or all').optional().describe("What the stage shows, in any look: component:Button, page:dashboard, sheet:widgets, all"),
+    recipe: z.string().optional().describe("With show: the recipe to wear, e.g. quiet-ink"),
+    mix: z.strictObject({
+      palette: z.string().optional(), depth: z.string().optional(), shape: z.string().optional(), type: z.string().optional(), density: z.string().optional(),
+    }).optional().describe("With show: facets that override the recipe, per axis"),
+    widths: z.array(z.number().int().min(200).max(4000)).min(1).max(8).default([1280]).describe("Viewport widths in CSS pixels, one PNG each"),
+    height: z.number().int().min(100).max(4000).default(900).describe("Viewport height in CSS pixels"),
+    full_page: z.boolean().default(false).describe("The whole scrolling page instead of one viewport"),
+    scale: z.number().min(1).max(3).default(1).describe("Device pixel ratio: 2 doubles the PNG's pixels"),
+    out_dir: z.string().optional().describe("Where to write (inside the farm root); files are then named shot-<width>.png"),
+  }),
+  example: { target: "remix/001-farm-home/directions/ledger/page.html", widths: [1360] },
+  async run({ target, show, recipe, mix, widths, height, full_page, scale, out_dir }, { root }) {
+    if (!target === !show) throw new FarmError(target ? "Both target and show were given." : "Neither target nor show was given.", "Give exactly one: target for a URL or an HTML file, show for a component, page or sheet on the stage.");
+    if (target && (recipe || mix)) throw new FarmError("recipe and mix apply to show only.", "A target page wears its own look; to see a component in a look, use show.");
+    const reg = loadRegistry(root);
+    if (recipe && !reg.recipes[recipe]) throw new FarmError(`No recipe "${recipe}".`, `Known recipes: ${Object.keys(reg.recipes).join(", ")}.`);
+    for (const axis of AXES) {
+      const id = mix?.[axis];
+      if (id && !reg.facets[axis].some((f) => f.id === id)) throw new FarmError(`No ${axis} facet "${id}".`, `Known ${axis} facets: ${reg.facets[axis].map((f) => f.id).join(", ")}.`);
+    }
+    const absRoot = resolve(root);
+    const dir = out_dir ? resolve(absRoot, out_dir) : undefined;
+    if (dir && !inside(absRoot, dir)) throw new FarmError(`out_dir ${dir} is outside the farm.`, "Give a folder inside the farm root, for example shots/mine or a remix direction's folder.");
+
+    const t0 = Date.now();
+    let url: string;
+    let slug: string;
+    let waitFor: string | undefined;
+    let stage: { close(): Promise<void> } | undefined;
+    try {
+      if (target) ({ url, slug } = targetUrl(absRoot, target));
+      else {
+        checkShow(absRoot, show!);
+        const s = await stageServer(absRoot);
+        stage = s;
+        const q = new URLSearchParams({ show: show! });
+        if (recipe) q.set("recipe", recipe);
+        for (const axis of AXES) if (mix?.[axis]) q.set(axis, mix[axis]!);
+        url = `${s.origin}/stage.html?${q}`;
+        slug = slugOf([show, recipe, ...AXES.map((a) => mix?.[a])].filter(Boolean).join("-"));
+        waitFor = show!.startsWith("page:") ? "#root > *" : ".ds-stage-block, .ds-stage-note";
+      }
+      const base = dir ?? join(absRoot, "shots", slug);
+      const shots: Shot[] = widths.map((width) => ({
+        url, width, height, scale, fullPage: full_page, waitFor,
+        out: join(base, dir ? `shot-${width}.png` : `${slug}-${width}.png`),
+      }));
+      const done = await shoot(shots, { root: absRoot });
+      const files = done.map((f) => ({ path: rel(absRoot, f.out), width: f.width, height: f.height, bytes: f.bytes }));
+      const ms = Date.now() - t0;
+      return {
+        summary: `${files.length} PNG${files.length === 1 ? "" : "s"} of ${target ?? show} in ${ms} ms: ${files.map((f) => `${f.path} (${f.width}x${f.height})`).join(", ")}.`,
+        data: { files, ms },
+        changed: files.map((f) => f.path),
+        next: ["Look at the PNG, then farm_slop_audit or farm_compare as the job needs"],
+      };
+    } finally {
+      await stage?.close();
+    }
+  },
+});
+
+export const renderOps: Op[] = [render];

@@ -2,10 +2,13 @@
  * The MCP face: one tool per operation (farm_<name>), generated from the operation table.
  * Stdio only; stdout carries the protocol, so nothing here prints to it.
  */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { McpServer } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { call, envelope, type Op } from "./ops.ts";
 import { ops } from "./ops/index.ts";
+import { JOBS } from "./ops/read.ts";
 import { farmRoot } from "./lib/root.ts";
 
 const VERSION = "0.2.0";
@@ -36,6 +39,27 @@ export function createServer(): McpServer {
       },
     );
   }
+  // The method for each job, twice: as a prompt (a slash command in clients that show them) and as a resource.
+  for (const [job, { title }] of Object.entries(JOBS)) {
+    const guide = () => readFileSync(join(ctx.root, "guides", job + ".md"), "utf8");
+    server.registerPrompt(
+      "farm_" + job,
+      { title, description: `${title}: the farm's method, step by step, with the tool for each step.` },
+      async () => ({ messages: [{ role: "user", content: { type: "text", text: `Do this job with the design-farm tools (farm_…), following the method below. Start with farm_status.\n\n${guide()}` } }] }),
+    );
+    server.registerResource(
+      "guide-" + job,
+      `farm://guide/${job}`,
+      { title: "Guide: " + title, description: `The method for the job "${job}" (guides/${job}.md).`, mimeType: "text/markdown" },
+      async (uri) => ({ contents: [{ uri: uri.href, mimeType: "text/markdown", text: guide() }] }),
+    );
+  }
+  server.registerResource(
+    "registry",
+    "farm://registry",
+    { title: "The registry", description: "registry.json: every reference, facet, recipe, component and language, with where each came from. Large; prefer farm_list, farm_search and farm_get.", mimeType: "application/json" },
+    async (uri) => ({ contents: [{ uri: uri.href, mimeType: "application/json", text: readFileSync(join(ctx.root, "registry.json"), "utf8") }] }),
+  );
   return server;
 }
 

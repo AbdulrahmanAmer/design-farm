@@ -24,6 +24,7 @@ on axes that do not share an answer with the designer who made the page:
 
 Needs Pillow only (requirements.txt). Exit code of check: 0 all measured checks pass, 1 otherwise.
 """
+import functools
 import json
 import math
 import os
@@ -59,6 +60,9 @@ def oklab(r, g, b):
             0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s)
 
 
+_oklab_of = functools.lru_cache(maxsize=None)(oklab)   # an image repeats its colours; same function, same values
+
+
 def to_hex(lab):
     L, a, b = lab
     l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3
@@ -91,8 +95,14 @@ def dist(p, q):
 def clusters(labs, top):
     """Coarse OKLab bins, the heaviest 'top' of them as (weight, mean colour); weights sum to 1."""
     bins = {}
-    for L, a, b in labs:
-        k = (int(L / 0.05), int(math.floor(a / 0.03)), int(math.floor(b / 0.03)))
+    keys = {}
+    for lab in labs:
+        k = keys.get(lab)
+        if k is None:
+            L, a, b = lab
+            k = keys[lab] = (int(L / 0.05), int(math.floor(a / 0.03)), int(math.floor(b / 0.03)))
+        else:
+            L, a, b = lab
         e = bins.get(k)
         if e is None:
             bins[k] = [1, L, a, b]
@@ -169,13 +179,14 @@ def _structure_maps(labs):
     Ls = [l[0] for l in labs]
     mag = [0.0] * n
     for y in range(1, AH - 1):
-        for x in range(1, AW - 1):
-            i = y * AW + x
-            mag[i] = abs(Ls[i + 1] - Ls[i - 1]) + abs(Ls[i + AW] - Ls[i - AW])
+        i = y * AW + 1
+        j = i + AW - 2
+        mag[i:j] = [abs(r - l) + abs(d - u) for r, l, d, u in zip(Ls[i + 1:j + 1], Ls[i - 1:j - 1], Ls[i + AW:j + AW], Ls[i - AW:j - AW])]
     ref = max(0.02, sorted(mag)[int(n * 0.95)])
     edges = [min(1.0, m / ref) for m in mag]
     ground = clusters(labs, 1)[0][1]
-    ink = [min(1.0, dist(l, ground) / 0.25) for l in labs]
+    inks = {}
+    ink = [inks[l] if l in inks else inks.setdefault(l, min(1.0, dist(l, ground) / 0.25)) for l in labs]
     maps = {}
     for name, g in (("edges", edges), ("ink", ink)):
         fine, fw, fh = pool(g, AW, AH, 8, 8)       # 24 x 16
@@ -206,7 +217,7 @@ def fingerprint(path):
     path = getattr(im, "filename", "") or "(variant)"
     size = im.size
     px = _pixels(im)
-    labs = [oklab(r, g, b) for r, g, b in px]
+    labs = [_oklab_of(r, g, b) for r, g, b in px]
     n = len(labs)
 
     surface = clusters(labs, 12)
@@ -250,7 +261,7 @@ def fingerprint(path):
     if box:
         w, h = im.size
         crop = im.crop((int(box[0] * w), int(box[1] * h), int(box[2] * w), int(box[3] * h)))
-        tight = _structure_maps([oklab(r, g, b) for r, g, b in _pixels(crop)])[0]
+        tight = _structure_maps([_oklab_of(r, g, b) for r, g, b in _pixels(crop)])[0]
     else:
         tight = maps
     quiet = sum(1 for v in maps["edges"]["fine"] if v < QUIET_EDGE) / len(maps["edges"]["fine"])
@@ -757,6 +768,7 @@ def main(argv):
         print(json.dumps(fp, indent=2)); return 0
     if cmd == "distance" and len(argv) >= 4:
         d = distance(fingerprint(argv[2]), fingerprint(argv[3])); d["pixel_diff"] = pixel_diff(argv[2], argv[3])
+        d["thresholds"] = {"structure": T_STRUCTURE, "accent": T_ACCENT, "hue_gap": T_HUE, "surface": T_SURFACE}
         print(json.dumps(d, indent=2)); return 0
     if cmd == "check" and len(argv) >= 3:
         ref = opt("--reference"); width = opt("--width") or "1360"

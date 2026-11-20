@@ -70,6 +70,13 @@ def _quantize(pixels: list[tuple[int, int, int]], n: int, total: int) -> list[di
     return out
 
 
+def _counted(img: Image.Image) -> Counter:
+    """Pixel -> count, in order of first appearance. Every rule below depends only on the colour, so the
+    colorsys maths runs once per distinct colour instead of once per pixel."""
+    getter = getattr(img, "get_flattened_data", img.getdata)
+    return Counter(getter())
+
+
 def extract(path: str, n: int, crop: tuple[int, int, int, int] | None) -> list[dict]:
     """Neutral and chromatic pixels are quantized separately so small accents survive."""
     img = Image.open(path).convert("RGB")
@@ -79,11 +86,14 @@ def extract(path: str, n: int, crop: tuple[int, int, int, int] | None) -> list[d
     img.thumbnail((360, 360))
     getter = getattr(img, "get_flattened_data", img.getdata)
     pixels = list(getter())
-    neutral, chromatic = [], []
-    for p in pixels:
+    kind: dict = {}
+    for p in _counted(img):
         _, l, s = colorsys.rgb_to_hls(*(c / 255 for c in p))
         # Saturation is unstable near black/white; treat those as neutral.
-        (chromatic if s > 0.28 and 0.08 < l < 0.92 else neutral).append(p)
+        kind[p] = s > 0.28 and 0.08 < l < 0.92
+    neutral, chromatic = [], []
+    for p in pixels:
+        (chromatic if kind[p] else neutral).append(p)
     total = len(pixels)
     n_chroma = max(2, n // 2) if chromatic else 0
     colors = _quantize(neutral, n - n_chroma, total) + _quantize(chromatic, n_chroma, total)
@@ -101,16 +111,15 @@ def fills(path: str, crop: tuple[int, int, int, int] | None) -> list[dict]:
     if crop:
         x, y, w, h = crop
         img = img.crop((x, y, x + w, y + h))
-    getter = getattr(img, "get_flattened_data", img.getdata)
     buckets: dict[int, Counter] = {}
     total = img.width * img.height
-    for p in getter():
+    for p, count in _counted(img).items():
         hh, l, s = colorsys.rgb_to_hls(*(c / 255 for c in p))
         if s < 0.45 or not 0.08 < l < 0.9:
             continue
         key = int(hh * 12) % 12
         snapped = tuple(min(255, round(c / 4) * 4) for c in p)
-        buckets.setdefault(key, Counter())[snapped] += 1
+        buckets.setdefault(key, Counter())[snapped] += count
     out = []
     for key, counter in buckets.items():
         rgb, _ = counter.most_common(1)[0]
@@ -125,12 +134,11 @@ def find_ink(path: str, crop: tuple[int, int, int, int] | None) -> str | None:
     if crop:
         x, y, w, h = crop
         img = img.crop((x, y, x + w, y + h))
-    getter = getattr(img, "get_flattened_data", img.getdata)
     dark: Counter = Counter()
-    for p in getter():
+    for p, count in _counted(img).items():
         _, l, s = colorsys.rgb_to_hls(*(c / 255 for c in p))
         if l < 0.22 and s < 0.45:
-            dark[tuple(min(255, round(c / 4) * 4) for c in p)] += 1
+            dark[tuple(min(255, round(c / 4) * 4) for c in p)] += count
     return hex_of(dark.most_common(1)[0][0]) if dark else None
 
 

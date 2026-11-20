@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Flowly - Team dashboard</title>
+<style>
+  :root {
+    --bg: #f6f6f4;
+    --surface: #ffffff;
+    --line: rgba(20, 20, 20, 0.08);
+    --text: #1d1d1b;
+    --text-2: #5c5c57;
+    --text-3: #77776f;
+    --accent: #1f5eff;
+    --on-accent: #ffffff;
+    --ok: #1a7f4b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Inter", system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text);
+    background: var(--bg);
+  }
+  .shell { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+  .sidebar { padding: 20px 12px; background: var(--surface); border-right: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; gap: 8px; padding: 0 8px; margin-bottom: 24px; }
+  .brand-mark { width: 24px; height: 24px; border-radius: 8px; background: var(--accent); }
+  .brand-name { font-size: 16px; font-weight: 600; }
+  .nav a {
+    display: flex; align-items: center; gap: 8px;
+    height: 36px; padding: 0 8px; margin-bottom: 4px;
+    border-radius: 8px; color: var(--text-2); text-decoration: none; font-weight: 500;
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+  .nav a:hover { background: var(--bg); color: var(--text); }
+  .nav a.active { background: var(--bg); color: var(--text); }
+  .nav svg { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.5; }
+  .main { padding: 24px 32px; }
+  .head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 24px; }
+  h1 { font-size: 24px; font-weight: 600; margin: 0; }
+  .sub { color: var(--text-3); margin: 4px 0 0; }
+  .actions { display: flex; gap: 8px; }
+  .btn {
+    height: 36px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--line);
+    font: inherit; font-weight: 500; cursor: pointer; color: var(--text); background: var(--surface);
+    transition: background-color 120ms ease, border-color 120ms ease;
+  }
+  .btn:hover { background: var(--bg); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .btn.primary:hover { background: #1a52e0; }
+  .grid { display: grid; grid-template-columns: 1.7fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .card { padding: 20px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
+  .card.lead { padding: 24px; }
+  .label { font-size: 12px; color: var(--text-3); }
+  .num { font-size: 28px; font-weight: 500; margin: 8px 0 4px; font-variant-numeric: tabular-nums; }
+  .delta { font-size: 12px; color: var(--ok); font-variant-numeric: tabular-nums; }
+  .status { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-2); }
+  .status i { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+  .panel { padding: 24px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
+  .panel h2 { font-size: 16px; font-weight: 600; margin: 0 0 16px; }
+  .row { display: grid; grid-template-columns: 120px 1fr 48px; align-items: center; gap: 16px; height: 36px; }
+  .track { height: 8px; border-radius: 4px; background: var(--bg); }
+  .fill { height: 100%; border-radius: 4px; background: var(--accent); }
+  .row span:last-child { text-align: right; color: var(--text-2); font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark"></span><span class="brand-name">Flowly</span></div>
+    <nav class="nav">
+      <a class="active" href="#"><svg viewBox="0 0 16 16"><path d="M2 7l6-5 6 5v7H2z" /></svg>Overview</a>
+      <a href="#"><svg viewBox="0 0 16 16"><path d="M2 13V3M2 13h12M5 10V7m3 3V5m3 5V8" /></svg>Reports</a>
+      <a href="#"><svg viewBox="0 0 16 16"><path d="M9 2L3 9h4l-1 5 6-7H8z" /></svg>Automations</a>
+      <a href="#"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" /><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2" /></svg>Settings</a>
+    </nav>
+  </aside>
+  <main class="main">
+    <div class="head">
+      <div>
+        <h1>Team overview</h1>
+        <p class="sub">Week of 17 November, 14 people across 6 projects</p>
+      </div>
+      <div class="actions">
+        <button class="btn">Export</button>
+        <button class="btn primary">New report</button>
+      </div>
+    </div>
+    <section class="grid">
+      <article class="card lead">
+        <div class="label">Tasks shipped this week</div>
+        <div class="num">412</div>
+        <div class="delta">38 more than last week</div>
+      </article>
+      <article class="card">
+        <div class="label">On-time delivery</div>
+        <div class="num">91%</div>
+        <div class="delta">up 3 points</div>
+      </article>
+      <article class="card">
+        <div class="label">Build queue</div>
+        <div class="num">3</div>
+        <span class="status"><i></i>Running now</span>
+      </article>
+    </section>
+    <section class="panel">
+      <h2>Tasks shipped by project</h2>
+      <div class="row"><span>Billing</span><div class="track"><div class="fill" style="width: 72%"></div></div><span>148</span></div>
+      <div class="row"><span>Onboarding</span><div class="track"><div class="fill" style="width: 54%"></div></div><span>110</span></div>
+      <div class="row"><span>Mobile app</span><div class="track"><div class="fill" style="width: 38%"></div></div><span>77</span></div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

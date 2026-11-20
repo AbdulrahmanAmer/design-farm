@@ -13,7 +13,7 @@
  * Prints duplicated lines / counted lines, and the file pairs that share the most.
  */
 import { execFileSync } from "node:child_process";
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join, relative, resolve } from "node:path";
 
@@ -32,7 +32,7 @@ const walk = (dir) => readdirSync(dir).flatMap((n) => {
   return statSync(p).isDirectory() ? (n === "node_modules" || n === ".git" ? [] : walk(p)) : [p];
 });
 const tracked = execFileSync("git", ["-C", root, "ls-files"], { encoding: "utf8", timeout: 30000 }).split("\n").filter(Boolean)
-  .filter((f) => EXT.test(f) && !EXCLUDE.test(f)).map((f) => ({ name: f, path: join(root, f) }));
+  .filter((f) => EXT.test(f) && !EXCLUDE.test(f)).map((f) => ({ name: f, path: join(root, f) })).filter((f) => existsSync(f.path));
 const extra = flags("also").flatMap((d) => walk(resolve(d)).filter((p) => EXT.test(p))
   .map((p) => ({ name: "+" + relative(resolve(d, ".."), p).replace(/\\/g, "/"), path: p })));
 

@@ -1,5 +1,5 @@
 /** Operations that only read the farm: what it holds, how a job is done, one item in full. */
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import * as z from "zod/v4";
 import { defineOp, FarmError, type Job, type Op } from "../ops.ts";
@@ -78,13 +78,62 @@ export const guide = (ops: () => Op[]) =>
     },
   });
 
-const KINDS = ["reference", "facet", "recipe", "component", "language", "remix"] as const;
+const LISTED = ["reference", "facet", "recipe", "component", "language", "remix"] as const;
+const KINDS = [...LISTED, "principle"] as const;
+
+type Row = { id: string; title: string; [key: string]: unknown };
+
+/** Every item of one kind, as short rows (the Studio's lists and farm_list read this). */
+export function rows(root: string, kind: (typeof LISTED)[number]): Row[] {
+  const reg = loadRegistry(root);
+  if (kind === "reference") return reg.refs.map((r) => ({ id: r.id, title: r.title, harvested: r.harvested, image: r.file, role: r.role ?? "reference" }));
+  if (kind === "facet")
+    return AXES.flatMap((axis) => reg.facets[axis].map((f) => ({
+      id: `${axis}/${f.id}`, title: f.id, axis, ref: f.ref ?? null, derived: f.derived ?? false, remix: f.remix ?? null, status: f.status ?? null,
+    })));
+  if (kind === "recipe") return Object.entries(reg.recipes).map(([name, r]) => ({ id: name, title: name, ...r, ref: reg.recipeRefs[name] ?? null }));
+  if (kind === "component") return reg.components.map((c) => ({ id: c.name, title: c.name, layer: c.layer, file: c.file, variants: c.variants ?? [], ref: c.ref ?? null, status: c.status ?? null, note: c.note ?? null }));
+  if (kind === "language") return reg.kits.map((k) => ({ id: k.id, title: k.id, recipe: k.recipe, dir: k.dir, refs: k.refs ?? [] }));
+  let runs: string[] = [];
+  try { runs = readdirSync(join(root, "remix")).filter((d) => existsSync(join(root, "remix", d, "contract.json"))).sort(); } catch { /* no remix folder yet */ }
+  return runs.map((id) => {
+    const c = JSON.parse(readFileSync(join(root, "remix", id, "contract.json"), "utf8"));
+    return { id, title: c.subject?.name ?? c.subject?.title ?? id, reference: c.reference?.id ?? null, directions: (c.directions ?? []).map((d: { id: string }) => d.id) };
+  });
+}
+
+export const list = defineOp({
+  name: "list",
+  title: "Every item of one kind",
+  description:
+    "Every item of one kind, as short rows with ids: references, facets (optionally one axis), recipes, components (optionally one layer), languages (kits) or remix runs. Use it to see what exists; use farm_search to find by words and farm_get for one item in full. Paginates with limit and offset.",
+  kind: "read",
+  jobs: [2, 3, 4, 5],
+  input: z.strictObject({
+    kind: z.enum(LISTED).describe("What to list"),
+    axis: z.enum(AXES).optional().describe("Facets only: one axis"),
+    layer: z.string().optional().describe('Components only: one layer, e.g. "primitive" or "widget"'),
+    limit: z.number().int().min(1).max(200).default(60).describe("Rows to return"),
+    offset: z.number().int().min(0).default(0).describe("Rows to skip"),
+  }),
+  example: { kind: "facet", axis: "palette" },
+  run({ kind, axis, layer, limit, offset }, { root }) {
+    const all = rows(root, kind).filter((r) => (!axis || r.axis === axis) && (!layer || r.layer === layer));
+    const items = all.slice(offset, offset + limit);
+    const next = offset + items.length;
+    return {
+      summary: `${all.length} ${kind}${all.length === 1 ? "" : "s"}${axis ? " on axis " + axis : ""}${layer ? " in layer " + layer : ""}; rows ${offset + 1} to ${next}.`,
+      data: { total: all.length, count: items.length, offset, items, has_more: next < all.length, ...(next < all.length ? { next_offset: next } : {}) },
+      next: ["farm_get: one of these in full"],
+    };
+  },
+});
 
 export const get = defineOp({
   name: "get",
   title: "One item in full",
   description:
-    "One item of the farm in full, with its file paths: a reference (registry entry and its notes.md), a facet (the roles it sets; id as axis/name, e.g. palette/ink), a recipe (its five facets), a component (entry and files; use farm_component_code for the source), a language (kit) or a remix run (contract, verdicts, proof paths). Use farm_search first when the id is not known.",
+    "One item of the farm in full, with its file paths: a reference (registry entry and its notes.md), a facet (the roles it sets; id as axis/name, e.g. palette/ink), a recipe (its five facets), a component (entry and files; use farm_component_code for the source), a language (kit), a remix run (contract, verdicts, proof paths) or a principle (one KEEP line of a remix contract, id as run/keep-id, with its why and its check). Use farm_search first when the id is not known; a guide is read with farm_guide.",
   kind: "read",
   jobs: [2, 3, 4, 5],
   input: z.strictObject({
@@ -134,6 +183,14 @@ export const get = defineOp({
       const k = reg.kits.find((x) => x.id === id);
       if (!k) throw missing(reg.kits.map((x) => x.id));
       return { summary: `Language ${k.id}, recipe ${k.recipe}, in ${k.dir}.`, data: { ...k, language_path: `${k.dir}/LANGUAGE.md`, language: read(`${k.dir}/LANGUAGE.md`), specimen: `${k.dir}/specimen.html` } };
+    }
+    if (kind === "principle") {
+      const [run, keepId] = id.split("/");
+      const text = read(`remix/${run}/contract.json`, 1e6);
+      const keep = text ? (JSON.parse(text).keep ?? []) as { id: string; principle: string; why: string; check: unknown }[] : [];
+      const k = keep.find((x) => x.id === keepId);
+      if (!k) throw new FarmError(`No principle "${id}".`, keep.length ? `Principles of ${run}: ${keep.map((x) => `${run}/${x.id}`).join(", ")}.` : "A principle id is <remix run>/<keep id>, e.g. 001-farm-home/one-hue. Call farm_search with kinds principle.");
+      return { summary: `Principle ${id}: ${k.principle}`, data: { ...k, id, run, contract: `remix/${run}/contract.json` }, next: ["farm_component_new: build on it, with from: set to this id"] };
     }
     const dir = `remix/${id}`;
     const contract = read(`${dir}/contract.json`, 1e6);

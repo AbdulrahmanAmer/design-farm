@@ -15,12 +15,18 @@
     "skipLibCheck": true,
     "isolatedModules": true,
     "noEmit": true,
-    "resolveJsonModule": true
+    "resolveJsonModule": true,
+    "types": [
+      "vite/client"
+    ]
   },
   "include": [
     "ui",
     "tokens",
-    "playground",
+    "studio",
     "registry.json"
+  ],
+  "exclude": [
+    "studio/vite.config.ts"
   ]
 }

@@ -20,6 +20,8 @@ export type Facet = {
 };
 export type Component = {
   name: string; file: string; layer: string; ref?: string; variants?: string[]; variantRefs?: Record<string, string>;
+  /** Key props, and the block of the reference it was first seen as. */
+  note?: string;
   from?: string[]; status?: string;
 };
 export type Kit = { id: string; dir: string; recipe: string; note?: string; refs?: string[] };
@@ -29,7 +31,9 @@ export type Registry = {
   facets: Record<Axis, Facet[]>;
   recipes: Record<string, Recipe>;
   recipeRefs: Record<string, string>;
-  roles: { id: string; axis: string; ref?: string; note?: string }[];
+  /** What else is known about a recipe: the remix run it came from, a note, candidate or picked. */
+  recipeNotes?: Record<string, { remix?: string; note?: string; status?: string }>;
+  roles: { id: string; axis: string; ref?: string; remix?: string; note?: string }[];
   components: Component[];
   kits: Kit[];
 };

@@ -54,6 +54,20 @@ for (const op of offered) {
   });
 }
 
+test("each job is a prompt and a resource; the registry is a resource", async () => {
+  const jobs = ["unslop", "component", "harvest", "remix", "knowledge"];
+  const { prompts } = await client.listPrompts();
+  assert.deepEqual(prompts.map((p) => p.name).sort(), jobs.map((j) => "farm_" + j).sort());
+  const prompt = await client.getPrompt({ name: "farm_remix" });
+  assert.match((prompt.messages[0].content as { text: string }).text, /farm_remix_start/);
+  const { resources } = await client.listResources();
+  assert.deepEqual(resources.map((r) => r.uri).sort(), [...jobs.map((j) => "farm://guide/" + j), "farm://registry"].sort());
+  const guide = await client.readResource({ uri: "farm://guide/harvest" });
+  assert.match((guide.contents[0] as { text: string }).text, /farm_ref_add/);
+  const registry = await client.readResource({ uri: "farm://registry" });
+  assert.ok(Array.isArray(JSON.parse((registry.contents[0] as { text: string }).text).refs));
+});
+
 test("a bad input is an error that says what to do", async () => {
   const result = await client.callTool({ name: "farm_get", arguments: { kind: "recipe", id: "no-such-recipe" } });
   assert.equal(result.isError, true);
