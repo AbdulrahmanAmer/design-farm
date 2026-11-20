@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { ops } from "../ops/index.ts";
 import { freePort, startStudio, type Studio } from "../studio.ts";
-import { makeSandbox } from "./sandbox.ts";
+import { makeSandbox, repo } from "./sandbox.ts";
 
 const sandbox = makeSandbox("studio");
 let studio: Studio;
@@ -80,6 +80,12 @@ test("a read operation answers by POST in the one result shape", async () => {
   assert.equal(refusal.status, 200, "a refusal is HTTP 200 with ok false");
   assert.equal(refusal.json().ok, false);
   assert.ok(refusal.json().hint.length > 0);
+  // Input that breaks the schema is refused by the table's own check, which names the field and the way to the inputs
+  // (the MCP SDK checks its face itself; the Studio and the CLI have only this one).
+  const bad = (await post("get", { kind: "planet", id: 7 })).json();
+  assert.equal(bad.ok, false);
+  assert.match(bad.error, /^get: kind: .*; id: /);
+  assert.match(bad.hint, /farm get --help/);
 });
 
 test("a write operation over HTTP is refused with the way to run it", async () => {
@@ -105,6 +111,19 @@ test("a foreign Host is refused on /api and /farm (DNS rebinding)", async () => 
   const res = await http("GET", "/api/studio", { host: `evil.example:${studio.port}` });
   assert.equal(res.status, 403);
   assert.equal((await http("GET", "/api/studio", { host: `localhost:${studio.port}` })).status, 200, "localhost is allowed");
+});
+
+test("Vite's own routes are guarded too: a foreign Host or another site's page reads nothing, and no CORS header is given", async () => {
+  const pkg = `/@fs/${repo.replace(/\\/g, "/")}/package.json`; // the app's folder: server.fs.allow
+  const winIni = "/@fs/C:/Windows/win.ini?import&raw??"; // CVE-2025-30208 in Vite 5.4.11: past server.fs.allow
+  assert.equal((await http("GET", pkg)).status, 200, "the control: the Studio's own origin still reads its files");
+  for (const path of [pkg, winIni, "/"]) {
+    assert.equal((await http("GET", path, { host: `evil.example:${studio.port}` })).status, 403, `foreign Host on ${path}`);
+    const cross = await http("GET", path, { headers: { origin: "http://evil.example", "sec-fetch-site": "cross-site" } });
+    assert.equal(cross.status, 403, `another site's page on ${path}`);
+    assert.equal(cross.headers["access-control-allow-origin"], undefined, path);
+  }
+  assert.equal((await http("GET", pkg, { headers: { origin: `http://127.0.0.1:${studio.port}`, "sec-fetch-site": "same-origin" } })).status, 200, "the Studio's own pages are allowed");
 });
 
 test("/farm serves files of the allowed folders, read-only, with a content type", async () => {

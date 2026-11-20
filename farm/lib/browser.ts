@@ -177,6 +177,16 @@ class Cdp {
   }
 }
 
+/** A file URL, or http(s) on 127.0.0.1 or localhost: the only places a shot may show. */
+export function isLocal(href: string): boolean {
+  try {
+    const u = new URL(href);
+    return u.protocol === "file:" || (["http:", "https:"].includes(u.protocol) && ["127.0.0.1", "localhost"].includes(u.hostname));
+  } catch {
+    return false;
+  }
+}
+
 const pngSize = (png: Buffer) => ({ width: png.readUInt32BE(16), height: png.readUInt32BE(20) });
 
 /** Take one shot on a fresh tab of an open browser. */
@@ -233,6 +243,10 @@ async function shootOne(cdp: Cdp, shot: Shot): Promise<ShotResult> {
         const height = Math.min(16000, Math.max(shot.height, Math.ceil(m.cssContentSize.height)));
         Object.assign(params, { captureBeyondViewport: true, clip: { x: 0, y: 0, width: shot.width, height, scale: 1 } });
       }
+      // The target was checked before the browser started; a page can still send the browser elsewhere (a
+      // redirect, location.replace, a meta refresh). What is photographed must be local too.
+      const at = await run<string>("location.href");
+      if (!isLocal(at)) throw new FarmError(`${shot.url} went on to ${at}, which is not local; nothing was written.`, "farm_render photographs local work only: remove the redirect from the page, or render the page it goes to if that is local.");
       const clipped = await run<Clipped[]>(CLIPPED);
       const { data } = await page<{ data: string }>("Page.captureScreenshot", params);
       const png = Buffer.from(data, "base64");

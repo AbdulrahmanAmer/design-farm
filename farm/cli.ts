@@ -7,11 +7,11 @@
  * Prints the result as JSON; exit code 1 when ok is false.
  */
 import * as z from "zod/v4";
-import { call, type Op } from "./ops.ts";
+import { call, FarmError, type Op } from "./ops.ts";
 import { findOp, ops } from "./ops/index.ts";
 import { farmRoot } from "./lib/root.ts";
 
-type Props = Record<string, { type?: string; description?: string; default?: unknown; enum?: unknown[] }>;
+type Props = Record<string, { type?: string; description?: string; default?: unknown; enum?: unknown[]; items?: { type?: string } }>;
 const schemaOf = (op: Op) => z.toJSONSchema(op.input, { io: "input" }) as { properties?: Props; required?: string[] };
 
 function help(): string {
@@ -41,12 +41,16 @@ export function parseFlags(op: Op, argv: string[]): unknown {
   for (let i = 0; i < argv.length; i++) {
     if (!argv[i].startsWith("--")) continue;
     const key = argv[i].slice(2).replace(/-/g, "_");
-    if (key === "input") return JSON.parse(argv[++i]);
+    if (key === "input") {
+      const text = argv[++i] ?? "";
+      try { return JSON.parse(text); } catch (e) { throw new FarmError(`--input is not JSON: ${(e as Error).message}`, `Give one JSON object, e.g. farm ${op.name} --input '${JSON.stringify(op.example)}'`); }
+    }
     const type = props[key]?.type;
+    const item = props[key]?.items?.type;
     const value = argv[i + 1] !== undefined && !argv[i + 1].startsWith("--") ? argv[++i] : "true";
     if (type === "boolean") input[key] = value !== "false";
     else if (type === "number" || type === "integer") input[key] = Number(value);
-    else if (type === "array") input[key] = [...((input[key] as string[]) ?? []), ...value.split(",")];
+    else if (type === "array") input[key] = [...((input[key] as unknown[]) ?? []), ...value.split(",").map((v) => (item === "number" || item === "integer" ? Number(v) : v))];
     else if (type === "object") input[key] = JSON.parse(value);
     else input[key] = value;
   }
@@ -61,7 +65,12 @@ export async function main(argv: string[]): Promise<number> {
   const op = findOp(name);
   if (!op) return console.error(`farm: no operation "${name}".\n\n${help()}`), 1;
   if (rest.includes("--help")) return console.log(opHelp(op)), 0;
-  const result = await call(op, parseFlags(op, rest), { root: farmRoot() });
+  let input: unknown;
+  try { input = parseFlags(op, rest); } catch (e) {
+    const err = e as FarmError;
+    return console.log(JSON.stringify({ ok: false, error: err.message, hint: err.hint ?? "" }, null, 2)), 1;
+  }
+  const result = await call(op, input, { root: farmRoot() });
   console.log(JSON.stringify(result, null, 2));
   return result.ok ? 0 : 1;
 }

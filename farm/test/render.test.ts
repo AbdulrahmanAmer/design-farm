@@ -91,6 +91,14 @@ test("an unreachable local URL is an error that says so, not a hang", { skip }, 
   assert.ok(!existsSync(join(sandbox.root, "shots", "127-0-0-1-9")), "no PNG for a page that did not load");
 });
 
+test("a local page that sends the browser to another address is refused, with no PNG", { skip }, async () => {
+  mkdirSync(join(sandbox.root, "shots-in"), { recursive: true });
+  writeFileSync(join(sandbox.root, "shots-in/away.html"), `<!doctype html><title>away</title><script>location.replace("http://0.0.0.0:9/elsewhere");</script>`);
+  const r = await refused({ target: "shots-in/away.html", widths: [400], height: 300 });
+  assert.match(r.error, /went on to .* not local/);
+  assert.ok(!existsSync(join(sandbox.root, "shots", "shots-in-away")), "no PNG of a page that is not local");
+});
+
 test("a box that scrolls inside the page is named, with what the picture does not show", { skip }, async () => {
   mkdirSync(join(sandbox.root, "shots-in"), { recursive: true });
   const page = (box: string) => `<!doctype html><html><body style="margin:0"><h1>Page</h1><div id="list" class="rows" style="${box}"><div style="height:500px">rows</div></div></body></html>`;

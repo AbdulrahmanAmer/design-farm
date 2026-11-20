@@ -3,19 +3,21 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { join } from "node:path";
 import * as z from "zod/v4";
 import { defineOp, FarmError, type Op } from "../ops.ts";
-import { abs, addBaseRoles, addRecipe, existingBlock, ID, knownRoles, rawBlocks, sameRoles, type GrowRegistry } from "../lib/grow.ts";
+import { abs, addBaseRoles, addRecipe, existingBlock, ID, knownRoles, needRef, rawBlocks, sameRoles, type GrowRegistry } from "../lib/grow.ts";
 import { py } from "../lib/py.ts";
 import { AXES, checkRegistry, loadRegistry, saveRegistry, type Axis } from "../lib/registry.ts";
 import { syncFiles } from "../lib/sync.ts";
 import { parseFacets } from "../lib/tokens.ts";
 
 const lastLine = (s: string) => s.trim().split("\n").at(-1) ?? "";
+/** A run id is NNN-slug: one folder name under remix/, never a path. */
+export const RUN = /^\d+-[a-z0-9]+(-[a-z0-9]+)*$/;
 
 /** The run folder (remix/<id>) of a run id given as "001-farm-home" or "remix/001-farm-home". */
 function runDir(root: string, run: string): { id: string; dir: string } {
   const id = run.replace(/\\/g, "/").replace(/^remix\//, "").replace(/\/$/, "");
   const dir = `remix/${id}`;
-  if (!existsSync(join(root, dir, "contract.json"))) {
+  if (!RUN.test(id) || !existsSync(join(root, dir, "contract.json"))) {
     const runs = existsSync(join(root, "remix")) ? readdirSync(join(root, "remix")).filter((d) => existsSync(join(root, "remix", d, "contract.json"))) : [];
     throw new FarmError(`No remix run "${run}" (no ${dir}/contract.json).`, `Runs: ${runs.join(", ") || "none"}. Open one with farm_remix_start.`);
   }
@@ -38,12 +40,14 @@ export const remixStart = defineOp({
   }),
   example: { ref: "001-planify-dashboard", slug: "example-run" },
   run({ ref, slug, image }, { root }) {
+    if (!/^\d+-[a-z0-9-]+$/.test(ref)) throw new FarmError(`"${ref}" is not a reference id.`, 'A reference id is NNN-slug, e.g. "001-planify-dashboard"; farm_list with kind reference lists them.');
     const id = `${ref.split("-")[0]}-${slug}`;
     const contract = `remix/${id}/contract.json`;
     if (existsSync(join(root, contract))) {
       if (readJson(join(root, contract)).reference?.ref === ref) return { summary: `Remix run ${id} is already open; nothing changed.`, data: { run: id, contract, reference: null }, changed: [], next: ["Write the contract, then one clean-room builder per seat"] };
       throw new FarmError(`Remix run ${id} exists for another reference.`, "Use another slug: a run is never overwritten.");
     }
+    needRef(loadRegistry(root), ref);
     const r = py(root, "remix.py", ["init", ref, slug, ...(image ? ["--image", abs(root, image)] : [])]);
     if (r.code !== 0) throw new FarmError(`remix init failed: ${lastLine(r.stderr) || lastLine(r.stdout)}`, "The reference must be registered (farm_ref_add), or pass image.");
     const metrics = /reference metrics: (\{.*\})/.exec(r.stdout);
@@ -121,7 +125,7 @@ export const remixBank = defineOp({
   jobs: [4],
   input: z.strictObject({
     run: z.string().min(1).describe('Run id, e.g. "001-farm-home"'),
-    direction: z.string().min(1).describe('Direction id, e.g. "ledger"'),
+    direction: z.string().regex(ID, "a direction id: lowercase words joined by hyphens").describe('Direction id, e.g. "ledger"'),
     status: z.enum(["candidate", "picked"]).default("candidate").describe('"candidate" until the owner picks it'),
     recipe: z.string().regex(ID).optional().describe("Recipe name; defaults to the direction id"),
     role_defaults: z.record(z.string(), z.string()).optional().describe('Value for each new role when a facet says nothing, e.g. {"--ds-shadow-now": "var(--ds-shadow-2)"}'),
@@ -178,9 +182,13 @@ export const remixBank = defineOp({
       return { summary: `Direction ${direction} of ${runId} is already banked (recipe ${name}); nothing changed.`, data: { facets: [], recipe: name, new_roles: [], status }, changed: [] };
     }
     const changed: string[] = [];
+    // Every stray file is a refusal before the first write, so a refusal leaves nothing behind.
     for (const b of fresh) {
       const path = `tokens/facets/${b.axis}/${b.id}.css`;
       if (existsSync(join(root, path))) throw new FarmError(`${path} already exists but is not registered.`, "Remove the stray file after checking it with farm_status, then call again.");
+    }
+    for (const b of fresh) {
+      const path = `tokens/facets/${b.axis}/${b.id}.css`;
       mkdirSync(join(root, "tokens", "facets", b.axis), { recursive: true });
       writeFileSync(join(root, path), `/* Banked from remix ${runId}, direction "${direction}". */\n${b.text}\n`);
       changed.push(path);

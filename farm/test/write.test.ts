@@ -11,7 +11,7 @@ import { call, type Op, type Result } from "../ops.ts";
 import { contrastOf, lintCss } from "../lib/lint.ts";
 import { AXES } from "../lib/registry.ts";
 import { syncFiles } from "../lib/sync.ts";
-import { drift } from "../ops/read.ts";
+import { drift, get } from "../ops/read.ts";
 import { compareSheet } from "../ops/check.ts";
 import { componentDone, componentNew, componentVariant } from "../ops/component.ts";
 import { registryMerge } from "../ops/merge.ts";
@@ -305,6 +305,37 @@ describe("remix_start, remix_check, remix_bank", () => {
     write(s, css, read(s, css).replace("--ds-bg-canvas: #f3ecdf;", "--ds-bg-canvas: #f3ecde;"));
     refused(await run(remixBank, { run: "001-farm-home", direction: "ledger" }, s), /palette facet "ledger-paper" already exists with other content/, /never overwritten/);
   });
+  test("run, reference and direction ids that carry path parts are refused, and nothing lands outside the farm", async () => {
+    const outside = join(s.root, "..", "escaped-slug");
+    rmSync(outside, { recursive: true, force: true });
+    try {
+      refused(await run(remixStart, { ref: "../../escaped", slug: "slug", image: STAND_IN }, s), /reference/i, /./);
+      assert.ok(!existsSync(outside), "remix_start wrote outside the farm");
+      refused(await run(remixStart, { ref: "999-not-registered", slug: "ghost", image: STAND_IN }, s), /No reference "999-not-registered"/, /farm_ref_add/);
+      assert.ok(!existsSync(join(s.root, "remix/999-ghost")));
+      mkdirSync(outside, { recursive: true });
+      writeFileSync(join(outside, "contract.json"), JSON.stringify({ keep: [{ id: "k", principle: "OUTSIDE", why: "w" }] }));
+      writeFileSync(join(outside, "facets.css"), `[data-shape="from-outside"] { --ds-radius-sm: 3px; }\n`);
+      writeFileSync(join(outside, "page.html"), `<html data-palette="ink" data-depth="flat" data-shape="crisp" data-type="urbanist" data-density="comfortable"></html>`);
+      refused(await run(remixCheck, { run: "../../escaped-slug" }, s), /No remix run/, /Runs:/);
+      refused(await run(remixBank, { run: "001-farm-home", direction: "../../../../escaped-slug" }, s), /direction/, /./);
+      refused(await run(get, { kind: "remix", id: "../../escaped-slug" }, s), /No remix run/, /./);
+      refused(await run(get, { kind: "principle", id: "..\\..\\escaped-slug/k" }, s), /No principle/, /./);
+    } finally {
+      rmSync(outside, { recursive: true, force: true });
+    }
+  });
+  test("a remix_bank refusal on a stray file leaves no facet of the same call behind", async () => {
+    write(s, "remix/001-farm-home/directions/zz/facets.css", `[data-palette="zz-one"] { --ds-bg-app: #ffffff; }\n[data-shape="zz-two"] { --ds-radius-sm: 2px; }\n`);
+    write(s, "remix/001-farm-home/directions/zz/page.html", `<html data-palette="ink" data-depth="flat" data-shape="crisp" data-type="urbanist" data-density="comfortable"><body></body></html>`);
+    write(s, "tokens/facets/shape/zz-two.css", "/* stray */\n");
+    const before = drift(s.root);
+    refused(await run(remixBank, { run: "001-farm-home", direction: "zz" }, s), /zz-two\.css already exists but is not registered/, /stray file/);
+    assert.ok(!existsSync(join(s.root, "tokens/facets/palette/zz-one.css")), "the first facet of the refused call was left on disk");
+    assert.deepEqual(drift(s.root), before);
+    rmSync(join(s.root, "tokens/facets/shape/zz-two.css"));
+    rmSync(join(s.root, "remix/001-farm-home/directions/zz"), { recursive: true, force: true });
+  });
   test("remix_bank of a second direction adds its roles under the same comment line", async () => {
     const m = await run(remixBank, { run: "001-farm-home", direction: "marquee" }, s);
     assert.equal(m.ok, false);
@@ -430,6 +461,15 @@ describe("compare_sheet", () => {
     assert.match(r.summary, /stays on this machine/);
     refused(await run(compareSheet, { a: ours, b: other, out: "../outside.png" }, s), /outside the farm/, /inside the farm root/);
     refused(await run(compareSheet, { a: ours, b: other, out: "shots/x.jpg" }, s), /not a \.png/, /\.png/);
+  });
+  test("other letter case or a sub-folder does not get a reference sheet past the rule (refs/*/*.png is what git ignores)", async () => {
+    copyFileSync(join(s.root, ours), join(s.root, "refs/001-planify-dashboard/reference.png"));
+    if (process.platform === "win32") {
+      refused(await run(compareSheet, { a: "REFS/001-planify-dashboard/reference.png", b: other, out: "docs/leak.png" }, s), /would show a reference/, /never committed/);
+      assert.ok(!existsSync(join(s.root, "docs/leak.png")));
+    }
+    refused(await run(compareSheet, { a: "refs/001-planify-dashboard/reference.png", b: other, out: "refs/001-planify-dashboard/sub/leak.png" }, s), /would show a reference/, /never committed/);
+    assert.ok(!existsSync(join(s.root, "refs/001-planify-dashboard/sub/leak.png")));
   });
   after(() => s.dispose());
 });

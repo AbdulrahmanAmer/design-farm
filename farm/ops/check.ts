@@ -230,8 +230,11 @@ export const compareSheet = defineOp({
     const where = relative(resolve(root), file).split(sep).join("/");
     if (where.startsWith("..") || isAbsolute(where)) throw new FarmError(`${out} is outside the farm.`, "Give a path inside the farm root, e.g. shots/compare/name.png.");
     if (!where.toLowerCase().endsWith(".png")) throw new FarmError(`${out} is not a .png.`, "The sheet is a PNG: end the name in .png.");
-    const refDir = [a, b].map((p) => /^refs\/[^/]+\//.exec(relative(resolve(root), resolve(root, p)).split(sep).join("/"))?.[0]).find(Boolean);
-    if (refDir && !where.startsWith(refDir)) throw new FarmError(`The sheet would show a reference (${refDir}) outside its folder.`, `References are other people's work and their images are never committed: write the sheet to ${refDir}<name>.png.`);
+    // Letter case does not matter to the file system here, so it does not matter to the rule either; and the sheet
+    // must sit directly in refs/<id>/, the only depth that .gitignore's refs/*/*.png keeps out of git.
+    const refDir = [a, b].map((p) => /^refs\/[^/]+\//i.exec(relative(resolve(root), resolve(root, p)).split(sep).join("/"))?.[0]).find(Boolean);
+    const inRefDir = (w: string, d: string) => w.toLowerCase().startsWith(d.toLowerCase()) && !w.slice(d.length).includes("/");
+    if (refDir && !inRefDir(where, refDir)) throw new FarmError(`The sheet would show a reference (${refDir}) outside its folder.`, `References are other people's work and their images are never committed: write the sheet to ${refDir}<name>.png.`);
     const d = pyJson<Distance>(root, "remix.py", ["distance", imageAt(root, a), imageAt(root, b), "--sheet", file]).value;
     return {
       summary: `${where}: a and b side by side; ${d.verdict}, structure ${d.structure} (far from ${d.thresholds.structure}), accent ${d.accent}, hue gap ${d.hue_gap ?? "n/a"}, pixel difference ${d.pixel_diff}.${refDir ? " It shows a reference: it stays on this machine." : ""}`,

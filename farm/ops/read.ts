@@ -5,6 +5,7 @@ import * as z from "zod/v4";
 import { defineOp, FarmError, type Job, type Op } from "../ops.ts";
 import { AXES, checkRegistry, cssPathOf, examplePathOf, loadRegistry, looks } from "../lib/registry.ts";
 import { facetBlocks, indexImports } from "../lib/tokens.ts";
+import { RUN as RUN_ID } from "./remix.ts";
 
 /** Where the registry and the files disagree. Empty means they agree. */
 export function drift(root: string): string[] {
@@ -199,14 +200,14 @@ export const get = defineOp({
     }
     if (kind === "principle") {
       const [run, keepId] = id.split("/");
-      const text = read(`remix/${run}/contract.json`, 1e6);
+      const text = RUN_ID.test(run) ? read(`remix/${run}/contract.json`, 1e6) : null;
       const keep = text ? (JSON.parse(text).keep ?? []) as { id: string; principle: string; why: string; check: unknown }[] : [];
       const k = keep.find((x) => x.id === keepId);
       if (!k) throw new FarmError(`No principle "${id}".`, keep.length ? `Principles of ${run}: ${keep.map((x) => `${run}/${x.id}`).join(", ")}.` : "A principle id is <remix run>/<keep id>, e.g. 001-farm-home/one-hue. Call farm_search with kinds principle.");
       return { summary: `Principle ${id}: ${k.principle}`, data: { ...k, id, run, contract: `remix/${run}/contract.json` }, next: ["farm_component_new: build on it, with from: set to this id"] };
     }
     const dir = `remix/${id}`;
-    const contract = read(`${dir}/contract.json`, 1e6);
+    const contract = RUN_ID.test(id) ? read(`${dir}/contract.json`, 1e6) : null;
     if (!contract) throw new FarmError(`No remix run "${id}".`, "Remix runs are the folders under remix/. Call farm_search with kind remix.");
     const c = JSON.parse(contract);
     const numbers = read(`${dir}/proof/numbers.json`, 1e7);

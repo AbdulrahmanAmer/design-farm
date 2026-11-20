@@ -131,11 +131,19 @@ function farmPlugin(root: string, getPort: () => number, flagLook: string | unde
       server.middlewares.use(async (req, res, next) => {
         const url = req.url ?? "/";
         const path = url.split("?")[0];
-        if (!path.startsWith("/api/") && !path.startsWith("/farm/")) return next();
+        // Every request, not only /api and /farm: Vite's own routes (/@fs/, the app's files) read the disk too, and
+        // Vite 5.4.11 checks neither the Host nor the Origin (CVE-2025-24010) and lets /@fs/<any file>?import&raw??
+        // past server.fs (CVE-2025-30208). So: our Host only (DNS rebinding), and no request a browser marks as
+        // coming from another site (a page the owner has open elsewhere).
         const port = getPort();
         const host = String(req.headers.host ?? "").toLowerCase();
         if (host !== `127.0.0.1:${port}` && host !== `localhost:${port}`)
           return refuse(res, 403, `Host "${host}" is not allowed.`, `The Studio answers only to 127.0.0.1:${port} and localhost:${port}.`);
+        const origin = req.headers.origin;
+        const site = req.headers["sec-fetch-site"];
+        if ((origin !== undefined && origin !== `http://127.0.0.1:${port}` && origin !== `http://localhost:${port}`) || (site !== undefined && site !== "same-origin" && site !== "none"))
+          return refuse(res, 403, `A request from ${origin ?? "another site"} is not allowed.`, "The Studio answers only to its own pages and to local tools.");
+        if (!path.startsWith("/api/") && !path.startsWith("/farm/")) return next();
         try {
           if (path.startsWith("/farm/")) {
             const file = req.method === "GET" || req.method === "HEAD" ? farmFile(root, path) : null;
@@ -183,7 +191,7 @@ export async function startStudio({ root, port = DEFAULT_PORT, look }: StudioOpt
     clearScreen: false,
     logLevel: "error",
     plugins: [farmPlugin(resolve(root), () => actual, look, close)],
-    server: { host: "127.0.0.1", port: actual, strictPort: true },
+    server: { host: "127.0.0.1", port: actual, strictPort: true, cors: false }, // no Access-Control-Allow-Origin: * on anything
   });
   try {
     await server.listen();
