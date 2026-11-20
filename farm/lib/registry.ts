@@ -80,5 +80,9 @@ export function checkRegistry(reg: Registry): string[] {
   return out;
 }
 
+/** A component's CSS file and its example file: beside its source, the example under the component's own name. */
+export const cssPathOf = (c: Component): string => c.file.replace(/\.tsx$/, ".css");
+export const examplePathOf = (c: Component): string => c.file.replace(/[^/]+\.tsx$/, c.name + ".example.tsx");
+
 /** How many looks the facets multiply to. */
 export const looks = (reg: Registry): number => AXES.reduce((n, axis) => n * (reg.facets[axis]?.length ?? 1), 1);

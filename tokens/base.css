@@ -67,4 +67,11 @@
   /* Wall: background-image layers painted over --ds-bg-canvas (gradients only, no images).
      Palettes that have one set it so that primary and secondary text hold 4.5:1 on it. */
   --ds-wall: none;
+
+  /* ---- Roles banked from remix 001-farm-home (the value when a facet says nothing) ---- */
+  --ds-shadow-now: var(--ds-shadow-2);
+  --ds-rule-strong: var(--ds-text-primary);
+  --ds-text-hero: var(--ds-text-display);
+  --ds-leading-hero: var(--ds-leading-tight);
+  --ds-tracking-hero: normal;
 }

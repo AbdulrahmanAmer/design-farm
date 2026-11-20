@@ -171,12 +171,15 @@ async function shootOne(cdp: Cdp, shot: Shot): Promise<ShotResult> {
     };
     await page("Page.enable");
     await page("Network.enable");
-    let inflight = 0;
+    // Requests still on the wire. A stream that never ends by design (server-sent events) is not counted,
+    // or a live page would never look idle.
+    const inflightIds = new Set<string>();
     let lastActivity = Date.now();
     const off = cdp.on((m) => {
       if (m.sessionId !== sessionId) return;
-      if (m.method === "Network.requestWillBeSent") inflight++;
-      else if (m.method === "Network.loadingFinished" || m.method === "Network.loadingFailed") inflight = Math.max(0, inflight - 1);
+      const p = (m.params ?? {}) as { requestId?: string; type?: string };
+      if (m.method === "Network.requestWillBeSent") { if (p.type === "EventSource" || !p.requestId) return; inflightIds.add(p.requestId); }
+      else if (m.method === "Network.loadingFinished" || m.method === "Network.loadingFailed") { if (!p.requestId || !inflightIds.delete(p.requestId)) return; }
       else return;
       lastActivity = Date.now();
     });
@@ -195,10 +198,14 @@ async function shootOne(cdp: Cdp, shot: Shot): Promise<ShotResult> {
           if (Date.now() - t0 > LIMITS.waitForMs) throw new Error(`"${shot.waitFor}" did not appear in ${shot.url} within ${LIMITS.waitForMs / 1000} s`);
       }
       await run(`Promise.race([document.fonts ? document.fonts.ready.then(() => true) : true, new Promise((r) => setTimeout(r, ${LIMITS.fontsMs}))])`, true, LIMITS.fontsMs + 5000);
-      for (const t0 = Date.now(); (inflight > 0 || Date.now() - lastActivity < 250) && Date.now() - t0 < LIMITS.idleMs; ) await sleep(50);
-      await sleep(100);
+      const settle = async () => {
+        for (const t0 = Date.now(); (inflightIds.size > 0 || Date.now() - lastActivity < 400) && Date.now() - t0 < LIMITS.idleMs; ) await sleep(50);
+        await sleep(100);
+      };
+      await settle();
       const params: Record<string, unknown> = { format: "png" };
       if (shot.fullPage) {
+        // Beyond the viewport, not a taller viewport: a page sized in viewport units would grow with it.
         const m = await page<{ cssContentSize: { height: number } }>("Page.getLayoutMetrics");
         const height = Math.min(16000, Math.max(shot.height, Math.ceil(m.cssContentSize.height)));
         Object.assign(params, { captureBeyondViewport: true, clip: { x: 0, y: 0, width: shot.width, height, scale: 1 } });

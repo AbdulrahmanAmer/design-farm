@@ -65,7 +65,7 @@ export function Home() {
               <p className="ds-slip__stub"><span className="ds-slip__no-label">No.</span> <span className="ds-slip__no">{s.last_reference.id.slice(0, 3)}</span></p>
               <div className="ds-slip__body">
                 <p className="ds-slip__kicker">Last entry</p>
-                <h2 className="ds-slip__title" id="slip-title"><a className="ds-action" href={"#/references/" + s.last_reference.id}>{s.last_reference.title}</a></h2>
+                <h2 className="ds-slip__title" id="slip-title"><a className="ds-action ds-action--quiet" href={"#/references/" + s.last_reference.id}>{s.last_reference.title}</a></h2>
                 <p className="ds-slip__date">Harvested <time dateTime={s.last_reference.harvested}>{day(s.last_reference.harvested)}</time></p>
                 <dl className="ds-slip__brought">
                   {brought(last.data?.gave).slice(0, 3).map(([k, v]) => <div className="ds-slip__row" key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
@@ -99,9 +99,9 @@ export function Home() {
         <ol className="ds-journal" reversed>
           {newest.slice(0, 8).map((r, i) => (
             <li className={"ds-journal__row" + (i === 0 ? " is-current" : "")} key={r.id} aria-current={i === 0 ? "true" : undefined}>
-              <time className="ds-journal__date" dateTime={String(r.harvested)}>{day(String(r.harvested))}</time>
+              <time className="ds-journal__date" dateTime={String(r.harvested)}>{day(String(r.harvested), "short")}</time>
               <span className="ds-journal__no">{r.id.slice(0, 3)}</span>
-              <span className="ds-journal__title"><a className="ds-action" href={"#/references/" + r.id}>{r.title}</a>{i === 0 && <span className="ds-journal__flag">latest</span>}</span>
+              <span className="ds-journal__title"><a className="ds-action ds-action--quiet" href={"#/references/" + r.id}>{r.title}</a>{i === 0 && <span className="ds-journal__flag">latest</span>}</span>
               <span className="ds-journal__brought">{r.role === "baseline" ? "kept as a baseline" : ""}</span>
             </li>
           ))}

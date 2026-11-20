@@ -32,15 +32,15 @@ function App() {
   const [fallback, setFallback] = useState<string>();
   const [look, setLook] = useState(() => new URLSearchParams(location.search).get("look") ?? stored("farm.look") ?? undefined);
   const [mix, setMixState] = useState<Mix>(() => JSON.parse(stored("farm.mix") ?? "{}") as Mix);
-  useEffect(() => { getJson<{ look: string }>("/api/studio").then((s) => setFallback(s.look), () => undefined); }, []);
+  useEffect(() => { getJson<{ look: string }>("/api/studio").then((s) => setFallback(s.look), () => setFallback("")); }, []);
 
   // The chrome wears the look: a recipe set on <html>, like any page built on the farm.
   const worn = recipes?.find((r) => r.id === look) ?? recipes?.find((r) => r.id === fallback) ?? recipes?.[0];
   useEffect(() => { if (worn) for (const axis of AXES) document.documentElement.setAttribute("data-" + axis, worn[axis]); }, [worn]);
-  // The preview starts on the first recipe that is not the chrome's own.
+  // The preview starts on the first recipe that is not the chrome's own; so not before the chrome's look is known.
   useEffect(() => {
-    if (recipes?.length && !AXES.every((a) => mix[a])) setMixState(pick(recipes.find((r) => r.id !== worn?.id) ?? recipes[0]));
-  }, [recipes, worn, mix]);
+    if (recipes?.length && fallback !== undefined && !AXES.every((a) => mix[a])) setMixState(pick(recipes.find((r) => r.id !== worn?.id) ?? recipes[0]));
+  }, [recipes, worn, mix, fallback]);
 
   const mixState = useMemo(() => ({
     mix,

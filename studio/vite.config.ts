@@ -6,6 +6,8 @@ import { defineConfig } from "vite";
 export default defineConfig({
   root: import.meta.dirname,
   plugins: [react()],
+  // Named up front: found late, Vite optimizes them mid-session and reloads the page under a screenshot.
+  optimizeDeps: { include: ["react", "react-dom/client", "react/jsx-runtime", "react/jsx-dev-runtime", "lucide-react"] },
   server: { host: "127.0.0.1", port: 5178, strictPort: true, fs: { allow: [".."] } },
   build: {
     outDir: "../dist",

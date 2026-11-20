@@ -21,11 +21,25 @@ export async function op<T>(name: string, input: object = {}): Promise<T> {
 /** Counts up whenever the farm's files change (server-sent events), so every view can ask again. */
 let version = 0;
 const listeners = new Set<() => void>();
-if (typeof EventSource !== "undefined") {
-  new EventSource("/api/events").addEventListener("change", () => {
-    version++;
-    for (const l of listeners) l();
+const bump = () => {
+  version++;
+  for (const l of listeners) l();
+};
+// One stream per visible tab. A hidden tab lets go of its stream (a browser allows six connections to one host,
+// and each open tab would hold one for good) and asks again when it is shown.
+let stream: EventSource | undefined;
+const listen = () => {
+  if (stream || typeof EventSource === "undefined") return;
+  stream = new EventSource("/api/events");
+  stream.addEventListener("change", bump);
+};
+if (typeof document !== "undefined") {
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) { listen(); bump(); return; }
+    stream?.close();
+    stream = undefined;
   });
+  if (!document.hidden) listen();
 }
 export function useFarmVersion(): number {
   const [v, set] = useState(version);

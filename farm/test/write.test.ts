@@ -4,11 +4,13 @@
  */
 import { strict as assert } from "node:assert";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, rmdirSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { after, describe, test } from "node:test";
 import { call, type Op, type Result } from "../ops.ts";
 import { contrastOf, lintCss } from "../lib/lint.ts";
+import { AXES } from "../lib/registry.ts";
+import { syncFiles } from "../lib/sync.ts";
 import { drift } from "../ops/read.ts";
 import { componentNew } from "../ops/component.ts";
 import { registryMerge } from "../ops/merge.ts";
@@ -33,6 +35,30 @@ function refused(r: Result, error: RegExp, hint: RegExp): void {
   assert.match((r as { error: string }).error, error);
   assert.match((r as { hint: string }).hint, hint);
 }
+/**
+ * Takes back, in a sandbox, everything the farm has banked from one remix run (facets, recipes, roles, the
+ * languages built on them), so the banking tests start from before it whatever the farm holds today.
+ */
+function unbank(s: Sandbox, runId: string): void {
+  const reg = registry(s);
+  for (const axis of AXES) {
+    for (const f of reg.facets[axis].filter((x: { remix?: string }) => x.remix === runId)) rmSync(join(s.root, `tokens/facets/${axis}/${f.id}.css`), { force: true });
+    reg.facets[axis] = reg.facets[axis].filter((x: { remix?: string }) => x.remix !== runId);
+  }
+  for (const [name, note] of Object.entries((reg.recipeNotes ?? {}) as Record<string, { remix?: string }>)) {
+    if (note.remix !== runId) continue;
+    delete reg.recipes[name];
+    delete reg.recipeNotes[name];
+    delete reg.recipeRefs[name];
+  }
+  for (const kit of reg.kits.filter((k: { recipe: string }) => !reg.recipes[k.recipe])) rmSync(join(s.root, kit.dir), { recursive: true, force: true });
+  reg.kits = reg.kits.filter((k: { recipe: string }) => reg.recipes[k.recipe]);
+  reg.roles = reg.roles.filter((r: { remix?: string }) => r.remix !== runId);
+  write(s, "registry.json", JSON.stringify(reg, null, 2) + "\n");
+  write(s, "tokens/base.css", read(s, "tokens/base.css").replace(new RegExp(`\\n\\s*/\\* ---- Roles banked from remix ${runId} [^\\n]*\\n(\\s*--ds-[^\\n]*\\n)*`), "\n"));
+  syncFiles(s.root);
+}
+
 const PAGES = ["studio/index.html", "studio/stage.html"];
 const STAND_IN = "remix/001-farm-home/directions/ledger/shot-390.png";
 
@@ -199,6 +225,12 @@ describe("component_new", () => {
 
 describe("remix_start, remix_check, remix_bank", () => {
   const s = makeSandbox("remix");
+  unbank(s, "001-farm-home");
+  test("the sandbox starts from before the run was banked, and is whole", () => {
+    assert.ok(!existsSync(join(s.root, "tokens/facets/palette/ledger-paper.css")));
+    assert.ok(!read(s, "tokens/base.css").includes("--ds-shadow-now"));
+    assert.deepEqual(drift(s.root), []);
+  });
   const savedRefs = process.env.DESIGN_FARM_REFS;
   delete process.env.DESIGN_FARM_REFS;
   const defaults = {

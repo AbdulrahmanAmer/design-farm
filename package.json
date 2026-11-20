@@ -18,7 +18,7 @@
     "palette": "python -I measure/palette.py",
     "farm": "node bin/farm.mjs",
     "test:py": "python -I measure/remix_test.py",
-    "test:farm": "node --test \"farm/test/*.test.ts\""
+    "test:farm": "node --test --test-concurrency=1 \"farm/test/*.test.ts\""
   },
   "peerDependencies": {
     "react": ">=18",

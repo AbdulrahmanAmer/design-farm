@@ -206,6 +206,19 @@
           "014-isometric-workflow",
           "004-quiet-glass"
         ]
+      },
+      {
+        "id": "ledger-paper",
+        "remix": "001-farm-home",
+        "status": "candidate",
+        "ref": "001-planify-dashboard"
+      },
+      {
+        "id": "ledger-night",
+        "derived": true,
+        "remix": "001-farm-home",
+        "status": "candidate",
+        "note": "Dark partner of ledger-paper, designed after the run."
       }
     ],
     "depth": [
@@ -281,6 +294,12 @@
         "id": "barlow",
         "ref": "015-whimsical-architecture-templates",
         "fonts": "family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600&family=JetBrains+Mono:wght@400;500;600"
+      },
+      {
+        "id": "ledger-serif",
+        "remix": "001-farm-home",
+        "status": "candidate",
+        "ref": "001-planify-dashboard"
       }
     ],
     "density": [
@@ -418,6 +437,20 @@
       "shape": "crisp",
       "type": "barlow",
       "density": "compact"
+    },
+    "ledger": {
+      "palette": "ledger-paper",
+      "depth": "flat",
+      "shape": "crisp",
+      "type": "ledger-serif",
+      "density": "comfortable"
+    },
+    "ledger-night": {
+      "palette": "ledger-night",
+      "depth": "flat",
+      "shape": "crisp",
+      "type": "ledger-serif",
+      "density": "comfortable"
     }
   },
   "recipeRefs": {
@@ -437,7 +470,18 @@
     "map-lens": "013-workflow-node-cards",
     "map-lens-night": "016-nightshift-app",
     "map-still": "015-whimsical-architecture-templates",
-    "map-still-night": "014-isometric-workflow"
+    "map-still-night": "014-isometric-workflow",
+    "ledger": "001-planify-dashboard"
+  },
+  "recipeNotes": {
+    "ledger": {
+      "remix": "001-farm-home",
+      "status": "candidate"
+    },
+    "ledger-night": {
+      "remix": "001-farm-home",
+      "status": "candidate"
+    }
   },
   "roles": [
     {
@@ -483,6 +527,36 @@
       "axis": "type",
       "ref": "008-carbon-status",
       "note": "mono face for names the code uses; default in tokens/base.css, set by the plex type facet"
+    },
+    {
+      "id": "--ds-shadow-now",
+      "axis": "palette",
+      "remix": "001-farm-home",
+      "note": "value when a facet says nothing: var(--ds-shadow-2)"
+    },
+    {
+      "id": "--ds-rule-strong",
+      "axis": "palette",
+      "remix": "001-farm-home",
+      "note": "value when a facet says nothing: var(--ds-text-primary)"
+    },
+    {
+      "id": "--ds-text-hero",
+      "axis": "type",
+      "remix": "001-farm-home",
+      "note": "value when a facet says nothing: var(--ds-text-display)"
+    },
+    {
+      "id": "--ds-leading-hero",
+      "axis": "type",
+      "remix": "001-farm-home",
+      "note": "value when a facet says nothing: var(--ds-leading-tight)"
+    },
+    {
+      "id": "--ds-tracking-hero",
+      "axis": "type",
+      "remix": "001-farm-home",
+      "note": "value when a facet says nothing: normal"
     }
   ],
   "components": [
@@ -977,6 +1051,15 @@
         "015-whimsical-architecture-templates",
         "016-nightshift-app"
       ]
+    },
+    {
+      "id": "ledger",
+      "dir": "kits/ledger",
+      "recipe": "ledger",
+      "refs": [
+        "001-planify-dashboard"
+      ],
+      "note": "Ledger: recipe ledger with dark partner ledger-night, built by farm_language_build."
     }
   ]
 }

@@ -4,7 +4,7 @@
  * and that the server is gone after close().
  */
 import { strict as assert } from "node:assert";
-import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { request, type IncomingHttpHeaders } from "node:http";
 import { connect } from "node:net";
 import { join } from "node:path";
@@ -33,9 +33,10 @@ function http(method: string, path: string, opts: { host?: string; headers?: Rec
 }
 const post = (op: string, body: unknown, headers: Record<string, string> = { "content-type": "application/json" }) => http("POST", `/api/${op}`, { headers, body: JSON.stringify(body) });
 
+// A junction inside an allowed folder that points out of the farm, and a file beyond it.
+const outside = join(sandbox.root, "..", `${sandbox.root.split(/[\\/]/).pop()}-outside`);
+
 before(async () => {
-  // A junction inside an allowed folder that points out of the farm, and a file beyond it.
-  const outside = join(sandbox.root, "..", `${sandbox.root.split(/[\\/]/).pop()}-outside`);
   mkdirSync(outside, { recursive: true });
   writeFileSync(join(outside, "secret.txt"), "not for the Studio");
   mkdirSync(join(sandbox.root, "kits"), { recursive: true });
@@ -44,7 +45,9 @@ before(async () => {
 });
 after(async () => {
   if (!closed) await studio?.close();
+  rmdirSync(join(sandbox.root, "kits", "escape")); // the junction itself, never what it points at
   sandbox.dispose();
+  rmSync(outside, { recursive: true, force: true });
 });
 
 test("/api/studio names the root, the port and a look", async () => {

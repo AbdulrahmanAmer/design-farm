@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import * as z from "zod/v4";
 import { defineOp, FarmError, type Job, type Op } from "../ops.ts";
-import { AXES, checkRegistry, loadRegistry, looks } from "../lib/registry.ts";
+import { AXES, checkRegistry, cssPathOf, examplePathOf, loadRegistry, looks } from "../lib/registry.ts";
 import { facetBlocks, indexImports } from "../lib/tokens.ts";
 
 /** Where the registry and the files disagree. Empty means they agree. */
@@ -83,6 +83,9 @@ const KINDS = [...LISTED, "principle"] as const;
 
 type Row = { id: string; title: string; [key: string]: unknown };
 
+/** The reference a remix contract names: its id, however the contract wrote it ({ ref }, { id } or the id itself). */
+const refOf = (r: unknown): string | null => (typeof r === "string" ? r : ((r as { ref?: string; id?: string } | null)?.ref ?? (r as { id?: string } | null)?.id ?? null));
+
 /** Every item of one kind, as short rows (the Studio's lists and farm_list read this). */
 export function rows(root: string, kind: (typeof LISTED)[number]): Row[] {
   const reg = loadRegistry(root);
@@ -91,14 +94,14 @@ export function rows(root: string, kind: (typeof LISTED)[number]): Row[] {
     return AXES.flatMap((axis) => reg.facets[axis].map((f) => ({
       id: `${axis}/${f.id}`, title: f.id, axis, ref: f.ref ?? null, derived: f.derived ?? false, remix: f.remix ?? null, status: f.status ?? null,
     })));
-  if (kind === "recipe") return Object.entries(reg.recipes).map(([name, r]) => ({ id: name, title: name, ...r, ref: reg.recipeRefs[name] ?? null }));
+  if (kind === "recipe") return Object.entries(reg.recipes).map(([name, r]) => ({ id: name, title: name, ...r, ref: reg.recipeRefs[name] ?? null, ...reg.recipeNotes?.[name] }));
   if (kind === "component") return reg.components.map((c) => ({ id: c.name, title: c.name, layer: c.layer, file: c.file, variants: c.variants ?? [], ref: c.ref ?? null, status: c.status ?? null, note: c.note ?? null }));
   if (kind === "language") return reg.kits.map((k) => ({ id: k.id, title: k.id, recipe: k.recipe, dir: k.dir, refs: k.refs ?? [] }));
   let runs: string[] = [];
   try { runs = readdirSync(join(root, "remix")).filter((d) => existsSync(join(root, "remix", d, "contract.json"))).sort(); } catch { /* no remix folder yet */ }
   return runs.map((id) => {
     const c = JSON.parse(readFileSync(join(root, "remix", id, "contract.json"), "utf8"));
-    return { id, title: c.subject?.name ?? c.subject?.title ?? id, reference: c.reference?.id ?? null, directions: (c.directions ?? []).map((d: { id: string }) => d.id) };
+    return { id, title: c.subject?.name ?? c.subject?.title ?? id, reference: refOf(c.reference), directions: (c.directions ?? []).map((d: { id: string }) => d.id) };
   });
 }
 
@@ -171,8 +174,8 @@ export const get = defineOp({
     if (kind === "component") {
       const c = reg.components.find((x) => x.name.toLowerCase() === id.toLowerCase());
       if (!c) throw missing(reg.components.map((x) => x.name));
-      const css = c.file.replace(/\.tsx$/, ".css");
-      const example = c.file.replace(/\.tsx$/, ".example.tsx");
+      const css = cssPathOf(c);
+      const example = examplePathOf(c);
       return {
         summary: `Component ${c.name} (${c.layer}) in ${c.file}.`,
         data: { ...c, css: existsSync(join(root, css)) ? css : null, example: existsSync(join(root, example)) ? example : null },
@@ -201,7 +204,7 @@ export const get = defineOp({
     return {
       summary: `Remix run ${id}: ${(c.directions ?? []).length} directions from ${c.reference?.id ?? "a reference"}.`,
       data: {
-        id, dir, subject: c.subject ?? null, reference: c.reference?.id ?? null,
+        id, dir, subject: c.subject ?? null, reference: refOf(c.reference),
         keep: (c.keep ?? []).map((k: { id: string; principle: string; why: string }) => ({ id: k.id, principle: k.principle, why: k.why })),
         drop: c.drop ?? [], directions: (c.directions ?? []).map((d: { id: string }) => d.id),
         chosen: judgement ? JSON.parse(judgement).chosen ?? null : null,

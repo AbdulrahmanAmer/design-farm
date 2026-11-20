@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import * as z from "zod/v4";
 import { defineOp, FarmError, type Op } from "../ops.ts";
-import { loadRegistry } from "../lib/registry.ts";
+import { cssPathOf, examplePathOf, loadRegistry } from "../lib/registry.ts";
 import { buildIndex, paginate, searchIndex, SEARCH_KINDS } from "../lib/search.ts";
 import { tokenOps } from "./tokens.ts";
 
@@ -72,7 +72,7 @@ export const componentCode = defineOp({
     const c = reg.components.find((x) => x.name.toLowerCase() === name.toLowerCase());
     if (!c) throw new FarmError(`No component "${name}".`, `Known: ${reg.components.map((x) => x.name).join(", ")}. Or call farm_search with kind component.`);
     const want = new Set<Part>(parts ?? PARTS);
-    const paths: Record<Part, string> = { tsx: c.file, css: c.file.replace(/\.tsx$/, ".css"), example: c.file.replace(/\.tsx$/, ".example.tsx") };
+    const paths: Record<Part, string> = { tsx: c.file, css: cssPathOf(c), example: examplePathOf(c) };
     if (!existsSync(join(root, c.file))) throw new FarmError(`${c.file} is missing.`, "Call farm_status: the registry names a file that is not there.");
     type Part2 = { path: string; text: string | null; omitted?: string };
     const files: Record<string, Part2 | null> = {};

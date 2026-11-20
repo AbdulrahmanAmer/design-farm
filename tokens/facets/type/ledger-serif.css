@@ -1,0 +1,12 @@
+/* Banked from remix 001-farm-home, direction "ledger". */
+/* Type · ledger-serif — a serif display and a serif text face, system stack only.
+   The role is still named --ds-font-sans (the farm's body-face role); here it carries a serif. */
+[data-type="ledger-serif"] {
+  --ds-font-sans: "Sitka Text", "Sitka", "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, Cambria, serif;
+  --ds-font-display: "Sitka Banner", "Sitka Display", "Sitka", "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+
+  /* New roles: one hero size (5x the body at desktop, 3x on a phone) and its setting. */
+  --ds-text-hero: clamp(3rem, 2.1rem + 3.9vw, 5.25rem);
+  --ds-leading-hero: 1.1;
+  --ds-tracking-hero: -0.012em;
+}

@@ -1,17 +1,15 @@
 /** language_build: a whole design language (a kit) as plain files that need neither the farm nor a build step. */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { basename, dirname, join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as z from "zod/v4";
 import { defineOp, FarmError, type Op } from "../ops.ts";
 import { ID } from "../lib/grow.ts";
-import { AXES, loadRegistry, saveRegistry, type Component, type Registry } from "../lib/registry.ts";
+import { AXES, loadRegistry, saveRegistry, type Component, type Registry, cssPathOf, examplePathOf } from "../lib/registry.ts";
 import { mixRoles, resolveMix, rootBlock } from "../lib/tokens.ts";
 
 const CODE = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const cssPath = (c: Component) => c.file.replace(/\.tsx$/, ".css");
-const examplePath = (c: Component) => c.file.replace(/\.tsx$/, ".example.tsx");
 
 /** CSS as one kit file would carry it: the relative @imports go (the kit has no tokens/ folder beside it). */
 const flat = (css: string) => css.replace(/@import\s+"\.[^"]*";\s*/g, "").trim();
@@ -25,7 +23,8 @@ function darkCss(roles: Record<string, string>): string {
   );
 }
 
-type Group = { file: string; names: string[]; example: string | null };
+/** One component in the specimen: its name, its source file, and its example file when it has one. */
+type Group = { name: string; file: string; example: string | null };
 
 /** Render each example file once with Vite's SSR loader and react-dom/server into static markup. */
 async function renderExamples(root: string, groups: Group[]): Promise<Map<string, { title: string; html: string }[] | string>> {
@@ -47,9 +46,9 @@ async function renderExamples(root: string, groups: Group[]): Promise<Map<string
       try {
         const mod = (await vite.ssrLoadModule(join(root, g.example!))) as { examples?: Record<string, () => unknown> };
         if (!mod.examples || typeof mod.examples !== "object") throw new Error(`${g.example} exports no "examples" object`);
-        out.set(g.file, Object.entries(mod.examples).map(([title, Example]) => ({ title, html: server.renderToStaticMarkup(createElement(Example as () => never)) })));
+        out.set(g.name, Object.entries(mod.examples).map(([title, Example]) => ({ title, html: server.renderToStaticMarkup(createElement(Example as () => never)) })));
       } catch (e) {
-        out.set(g.file, (e as Error).message.split("\n")[0]);
+        out.set(g.name, (e as Error).message.split("\n")[0]);
       }
     }
   } finally {
@@ -60,12 +59,13 @@ async function renderExamples(root: string, groups: Group[]): Promise<Map<string
 
 function specimen(title: string, recipe: string, dark: string | undefined, groups: Group[], rendered: Map<string, { title: string; html: string }[] | string>, fonts: string[]): string {
   const blocks = groups.map((g) => {
-    const r = rendered.get(g.file);
-    const head = `<h2 class="sp-block__name">${esc(basename(g.file, ".tsx"))}</h2><p class="sp-note">${esc(g.names.join(", "))} · ${esc(g.file)}</p>`;
-    if (!Array.isArray(r)) return `<section class="sp-block" data-file="${esc(g.file)}">${head}<p class="sp-note">${r ? "Its example failed: " + esc(r) : "No example yet."}</p></section>`;
+    if (!g.example) return "";
+    const r = rendered.get(g.name);
+    const head = `<h2 class="sp-block__name">${esc(g.name)}</h2><p class="sp-note">${esc(g.file)}</p>`;
+    if (!Array.isArray(r)) return `<section class="sp-block" data-file="${esc(g.file)}">${head}<p class="sp-note">Its example failed: ${esc(String(r))}</p></section>`;
     return `<section class="sp-block" data-file="${esc(g.file)}">${head}${r.map((e) => `<div class="sp-example"><p class="sp-note">${esc(e.title)}</p><div class="sp-body">${e.html}</div></div>`).join("")}</section>`;
   });
-  const none = groups.filter((g) => !g.example).flatMap((g) => g.names);
+  const none = groups.filter((g) => !g.example).map((g) => g.name);
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}: specimen</title>
@@ -85,7 +85,7 @@ ${fonts.map((q) => `<link rel="stylesheet" href="https://fonts.googleapis.com/cs
 </style></head>
 <body><main class="sp-page">
 <header class="sp-head"><h1>${esc(title)}</h1><nav aria-label="Theme"><span class="sp-note">Recipe ${esc(recipe)}${dark ? `, dark: ${esc(dark)}` : ""}</span>${dark ? `<a href="?theme=light">Light</a><a href="?theme=dark">Dark</a>` : ""}</nav></header>
-${blocks.join("\n")}
+${blocks.filter(Boolean).join("\n")}
 ${none.length ? `<section class="sp-block"><h2 class="sp-block__name">No example yet</h2><p class="sp-note">${esc(none.join(", "))}</p></section>` : ""}
 </main></body></html>
 `;
@@ -134,13 +134,13 @@ export const languageBuild = defineOp({
           if (!c) throw new FarmError(`No component "${n}".`, `Registered components: ${reg.components.map((x) => x.name).slice(0, 60).join(", ")}.`);
           return c;
         })
-      : reg.components.filter((c) => existsSync(join(root, cssPath(c))));
+      : reg.components.filter((c) => existsSync(join(root, cssPathOf(c))));
     const picked = reg.components.filter((c) => chosen.includes(c));
 
     const roles = mixRoles(root, resolveMix(root, recipe));
     const darkRoles = dark ? mixRoles(root, resolveMix(root, dark)) : undefined;
     const tokens = rootBlock(roles) + (darkRoles ? "\n" + darkCss(darkRoles) : "");
-    const cssFiles = ["ui/styles/base.css", ...new Set(picked.map(cssPath).filter((p) => existsSync(join(root, p))))];
+    const cssFiles = ["ui/styles/base.css", ...new Set(picked.map(cssPathOf).filter((p) => existsSync(join(root, p))))];
     const componentsCss = cssFiles.map((p) => `/* ${p} */\n${flat(readFileSync(join(root, p), "utf8"))}\n`).join("\n");
 
     const facets = AXES.map((axis) => reg.facets[axis].find((f) => f.id === reg.recipes[recipe][axis]));
@@ -156,13 +156,7 @@ export const languageBuild = defineOp({
       throw new FarmError(`Language "${id}" already exists (${entry.dir}).`, "A kit id is never overwritten: choose a new id, for example with a version suffix.");
     }
 
-    const byFile = new Map<string, Group>();
-    for (const c of picked) {
-      const g = byFile.get(c.file) ?? { file: c.file, names: [], example: existsSync(join(root, examplePath(c))) ? examplePath(c) : null };
-      g.names.push(c.name);
-      byFile.set(c.file, g);
-    }
-    const groups = [...byFile.values()];
+    const groups: Group[] = picked.map((c) => ({ name: c.name, file: c.file, example: existsSync(join(root, examplePathOf(c))) ? examplePathOf(c) : null }));
     const rendered = await renderExamples(root, groups);
     const fonts = [...new Set([facets[3]?.fonts].filter((f): f is string => Boolean(f)))];
     const heading = title ?? id;
@@ -178,8 +172,8 @@ export const languageBuild = defineOp({
     reg.kits.push(entry);
     saveRegistry(root, reg);
 
-    const noExample = groups.filter((g) => !g.example).flatMap((g) => g.names);
-    const failed = groups.filter((g) => typeof rendered.get(g.file) === "string").map((g) => g.file);
+    const noExample = groups.filter((g) => !g.example).map((g) => g.name);
+    const failed = groups.filter((g) => typeof rendered.get(g.name) === "string").map((g) => g.name);
     return {
       summary: `Built language ${id} from recipe ${recipe}${dark ? ` and dark ${dark}` : ""}: ${picked.length} components, ${groups.filter((g) => g.example).length} example files rendered, in ${entry.dir}.`,
       data: { id, dir: entry.dir, recipe, dark: dark ?? null, refs, components: picked.map((c) => c.name), no_example: noExample, example_failed: failed },

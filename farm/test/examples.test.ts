@@ -7,11 +7,11 @@ import { strict as assert } from "node:assert";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, test } from "node:test";
-import { type Component, loadRegistry } from "../lib/registry.ts";
+import { type Component, examplePathOf, loadRegistry } from "../lib/registry.ts";
 import { repo } from "./sandbox.ts";
 
 const components: Component[] = loadRegistry(repo).components;
-const exampleFile = (c: Component) => join(repo, dirname(c.file), `${c.name}.example.tsx`);
+const exampleFile = (c: Component) => join(repo, examplePathOf(c));
 
 /** The entries of the `examples` object literal: the quoted titles at its top level. */
 function exampleTitles(source: string): string[] {

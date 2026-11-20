@@ -1,5 +1,5 @@
 /** The few pieces every Studio page is made of: a section with its margin label, facts, the mix bar, the stage. */
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { AXES, type Mix, type Page, type Row, useOp } from "./api";
 
 export function Section({ label, note, children, open }: { label?: string; note?: ReactNode; children: ReactNode; open?: boolean }) {
@@ -28,7 +28,7 @@ export function Facts({ rows }: { rows: [string, ReactNode][] }) {
 
 export const Problem = ({ text }: { text?: string }) => (text ? <p className="ds-problem" role="alert">{text}</p> : null);
 export const list = (items: unknown[] | undefined) => (items && items.length ? items.join(", ") : "none");
-export const day = (iso: string) => new Date(iso + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+export const day = (iso: string, month: "long" | "short" = "long") => new Date(iso + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month, year: "numeric" });
 
 /** The mix being previewed. One for the whole Studio, so a look chosen on one page follows to the next. */
 type MixState = { mix: Mix; setMix(next: Partial<Mix>): void };
@@ -73,24 +73,97 @@ export function MixBar({ width, onWidth }: { width: number | null; onWidth(w: nu
   );
 }
 
-/** A frame on the stage: the same URL farm_render photographs. `show` is "component:Button", "page:dashboard", "sheet:widget" or "all". */
-export function Stage({ show, height = "40rem", bar = true }: { show: string; height?: string; bar?: boolean }) {
+const FULL = 1440;
+
+/**
+ * A frame on the stage: the same URL farm_render photographs. `show` is "component:Button", "page:dashboard",
+ * "sheet:widgets" or "all". A page is laid out at a real desktop width (or the phone or tablet width chosen) and
+ * scaled down to fit (with zoom, not a transform: a transformed frame is its own layer, and a browser leaves
+ * that layer unpainted in a screenshot); a component takes the width there is.
+ */
+export function Stage({ show, height = 640, bar = true }: { show: string; height?: number; bar?: boolean }) {
   const { mix } = useMix();
   const [width, setWidth] = useState<number | null>(null);
+  // The box as state, not a ref: it mounts only once the mix is known, and the observer must start then.
+  const [box, setBox] = useState<HTMLDivElement | null>(null);
+  const [room, setRoom] = useState(0);
+  useEffect(() => {
+    if (!box) return;
+    // A width of zero is a moment, not a measure (a full-page screenshot resizes the window for an instant):
+    // taking it would unmount the frame and load it again.
+    const measure = () => setRoom((old) => box.clientWidth || old);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(box);
+    return () => ro.disconnect();
+  }, [box]);
   if (!mix.palette) return null;
   const src = `/stage.html?show=${encodeURIComponent(show)}&${mixQuery(mix)}`;
+  const laid = width ?? (show.startsWith("page:") ? FULL : room); // the width the frame is laid out at
+  const fit = room && laid > room ? room / laid : 1;
   return (
     <>
       {bar && <MixBar width={width} onWidth={setWidth} />}
-      <div className="ds-stage">
-        <iframe className={"ds-stage__frame" + (width ? " is-narrow" : "")} title={`Preview of ${show}`} src={src} style={{ ["--stage-h" as string]: height, width: width ? width + "px" : "100%" }} />
+      <div className="ds-stage" ref={setBox} style={{ height }}>
+        {room > 0 && (
+          <iframe
+            className={"ds-stage__frame" + (laid * fit < room ? " is-narrow" : "")}
+            title={`Preview of ${show}`}
+            src={src}
+            style={{ width: laid, height: height / fit, zoom: fit === 1 ? undefined : fit, marginLeft: Math.max(0, (room - laid * fit) / 2) / fit }}
+          />
+        )}
       </div>
-      <p className="ds-muted"><a className="ds-action" href={src} target="_blank" rel="noreferrer">Open this preview alone</a></p>
+      <p className="ds-muted">
+        <a className="ds-action" href={src} target="_blank" rel="noreferrer">Open this preview alone</a>
+        {fit < 1 && <> · shown at {Math.round(fit * 100)}% of {laid}px</>}
+      </p>
     </>
   );
 }
 
-/** Lines of a notes file as plain reading text: headings as headings, the rest as written. */
+/** `code` and **strong** inside a line of notes; everything else as written. */
+function inline(text: string): ReactNode[] {
+  return text.split(/(`[^`]+`|\*\*[^*]+\*\*)/).map((part, i) =>
+    part.startsWith("`") ? <code key={i}>{part.slice(1, -1)}</code> : part.startsWith("**") ? <strong key={i}>{part.slice(2, -2)}</strong> : part);
+}
+
+const cells = (row: string) => row.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+const RULE = /^\s*\|?[\s:|-]+\|?\s*$/;
+
+/** The body under one heading: tables, lists and paragraphs, which is all the farm's notes use. */
+function Body({ text }: { text: string }) {
+  const lines = text.split("\n");
+  const out: ReactNode[] = [];
+  for (let i = 0; i < lines.length; ) {
+    const take = (test: (line: string) => boolean) => { const got: string[] = []; while (i < lines.length && test(lines[i])) got.push(lines[i++]); return got; };
+    if (!lines[i].trim() || /^<!--.*-->$/.test(lines[i].trim())) { i++; continue; }
+    if (/^\s*\|/.test(lines[i])) {
+      const rows = take((l) => /^\s*\|/.test(l));
+      const head = rows.length > 1 && RULE.test(rows[1]) ? cells(rows[0]) : null;
+      const body = rows.slice(head ? 2 : 0).filter((r) => !RULE.test(r)).map(cells);
+      out.push(
+        <div className="ds-prose__table" key={i} tabIndex={0}>
+          <table>
+            {head && <thead><tr>{head.map((c, j) => <th key={j} scope="col">{inline(c)}</th>)}</tr></thead>}
+            <tbody>{body.map((r, j) => <tr key={j}>{r.map((c, k) => <td key={k}>{inline(c)}</td>)}</tr>)}</tbody>
+          </table>
+        </div>,
+      );
+    } else if (/^\s*[-*] /.test(lines[i])) {
+      out.push(<ul key={i}>{take((l) => /^\s*[-*] /.test(l) || /^\s{2,}\S/.test(l)).reduce<string[]>((items, l) => (/^\s*[-*] /.test(l) ? [...items, l.replace(/^\s*[-*] /, "")] : [...items.slice(0, -1), items[items.length - 1] + " " + l.trim()]), []).map((item, j) => <li key={j}>{inline(item)}</li>)}</ul>);
+    } else if (/^\s*```/.test(lines[i])) {
+      i++;
+      out.push(<pre className="ds-code" key={i} tabIndex={0}>{take((l) => !/^\s*```/.test(l)).join("\n")}</pre>);
+      i++;
+    } else {
+      out.push(<p key={i}>{inline(take((l) => Boolean(l.trim()) && !/^\s*(\||[-*] |```)/.test(l)).join(" "))}</p>);
+    }
+  }
+  return <>{out}</>;
+}
+
+/** A notes file as reading text: headings, tables, lists, code and paragraphs. */
 export function Prose({ text }: { text?: string | null }) {
   if (!text) return <p className="ds-muted">Nothing written yet.</p>;
   const blocks = text.replace(/\r/g, "").split(/\n(?=#{1,4} )/);
@@ -98,7 +171,7 @@ export function Prose({ text }: { text?: string | null }) {
     <div className="ds-prose">
       {blocks.map((block, i) => {
         const m = /^#{1,4} (.*)\n?([\s\S]*)$/.exec(block);
-        return m ? <div key={i}><h3>{m[1]}</h3>{m[2].trim()}</div> : <div key={i}>{block.trim()}</div>;
+        return <div key={i}>{m && <h3>{inline(m[1])}</h3>}<Body text={m ? m[2] : block} /></div>;
       })}
     </div>
   );

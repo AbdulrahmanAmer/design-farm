@@ -1,0 +1,65 @@
+/* Banked from remix 001-farm-home, direction "ledger". */
+/* Palette · ledger-paper — warm ledger paper, iron-gall ink, one vermilion (hue 10).
+   No second emphasis hue: highlight and selection fold back into the accent family. */
+[data-palette="ledger-paper"] {
+  color-scheme: light;
+
+  --ds-bg-canvas: #f3ecdf;
+  --ds-bg-app: #f3ecdf;
+  --ds-bg-surface: #fcf8ef;
+  --ds-bg-sunken: #ebe3d3;
+  --ds-bg-hover: #ece4d4;
+  --ds-bg-inverse: #211b15;
+  --ds-bg-accent: #c5391c;
+  --ds-bg-accent-hover: #a92f15;
+  --ds-bg-accent-soft: #f3d8cb;
+  --ds-bg-accent-subtle: #f8e8de;
+  --ds-bg-success: #4f8a62;
+  --ds-bg-success-soft: #dfeadb;
+  --ds-bg-danger: #9c1f3a;
+  --ds-bg-danger-soft: #f3dade;
+  --ds-bg-warn-soft: #f3e3bd;
+
+  --ds-text-primary: #211b15;
+  --ds-text-secondary: #5b5146;
+  --ds-text-muted: #8b7f6f;
+  --ds-text-inverse: #fcf8ef;
+  --ds-text-on-accent: #fffaf2;
+  --ds-text-accent: #b02f13;
+  --ds-text-success: #2f6b45;
+  --ds-text-danger: #9c1f3a;
+  --ds-text-on-danger: #ffffff;
+  --ds-text-warn: #7a4e00;
+
+  --ds-border-subtle: #e4dbc9;
+  --ds-border-default: #cfc4ae;
+  --ds-border-dashed: #d9a797;
+  --ds-border-focus: #c5391c;
+
+  --ds-status-online: #3f7d54;
+  --ds-status-new: #4f8a62;
+  --ds-status-attention: #c98a1a;
+  --ds-chart-track: #e4dbc9;
+
+  --ds-bg-selected: var(--ds-bg-accent);
+  --ds-text-on-selected: var(--ds-text-on-accent);
+  --ds-bg-highlight: #f3d8cb;
+  --ds-text-on-highlight: #211b15;
+  --ds-ink: #211b15;
+  --ds-promo-cta-bg: #211b15;
+  --ds-promo-cta-fg: #fcf8ef;
+
+  --ds-light: rgba(255, 252, 244, 0.95);
+  --ds-shade: rgba(64, 44, 22, 0.5);
+  --ds-glass: #fcf8ef;
+
+  /* New roles for this direction.
+     --ds-shadow-now: the single lift on a flat page, kept for the current item only.
+     --ds-rule-strong: the ruling under a head and around a total. */
+  --ds-shadow-now:
+    0 0 0 1px rgba(64, 44, 22, 0.1),
+    0 1px 1px rgba(64, 44, 22, 0.12),
+    0 10px 18px -6px rgba(64, 44, 22, 0.22),
+    0 28px 44px -18px rgba(64, 44, 22, 0.28);
+  --ds-rule-strong: #211b15;
+}

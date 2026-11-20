@@ -50,7 +50,7 @@ export function Styles() {
           </Section>
         );
       })}
-      <Section label="The mix" note={AXES.map((a) => mix[a]).join(" · ")}><Stage show="page:dashboard" height="46rem" /></Section>
+      <Section label="The mix" note={AXES.map((a) => mix[a]).join(" · ")}><Stage show="page:dashboard" height={720} /></Section>
     </>
   );
 }
@@ -92,7 +92,7 @@ export function Components({ name }: { name?: string }) {
           {current && (
             <>
               <h2 className="ds-title">{current}</h2>
-              <Stage show={"component:" + current} height="26rem" />
+              <Stage show={"component:" + current} height={420} />
               <Facts rows={[["Layer", String(entry?.layer ?? "")], ["Variants", list(entry?.variants as string[])], ["From", String(entry?.ref ?? "")], ["Notes", entry?.note ? String(entry.note).replace(/`/g, "") : null], ["File", <span className="ds-mono">{String(entry?.file ?? "")}</span>]]} />
               <div className="ds-tabs" role="tablist" aria-label="Source">
                 {["tsx", "css", "example"].filter((t) => code.data?.files[t]).map((t) => (

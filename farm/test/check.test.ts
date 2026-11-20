@@ -10,7 +10,7 @@ import { after, test } from "node:test";
 import { call, type Op } from "../ops.ts";
 import { checkOps } from "../ops/check.ts";
 import { componentCode, search } from "../ops/find.ts";
-import { get } from "../ops/read.ts";
+import { get, list } from "../ops/read.ts";
 import { tokenOps } from "../ops/tokens.ts";
 import { auditText, RULES, SIGNS, verdictOf } from "../lib/slop.ts";
 import { lintClassSelectors, lintTsx } from "../lib/lint.ts";
@@ -528,4 +528,11 @@ test("every operation of this file is described well enough to choose from, with
     assert.ok(op.jobs.length > 0);
   }
   assert.deepEqual([...checkOps, ...tokenOps, search, componentCode].map((o) => o.name).sort(), ["compare", "component_code", "contrast", "curve", "lint", "measure_image", "search", "slop_audit", "tokens", "tokens_export"]);
+});
+
+test("get and list name the reference of a remix run, whichever way the contract wrote it", async () => {
+  const one = await call(get, { kind: "remix", id: "001-farm-home" }, { root: repo });
+  assert.equal(one.ok && (one.data as { reference: string }).reference, "001-planify-dashboard");
+  const all = await call(list, { kind: "remix" }, { root: repo });
+  assert.equal(all.ok && (all.data as { items: { reference: string }[] }).items[0].reference, "001-planify-dashboard");
 });

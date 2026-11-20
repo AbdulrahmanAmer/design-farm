@@ -49,7 +49,7 @@ export function References({ id }: { id?: string }) {
           {(refs.data?.items ?? []).map((r) => (
             <a className="ds-row" key={r.id} href={"#/references/" + r.id}>
               <span className="ds-row__key">{r.id.slice(0, 3)}</span>
-              <span className="ds-row__key">{day(String(r.harvested))}</span>
+              <span className="ds-row__key">{day(String(r.harvested), "short")}</span>
               <span className="ds-row__title">{r.title}{r.role === "baseline" && <span className="ds-accent"> baseline</span>}</span>
             </a>
           ))}
@@ -77,13 +77,13 @@ export function Recipes() {
               <button type="button" className={"ds-row" + (on ? " is-current" : "")} key={r.id} aria-pressed={on} onClick={() => setMix(r)}>
                 <span className="ds-row__title">{r.id}</span>
                 <span className="ds-row__rest">{AXES.map((a) => r[a]).join(" · ")}</span>
-                <span className="ds-row__rest">{r.ref ?? ""}</span>
+                <span className="ds-row__rest">{r.remix ? <>remix {String(r.remix)}{r.status ? <span className="ds-accent"> {String(r.status)}</span> : null}</> : (r.ref ?? "")}</span>
               </button>
             );
           })}
         </div>
       </Section>
-      <Section label="On the stage" note="A page built from the library, in this look."><Stage show="page:dashboard" height="46rem" /></Section>
+      <Section label="On the stage" note="A page built from the library, in this look."><Stage show="page:dashboard" height={720} /></Section>
     </>
   );
 }
@@ -111,7 +111,7 @@ export function Languages({ id }: { id?: string }) {
                 <button type="button" className={"ds-pick" + (dark ? "" : " is-on")} aria-pressed={!dark} onClick={() => setDark(false)}>Light</button>
                 <button type="button" className={"ds-pick" + (dark ? " is-on" : "")} aria-pressed={dark} onClick={() => setDark(true)}>Dark</button>
               </div>
-              <div className="ds-stage"><iframe className="ds-stage__frame" title={`Specimen of ${id}`} src={farmFile(k.specimen) + "?theme=" + (dark ? "dark" : "light")} style={{ ["--stage-h" as string]: "46rem" }} /></div>
+              <div className="ds-stage"><iframe className="ds-stage__file" title={`Specimen of ${id}`} src={farmFile(k.specimen) + "?theme=" + (dark ? "dark" : "light")} /></div>
             </Section>
             <Section label="Made from"><Facts rows={[["Recipe", k.recipe], ["References", list(k.refs)], ["Folder", <span className="ds-mono">{k.dir}</span>]]} /></Section>
             <Section label="The language" note="LANGUAGE.md"><Prose text={k.language} /></Section>
@@ -159,7 +159,7 @@ export function Remix({ id }: { id?: string }) {
     return (
       <>
         <Section open>
-          <p className="ds-muted"><a className="ds-action" href="#/remix">Remix runs</a> · from reference {r?.reference ?? "?"}</p>
+          <p className="ds-muted"><a className="ds-action" href="#/remix">Remix runs</a>{r?.reference && <> · from reference <a className="ds-action" href={"#/references/" + r.reference}>{r.reference}</a></>}</p>
           <h1 className="ds-title">{id}</h1>
           <Problem text={one.error} />
           {r && <p className="ds-lede">{typeof r.subject === "string" ? r.subject : JSON.stringify(r.subject)}</p>}
