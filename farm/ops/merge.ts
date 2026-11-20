@@ -1,6 +1,6 @@
 /** registry_merge (CLI only): the union of two registry.json files by id, for work that grew in two worktrees. */
 import { existsSync, readFileSync } from "node:fs";
-import * as z from "zod/v4";
+import * as z from "../lib/schema.ts";
 import { defineOp, FarmError, type Op } from "../ops.ts";
 import { abs, notesOf, type GrowRegistry } from "../lib/grow.ts";
 import { AXES, loadRegistry, saveRegistry } from "../lib/registry.ts";

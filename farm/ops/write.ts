@@ -4,7 +4,7 @@
  */
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, extname, join } from "node:path";
-import * as z from "zod/v4";
+import * as z from "../lib/schema.ts";
 import { defineOp, FarmError, type Op } from "../ops.ts";
 import { abs, addRecipe, existingBlock, ID, knownRoles, needRef, rawBlocks, sameRoles, today, type GrowRegistry } from "../lib/grow.ts";
 import { contrastOf } from "../lib/lint.ts";

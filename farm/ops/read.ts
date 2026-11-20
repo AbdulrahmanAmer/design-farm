@@ -1,7 +1,7 @@
 /** Operations that only read the farm: what it holds, how a job is done, one item in full. */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import * as z from "zod/v4";
+import * as z from "../lib/schema.ts";
 import { defineOp, FarmError, type Job, type Op } from "../ops.ts";
 import { AXES, checkRegistry, cssPathOf, examplePathOf, loadRegistry, looks } from "../lib/registry.ts";
 import { facetBlocks, indexImports } from "../lib/tokens.ts";

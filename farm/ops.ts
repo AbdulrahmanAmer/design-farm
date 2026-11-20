@@ -2,7 +2,7 @@
  * The operation table: every thing the farm can do is written once, here and in ops/*.ts.
  * The CLI (cli.ts), the MCP server (mcp.ts) and the Studio's /api (studio.ts) are generated from it.
  */
-import * as z from "zod/v4";
+import * as z from "./lib/schema.ts";
 
 /** The five jobs of docs/architecture.md. */
 export type Job = 1 | 2 | 3 | 4 | 5;
@@ -55,14 +55,6 @@ export class FarmError extends Error {
     this.hint = hint;
   }
 }
-
-export const envelope = z.object({
-  ok: z.boolean(),
-  summary: z.string(),
-  data: z.unknown(),
-  changed: z.array(z.string()),
-  next: z.array(z.string()),
-});
 
 /** Validate the input, run the operation, and answer in the one shape every face returns. */
 export async function call(op: Op, raw: unknown, ctx: Ctx): Promise<Result> {

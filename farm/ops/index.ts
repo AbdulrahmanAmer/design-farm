@@ -5,9 +5,10 @@ import { findOps } from "./find.ts";
 import { languageOps } from "./language.ts";
 import { get, guide, list, status } from "./read.ts";
 import { renderOps } from "./render.ts";
+import { opName } from "./where.ts";
 import { writeOps } from "./write.ts";
 
 export const ops: Op[] = [];
 ops.push(status, guide(() => ops), list, get, ...findOps, ...checkOps, ...renderOps, compareSheet, ...writeOps, ...languageOps);
 
-export const findOp = (name: string): Op | undefined => ops.find((op) => op.name === name.replace(/^farm_/, "").replace(/-/g, "_"));
+export const findOp = (name: string): Op | undefined => ops.find((op) => op.name === opName(name));

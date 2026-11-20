@@ -1,7 +1,7 @@
 /** The token operations: a look's roles as JSON or CSS, and the flat CSS file for projects that cannot import the farm. */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, resolve } from "node:path";
-import * as z from "zod/v4";
+import * as z from "../lib/schema.ts";
 import { defineOp, FarmError, type Op } from "../ops.ts";
 import { AXES } from "../lib/registry.ts";
 import { exportTokensCss, mixRoles, resolveMix, rootBlock } from "../lib/tokens.ts";

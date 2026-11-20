@@ -1,7 +1,7 @@
 /** Remix runs (job 4): open one, measure it, and bank a chosen direction into tokens and the registry. */
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import * as z from "zod/v4";
+import * as z from "../lib/schema.ts";
 import { defineOp, FarmError, type Op } from "../ops.ts";
 import { abs, addBaseRoles, addRecipe, existingBlock, ID, knownRoles, needRef, rawBlocks, sameRoles, type GrowRegistry } from "../lib/grow.ts";
 import { py } from "../lib/py.ts";

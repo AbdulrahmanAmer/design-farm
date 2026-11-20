@@ -1,7 +1,7 @@
 /** component_new: a role-only component scaffold, registered as a draft. "Variant before new" is enforced here. */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import * as z from "zod/v4";
+import * as z from "../lib/schema.ts";
 import { defineOp, FarmError, type Op } from "../ops.ts";
 import { needRef } from "../lib/grow.ts";
 import { lintFiles } from "../lib/lint.ts";

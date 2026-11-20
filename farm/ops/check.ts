@@ -1,7 +1,7 @@
 /** Operations that measure work against the farm's rules: slop, lint, contrast, an image's numbers, how far two renders are apart, curve geometry. */
 import { existsSync, readFileSync } from "node:fs";
 import { extname, isAbsolute, relative, resolve, sep } from "node:path";
-import * as z from "zod/v4";
+import * as z from "../lib/schema.ts";
 import { defineOp, FarmError, type Op } from "../ops.ts";
 import { firstAt, DEFAULT_CAP, railInset, round2 } from "../lib/curve.ts";
 import { collectFiles, contrastOf, lintFiles, shown, type ContrastPair } from "../lib/lint.ts";

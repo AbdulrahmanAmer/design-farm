@@ -1,7 +1,7 @@
 /** Operations that find things: items by words, and a component's source. The tokens operations are in tokens.ts. */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import * as z from "zod/v4";
+import * as z from "../lib/schema.ts";
 import { defineOp, FarmError, type Op } from "../ops.ts";
 import { cssPathOf, examplePathOf, loadRegistry } from "../lib/registry.ts";
 import { buildIndex, paginate, searchIndex, SEARCH_KINDS } from "../lib/search.ts";

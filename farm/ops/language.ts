@@ -2,7 +2,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import * as z from "zod/v4";
+import * as z from "../lib/schema.ts";
 import { defineOp, FarmError, type Op } from "../ops.ts";
 import { ID } from "../lib/grow.ts";
 import { AXES, loadRegistry, saveRegistry, type Component, type Registry, cssPathOf, examplePathOf } from "../lib/registry.ts";

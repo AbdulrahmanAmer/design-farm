@@ -6,12 +6,24 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { McpServer } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
-import { call, envelope, type Op } from "./ops.ts";
+import * as zod from "zod/v4";
+import { call, type Op } from "./ops.ts";
+import { toJSONSchema } from "./lib/schema.ts";
 import { ops } from "./ops/index.ts";
 import { JOBS } from "./ops/read.ts";
 import { farmRoot } from "./lib/root.ts";
 
 const VERSION = "0.2.0";
+/** The one shape every answer has, as the tools' output schema. */
+export const envelope = zod.object({
+  ok: zod.boolean(),
+  summary: zod.string(),
+  data: zod.unknown(),
+  changed: zod.array(zod.string()),
+  next: zod.array(zod.string()),
+});
+/** The SDK takes zod: the operation's JSON Schema, read back. call() still checks the input itself. */
+const inputOf = (op: Op) => zod.fromJSONSchema(toJSONSchema(op.input) as Parameters<typeof zod.fromJSONSchema>[0]) as unknown as zod.ZodObject;
 const offered = (op: Op) => (op.faces ?? ["mcp"]).includes("mcp");
 
 export function createServer(): McpServer {
@@ -23,7 +35,7 @@ export function createServer(): McpServer {
       {
         title: op.title,
         description: op.description,
-        inputSchema: op.input,
+        inputSchema: inputOf(op),
         outputSchema: envelope,
         annotations: {
           readOnlyHint: op.kind !== "write",

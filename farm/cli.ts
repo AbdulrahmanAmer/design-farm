@@ -6,15 +6,16 @@
  *   farm serve | farm mcp        the Studio and the MCP server
  * Prints the result as JSON; exit code 1 when ok is false.
  */
-import * as z from "zod/v4";
+import * as z from "./lib/schema.ts";
 import { call, FarmError, type Op } from "./ops.ts";
-import { findOp, ops } from "./ops/index.ts";
+import { loadOp } from "./ops/where.ts";
 import { farmRoot } from "./lib/root.ts";
 
 type Props = Record<string, { type?: string; description?: string; default?: unknown; enum?: unknown[]; items?: { type?: string } }>;
 const schemaOf = (op: Op) => z.toJSONSchema(op.input, { io: "input" }) as { properties?: Props; required?: string[] };
 
-function help(): string {
+async function help(): Promise<string> {
+  const { ops } = await import("./ops/index.ts");
   const lines = ["farm <operation> [--key value]...   (farm <operation> --help for its inputs)", ""];
   for (const kind of ["read", "check", "write"] as const) {
     lines.push(kind.toUpperCase());
@@ -59,11 +60,11 @@ export function parseFlags(op: Op, argv: string[]): unknown {
 
 export async function main(argv: string[]): Promise<number> {
   const [name, ...rest] = argv;
-  if (!name || name === "help" || name === "--help") return console.log(help()), 0;
+  if (!name || name === "help" || name === "--help") return console.log(await help()), 0;
   if (name === "mcp") return (await import("./mcp.ts")).serve(), -1;
   if (name === "serve") return (await import("./studio.ts")).serve(rest), -1;
-  const op = findOp(name);
-  if (!op) return console.error(`farm: no operation "${name}".\n\n${help()}`), 1;
+  const op = await loadOp(name);
+  if (!op) return console.error(`farm: no operation "${name}".\n\n${await help()}`), 1;
   if (rest.includes("--help")) return console.log(opHelp(op)), 0;
   let input: unknown;
   try { input = parseFlags(op, rest); } catch (e) {

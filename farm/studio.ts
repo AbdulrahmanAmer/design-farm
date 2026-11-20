@@ -14,7 +14,7 @@ import { createServer as netServer } from "node:net";
 import { type IncomingMessage, type ServerResponse } from "node:http";
 import { dirname, extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import * as z from "zod/v4";
+import * as z from "./lib/schema.ts";
 import { createServer, type Plugin } from "vite";
 import { call, type Op } from "./ops.ts";
 import { findOp, ops } from "./ops/index.ts";
