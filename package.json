@@ -7,15 +7,15 @@
   "description": "A farm of design languages: facet tokens (palette, depth, shape, type, density), a remixable React component library, and the harvest tooling that grows it from reference images.",
   "main": "ui/index.ts",
   "scripts": {
-    "postinstall": "node tools/setup.mjs",
-    "setup": "node tools/setup.mjs",
-    "doctor": "node tools/setup.mjs --check",
+    "postinstall": "node scripts/setup.mjs",
+    "setup": "node scripts/setup.mjs",
+    "doctor": "node scripts/setup.mjs --check",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
-    "test": "python -I tools/remix_test.py",
-    "remix": "python -I tools/remix.py",
-    "palette": "python -I tools/palette.py",
+    "test": "python -I measure/remix_test.py",
+    "remix": "python -I measure/remix.py",
+    "palette": "python -I measure/palette.py",
     "curve": "node tools/curve.mjs",
     "shoot": "node tools/shoot.mjs"
   },
@@ -24,9 +24,13 @@
     "react-dom": ">=18"
   },
   "dependencies": {
-    "lucide-react": "0.468.0"
+    "@modelcontextprotocol/server": "2.4.0",
+    "lucide-react": "0.468.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
+    "@modelcontextprotocol/client": "2.4.0",
+    "@types/node": "24.19.2",
     "@types/react": "18.3.12",
     "@types/react-dom": "18.3.1",
     "@vitejs/plugin-react": "4.3.4",
@@ -34,5 +38,8 @@
     "react-dom": "18.3.1",
     "typescript": "5.6.3",
     "vite": "5.4.11"
+  },
+  "overrides": {
+    "jose": "6.2.17"
   }
 }

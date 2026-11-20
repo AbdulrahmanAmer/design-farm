@@ -1,2 +1,2 @@
-# tools/palette.py
+# measure/palette.py
 Pillow>=10

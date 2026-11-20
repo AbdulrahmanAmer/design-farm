@@ -36,7 +36,7 @@ Run `npm run doctor`. If it reports `vendor/screenshot-to-code` missing, run `np
 ## Rules
 
 - To add a reference, follow `.claude/skills/harvest/SKILL.md`.
-- To make something new from a reference, follow `.claude/skills/remix/SKILL.md`. A remix that `tools/remix.py check`
+- To make something new from a reference, follow `.claude/skills/remix/SKILL.md`. A remix that `measure/remix.py check`
   calls `RESKIN`, `PALETTE-LIFT` or `COPY` is not done. Remix output takes new ids: it never overwrites a facet or recipe.
 - Component CSS reads only `--ds-*` roles. It never uses raw colours, facet names or `[data-*]` selectors.
 - Variant before new component. Check `registry.json` first.

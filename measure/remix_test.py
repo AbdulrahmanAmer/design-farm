@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for tools/remix.py on drawn images (no reference image needed): python -I tools/remix_test.py"""
+"""Tests for measure/remix.py on drawn images (no reference image needed): python -I measure/remix_test.py"""
 import importlib.util
 import contextlib
 import io

@@ -9,11 +9,11 @@ the axes, so the number of looks multiplies, including ones no reference ever ha
 git clone --recurse-submodules https://github.com/AbdulrahmanAmer/design-farm.git
 cd design-farm
 npm install                       # also fetches vendor/screenshot-to-code if the clone skipped it, then runs the doctor
-pip install -r requirements.txt   # Pillow, for tools/palette.py
+pip install -r requirements.txt   # Pillow, for measure/palette.py
 npm run doctor                    # checks Node, the upstream submodule, node_modules, Python + Pillow, Playwright
 npm run dev                       # playground on :5178. Dashboard /, board #board, gallery #components, Mixer bottom-right
 npm run build                     # type-check + build
-npm test                          # tools/remix.py tests (Python + Pillow)
+npm test                          # measure/remix.py tests (Python + Pillow)
 ```
 
 **Agents.** `AGENTS.md` holds the rules (Claude Code reads it via `CLAUDE.md`). The skills are in `.claude/skills/`,
@@ -28,13 +28,13 @@ applyRecipe(recipes["soft-cobalt"]);                         // or any { palette
 ## How it grows
 
 1. **Harvest** a reference with the [`harvest` skill](.claude/skills/harvest/SKILL.md). It measures colours with
-   `tools/palette.py`, decomposes the reference into facets, reuses or extends components (variant before new),
+   `measure/palette.py`, decomposes the reference into facets, reuses or extends components (variant before new),
    rebuilds the reference as a page, verifies it, and records provenance in `registry.json`.
 2. **Mix** in the playground Mixer, or with URL params (`?palette=cobalt-signal&depth=lifted&shape=crisp`).
    Keep good finds as named recipes in `registry.json`.
 3. **Remix** a reference with the [`remix` skill](.claude/skills/remix/SKILL.md) when the goal is something new,
    not a copy: an inspiration contract (principles to keep, signature to drop), several directions built in a
-   clean room, and `tools/remix.py` measuring each render against the reference. See [docs/remix.md](docs/remix.md).
+   clean room, and `measure/remix.py` measuring each render against the reference. See [docs/remix.md](docs/remix.md).
 
 [docs/method.md](docs/method.md) explains the model, the tools and the environment gotchas.
 [AGENTS.md](AGENTS.md) lists the rules agents follow.

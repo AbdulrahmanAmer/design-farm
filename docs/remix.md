@@ -23,7 +23,7 @@ reference ──► contract (KEEP principles, DROP signature, seats) ──► 
      density before anything is drawn. Seats use the farm's facets where they fit and name new ones where not.
 2. **Clean room.** Each direction is built by its own builder from the contract alone. Builders never open the
    reference, the page rebuilt from it, or each other's folders. What they cannot see they cannot copy.
-3. **Measure** (`tools/remix.py check`). From the rendered PNGs, on axes that are independent of each other:
+3. **Measure** (`measure/remix.py check`). From the rendered PNGs, on axes that are independent of each other:
    - **structure**: edge map and ink map on a coarse grid, colour-blind, shift-tolerant, also tried mirrored.
      Against the reference it is also run on the content box alone and half against half, so a border, wide
      margins or swapped halves hide nothing;
@@ -66,7 +66,7 @@ Rejected:
 ## Calibration (2026-11-20)
 
 Thresholds: structure ≥ 0.60, accent ≥ 0.12 and hue gap ≥ 30°. Labelled pairs from the farm's own images
-(`tools/remix-calibration.json`; the images are local, so the run skips pairs it cannot find; `rebuild-1360.png` is a
+(`measure/remix-calibration.json`; the images are local, so the run skips pairs it cannot find; `rebuild-1360.png` is a
 1360×900 shot of the built playground dashboard):
 
 | pair | expect | structure | edges sim | ink sim | accent | hue gap | surface | pixel diff | verdict |
@@ -127,7 +127,7 @@ reject costs one more try; a false accept ships a copy.
   flipped upside down (0.431). `check` also refuses any render that is not exactly the 1360×900 (or 390×844) viewport.
 - Still passing as `NEW` when recoloured, and open: tiled 2×2 (0.809), quadrants swapped diagonally (0.625), turned
   90° (0.661), zoomed 1.5× into a corner (0.672), zoomed 2× into the centre (0.743). Each needs the reference's
-  pixels, which a clean-room builder does not have; the judge, who sees both, is the guard. `tools/remix_test.py`
+  pixels, which a clean-room builder does not have; the judge, who sees both, is the guard. `measure/remix_test.py`
   holds the zoom case as an expected failure (`KnownLimits`), so a later fix shows up.
 - What the added comparisons cost, and where they are therefore not used. The second review measured 253 pairs of
   honest, unrelated work (one screen from each of 14 references, the three 001-farm-home directions, six drawn

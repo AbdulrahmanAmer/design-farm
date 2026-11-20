@@ -1,6 +1,6 @@
 ---
 name: remix
-description: Take real inspiration from a reference and produce something new, not a copy. Writes an inspiration contract (principles to keep with checks, signature to drop), has 3 or 4 deliberately different directions built in a clean room from farm tokens, measures each render against the reference with tools/remix.py (structure and palette, RESKIN / PALETTE-LIFT / COPY are rejected), then judges and banks the pick as new facets. Use when the owner says "remix", "be inspired by", "something new from this", "don't copy it", or wants several new directions from a reference. Not for a faithful rebuild (harvest, screenshot-to-code).
+description: Take real inspiration from a reference and produce something new, not a copy. Writes an inspiration contract (principles to keep with checks, signature to drop), has 3 or 4 deliberately different directions built in a clean room from farm tokens, measures each render against the reference with measure/remix.py (structure and palette, RESKIN / PALETTE-LIFT / COPY are rejected), then judges and banks the pick as new facets. Use when the owner says "remix", "be inspired by", "something new from this", "don't copy it", or wants several new directions from a reference. Not for a faithful rebuild (harvest, screenshot-to-code).
 ---
 
 # Remix: keep why it works, drop what it looks like
@@ -12,8 +12,8 @@ reference, the **builders** never do, the **judge** did not build.
 ## 1. Start
 
 ```bash
-python -I tools/remix.py init <ref-id> <slug>        # remix/<NNN>-<slug>/contract.json + the reference's numbers
-python -I tools/remix.py fingerprint <image>         # the same numbers for any image
+python -I measure/remix.py init <ref-id> <slug>        # remix/<NNN>-<slug>/contract.json + the reference's numbers
+python -I measure/remix.py fingerprint <image>         # the same numbers for any image
 ```
 
 The reference must be in `refs/` (register it as in the harvest skill, step 1; a full harvest is not needed).
@@ -57,8 +57,8 @@ Render each `page.html` to `shot-1360.png` (1360×900, scale 1) and `shot-390.pn
 browser, one at a time. Viewport shots only, never full page: `check` refuses any other size (`WRONG SIZE`). Then:
 
 ```bash
-python -I tools/remix.py check remix/<id> --reference <reference image>   # exit 1 if any measured check fails
-python -I tools/remix.py sheet remix/<id> --reference <reference image>
+python -I measure/remix.py check remix/<id> --reference <reference image>   # exit 1 if any measured check fails
+python -I measure/remix.py sheet remix/<id> --reference <reference image>
 ```
 
 `--reference` can be left out when the image sits at the contract's path in this checkout (it is gitignored, so a
@@ -70,7 +70,7 @@ fresh clone or worktree needs the flag or `DESIGN_FARM_REFS=<farm>/refs`). Only 
 test, pass its measured KEEP checks, hold text contrast, and lint clean. `RESKIN`, `PALETTE-LIFT` and `COPY` go
 back to their builder with the numbers. Two failed rounds end a direction: drop it and say so. Never tune a
 threshold to make a direction pass; thresholds change only with new labelled pairs in
-`tools/remix-calibration.json` (`python -I tools/remix.py calibrate tools/remix-calibration.json`).
+`measure/remix-calibration.json` (`python -I measure/remix.py calibrate measure/remix-calibration.json`).
 
 ## 5. Judge
 

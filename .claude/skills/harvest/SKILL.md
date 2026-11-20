@@ -26,8 +26,8 @@ in the playground Mixer) before inventing anything. New UI that doesn't reuse th
 ## 2. Measure, don't eyeball
 
 ```bash
-python -I tools/palette.py refs/NNN-name/reference.png --name <palette-id>
-python -I tools/palette.py refs/NNN-name/reference.png --crop x,y,w,h   # a single widget
+python -I measure/palette.py refs/NNN-name/reference.png --name <palette-id>
+python -I measure/palette.py refs/NNN-name/reference.png --crop x,y,w,h   # a single widget
 ```
 
 The **accent fills** table gives exact designer values (the most frequent exact colour per hue family). The

@@ -2,8 +2,8 @@
 /**
  * setup.mjs — make a fresh clone ready, then report what works.
  *
- *   node tools/setup.mjs            fetch vendor/screenshot-to-code if empty, then check everything
- *   node tools/setup.mjs --check    check only; exit 1 if something required is missing
+ *   node scripts/setup.mjs            fetch vendor/screenshot-to-code if empty, then check everything
+ *   node scripts/setup.mjs --check    check only; exit 1 if something required is missing
  *
  * `npm install` runs it (postinstall), so a plain `git clone` + `npm install` ends up complete.
  * Required: Node 18+, the upstream submodule, node_modules. Optional: Python 3 + Pillow (palette.py),
