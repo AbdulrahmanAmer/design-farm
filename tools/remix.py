@@ -4,7 +4,8 @@
 A remix keeps a reference's principles and drops its surface. This tool measures the surface, from pixels,
 on axes that do not share an answer with the designer who made the page:
 
-  structure  where things are: edge map + ink map on a coarse grid, colour-blind, also tried mirrored
+  structure  where things are: edge map + ink map on a coarse grid, colour-blind, also tried mirrored,
+             on the content box alone and half against half
   palette    which colours: weighted OKLab clusters, the accent (chromatic pixels) compared on its own
   character  accent share, accent hue families, quiet ground, tone (used by the KEEP checks)
 
@@ -160,6 +161,43 @@ def _pixels(im):
     return list(getattr(im, "get_flattened_data", im.getdata)())
 
 
+def _structure_maps(labs):
+    """Edge map (relative to the image's own strong edges) and ink map (distance from the ground colour), pooled."""
+    n = len(labs)
+    Ls = [l[0] for l in labs]
+    mag = [0.0] * n
+    for y in range(1, AH - 1):
+        for x in range(1, AW - 1):
+            i = y * AW + x
+            mag[i] = abs(Ls[i + 1] - Ls[i - 1]) + abs(Ls[i + AW] - Ls[i - AW])
+    ref = max(0.02, sorted(mag)[int(n * 0.95)])
+    edges = [min(1.0, m / ref) for m in mag]
+    ground = clusters(labs, 1)[0][1]
+    ink = [min(1.0, dist(l, ground) / 0.25) for l in labs]
+    maps = {}
+    for name, g in (("edges", edges), ("ink", ink)):
+        fine, fw, fh = pool(g, AW, AH, 8, 8)       # 24 x 16
+        mid, mw, mh = pool(g, AW, AH, 16, 16)      # 12 x 8
+        maps[name] = {"fine": [round(v, 4) for v in fine], "mid": [round(v, 4) for v in mid]}
+    return maps, ink, Ls
+
+
+def _content_box(ink):
+    """Where the content is, as fractions (x0, y0, x1, y1); None when it fills the frame or is too small to trust."""
+    cols = [sum(1 for y in range(AH) if ink[y * AW + x] > 0.2) / AH for x in range(AW)]
+    rows = [sum(1 for x in range(AW) if ink[y * AW + x] > 0.2) / AW for y in range(AH)]
+    xs = [x for x, v in enumerate(cols) if v >= 0.015]
+    ys = [y for y, v in enumerate(rows) if v >= 0.015]
+    if not xs or not ys:
+        return None
+    x0, x1, y0, y1 = xs[0], xs[-1] + 1, ys[0], ys[-1] + 1
+    if x1 - x0 < AW * 0.25 or y1 - y0 < AH * 0.25:
+        return None
+    if x1 - x0 >= AW * 0.94 and y1 - y0 >= AH * 0.94:
+        return None
+    return x0 / AW, y0 / AH, x1 / AW, y1 / AH
+
+
 def fingerprint(path):
     """path: an image file, or an already opened PIL image (calibration variants)."""
     im = path if isinstance(path, Image.Image) else Image.open(path)
@@ -203,23 +241,16 @@ def fingerprint(path):
     fam.sort(key=lambda f: -f["share"])
     major = [f for f in fam if f["share"] >= 0.2]
 
-    # structure maps: edges (relative to the image's own strong edges) and ink (distance from the ground colour)
-    Ls = [l[0] for l in labs]
-    mag = [0.0] * n
-    for y in range(1, AH - 1):
-        for x in range(1, AW - 1):
-            i = y * AW + x
-            mag[i] = abs(Ls[i + 1] - Ls[i - 1]) + abs(Ls[i + AW] - Ls[i - AW])
-    ref = max(0.02, sorted(mag)[int(n * 0.95)])
-    edges = [min(1.0, m / ref) for m in mag]
-    ground = surface[0][1]
-    ink = [min(1.0, dist(l, ground) / 0.25) for l in labs]
-
-    maps = {}
-    for name, g in (("edges", edges), ("ink", ink)):
-        fine, fw, fh = pool(g, AW, AH, 8, 8)       # 24 x 16
-        mid, mw, mh = pool(g, AW, AH, 16, 16)      # 12 x 8
-        maps[name] = {"fine": [round(v, 4) for v in fine], "mid": [round(v, 4) for v in mid]}
+    # structure maps of the whole frame, and of the content box alone ("tight"): a copy shrunk inside a border or
+    # given wide margins has the same content box as the original
+    maps, ink, Ls = _structure_maps(labs)
+    box = _content_box(ink)
+    if box:
+        w, h = im.size
+        crop = im.crop((int(box[0] * w), int(box[1] * h), int(box[2] * w), int(box[3] * h)))
+        tight = _structure_maps([oklab(r, g, b) for r, g, b in _pixels(crop)])[0]
+    else:
+        tight = maps
     quiet = sum(1 for v in maps["edges"]["fine"] if v < QUIET_EDGE) / len(maps["edges"]["fine"])
     sl = sorted(Ls)
 
@@ -237,6 +268,7 @@ def fingerprint(path):
         "surface": [{"w": round(w, 3), "hex": to_hex(c), "lab": [round(v, 4) for v in c]} for w, c in surface],
         "accent": [{"w": round(w, 3), "hex": to_hex(c), "lab": [round(v, 4) for v in c]} for w, c in accent],
         "maps": maps,
+        "tight": tight,
     }
 
 
@@ -244,14 +276,36 @@ def _pal(fp, key):
     return [(e["w"], tuple(e["lab"])) for e in fp[key]]
 
 
+def _halves(g, split):
+    """The two halves of a 24 x 16 grid: left/right ("lr") or top/bottom ("tb")."""
+    if split == "lr":
+        return [[g[y * 24 + x] for y in range(16) for x in range(x0, x0 + 12)] for x0 in (0, 12)]
+    return [g[y0 * 24:(y0 + 8) * 24] for y0 in (0, 8)]
+
+
+def _block_sim(a, b):
+    """Half against half: a copy cut in two and reassembled in another order still matches block by block."""
+    best = -1.0
+    for split in ("lr", "tb"):
+        ha, hb = _halves(a, split), _halves(b, split)
+        best = max(best, sum(max(corr(x, y) for y in hb) for x in ha) / 2)
+    return best
+
+
 def _struct_sim(fa, fb, flip):
+    """[edges, ink] similarity: the best of whole frame, content box and half-by-half."""
     sims = []
     for name in ("edges", "ink"):
-        a, b = fa["maps"][name], fb["maps"][name]
-        bf, bm = b["fine"], b["mid"]
-        if flip:
-            bf, bm = mirror(bf, 24, 16), mirror(bm, 12, 8)
-        sims.append(0.5 * corr_shift(a["fine"], bf, 24, 16) + 0.5 * corr(a["mid"], bm))
+        best = -1.0
+        for ka, kb in (("maps", "maps"), ("tight", "tight"), ("maps", "tight"), ("tight", "maps")):
+            a, b = fa[ka][name], fb[kb][name]
+            bf, bm = b["fine"], b["mid"]
+            if flip:
+                bf, bm = mirror(bf, 24, 16), mirror(bm, 12, 8)
+            best = max(best, 0.5 * corr_shift(a["fine"], bf, 24, 16) + 0.5 * corr(a["mid"], bm))
+            if ka == kb:
+                best = max(best, _block_sim(a["fine"], bf))
+        sims.append(best)
     return sims
 
 
@@ -611,11 +665,31 @@ def variant(im, kind):
         return im.resize((int(im.width * 0.6), int(im.height * 0.6)))
     if kind == "cropshift":
         return im.crop((int(im.width * 0.03), int(im.height * 0.03), im.width, im.height))
-    if kind in ("hue150", "hue150-mirror", "hue60"):
+    if kind.startswith("hue"):
         h, s, v = im.convert("HSV").split()
         turn = 43 if kind == "hue60" else 106
         out = Image.merge("HSV", (h.point(lambda x: (x + turn) % 256), s, v)).convert("RGB")
-        return ImageOps.mirror(out) if kind.endswith("mirror") else out
+        w, hh = out.size
+        if kind.endswith("mirror"):
+            return ImageOps.mirror(out)
+        if kind.endswith("framed"):          # shrunk to half size inside a black border
+            framed = Image.new("RGB", (w, hh), (0, 0, 0))
+            framed.paste(out.resize((w // 2, hh // 2)), (w // 4, hh // 4))
+            return framed
+        if kind.endswith("margin"):          # shrunk to 60 % on its own ground colour
+            ground = out.getpixel((2, 2))
+            wide = Image.new("RGB", (w, hh), ground)
+            wide.paste(out.resize((int(w * 0.6), int(hh * 0.6))), (int(w * 0.2), int(hh * 0.2)))
+            return wide
+        if kind.endswith("swap-lr"):
+            sw = Image.new("RGB", (w, hh))
+            sw.paste(out.crop((w // 2, 0, w, hh)), (0, 0)); sw.paste(out.crop((0, 0, w // 2, hh)), (w - w // 2, 0))
+            return sw
+        if kind.endswith("swap-tb"):
+            sw = Image.new("RGB", (w, hh))
+            sw.paste(out.crop((0, hh // 2, w, hh)), (0, 0)); sw.paste(out.crop((0, 0, w, hh // 2)), (0, hh - hh // 2))
+            return sw
+        return out
     sys.exit("unknown variant %s" % kind)
 
 
@@ -668,7 +742,7 @@ def main(argv):
         print(__doc__); return 2
     cmd = argv[1]
     if cmd == "fingerprint" and len(argv) >= 3:
-        fp = fingerprint(argv[2]); fp.pop("maps")
+        fp = fingerprint(argv[2]); fp.pop("maps"); fp.pop("tight")
         print(json.dumps(fp, indent=2)); return 0
     if cmd == "distance" and len(argv) >= 4:
         d = distance(fingerprint(argv[2]), fingerprint(argv[3])); d["pixel_diff"] = pixel_diff(argv[2], argv[3])

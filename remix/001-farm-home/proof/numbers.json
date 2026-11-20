@@ -32,10 +32,10 @@
         "quiet": 0.43
       },
       "vs_reference": {
-        "structure": 0.933,
-        "edges_sim": 0.067,
-        "ink_sim": -0.222,
-        "mirrored_closer": false,
+        "structure": 0.694,
+        "edges_sim": 0.306,
+        "ink_sim": 0.15,
+        "mirrored_closer": true,
         "accent": 0.294,
         "hue_gap": 113.3,
         "surface": 0.067,
@@ -398,9 +398,9 @@
         "quiet": 0.477
       },
       "vs_reference": {
-        "structure": 0.868,
-        "edges_sim": 0.015,
-        "ink_sim": 0.132,
+        "structure": 0.705,
+        "edges_sim": 0.295,
+        "ink_sim": 0.147,
         "mirrored_closer": false,
         "accent": 0.396,
         "hue_gap": 164.3,
@@ -575,10 +575,10 @@
     {
       "a": "ledger",
       "b": "observatory",
-      "structure": 0.77,
-      "edges_sim": 0.23,
-      "ink_sim": 0.16,
-      "mirrored_closer": false,
+      "structure": 0.659,
+      "edges_sim": 0.278,
+      "ink_sim": 0.341,
+      "mirrored_closer": true,
       "accent": 0.283,
       "hue_gap": 126.0,
       "surface": 0.749,
@@ -590,9 +590,9 @@
     {
       "a": "ledger",
       "b": "marquee",
-      "structure": 0.852,
-      "edges_sim": 0.148,
-      "ink_sim": 0.069,
+      "structure": 0.686,
+      "edges_sim": 0.225,
+      "ink_sim": 0.314,
       "mirrored_closer": true,
       "accent": 0.261,
       "hue_gap": 51.0,
@@ -605,9 +605,9 @@
     {
       "a": "observatory",
       "b": "marquee",
-      "structure": 0.744,
-      "edges_sim": 0.256,
-      "ink_sim": 0.084,
+      "structure": 0.704,
+      "edges_sim": 0.296,
+      "ink_sim": 0.254,
       "mirrored_closer": true,
       "accent": 0.392,
       "hue_gap": 75.0,
@@ -624,6 +624,6 @@
     "observatory",
     "marquee"
   ],
-  "why": "Ledger keeps all six principles most plainly (one vermilion at 2.8 % of the pixels, one lifted slip, an 84 px sentence over 16 px text, one pen ring on a ruled page) and is the furthest from the reference in structure (0.933). Observatory is the showpiece, its hero is the data itself (1,980 points), but it is the densest of the three (quiet 0.227 against a 0.20 line). Marquee needed a second round and its bloom says the least. All three pass and all three are kept; if the aim is to impress first, take observatory.",
+  "why": "Ledger keeps all six principles most plainly: one vermilion on 2.8 % of the pixels, one lifted slip, an 84 px sentence over 16 px text, one pen ring on a ruled page, and the quietest ground after marquee. Observatory is the showpiece, its hero is the data itself (1,980 points), but it is the densest of the three (quiet 0.227 against a 0.20 line). Marquee needed a second round and its bloom says the least. All three pass and all three are kept; if the aim is to impress first, take observatory.",
   "judge": "design-remix worker session (Fable): wrote the contract, built none of the pages. A separate reviewer answers the same questions independently."
 }

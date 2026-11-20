@@ -261,15 +261,53 @@ class Init(unittest.TestCase):
             self.assertEqual(json.load(f), {"mine": 1})
 
 
+def recoloured():
+    return rail_and_cards((12, 16, 14), (22, 28, 25), GREEN, (220, 230, 225))
+
+
+class Attacks(unittest.TestCase):
+    """Copies that try to hide from a whole-frame comparison (review of 2026-11-20). None may come out NEW."""
+
+    def test_recoloured_copy_shrunk_inside_a_border_is_not_new(self):
+        framed = Image.new("RGB", (1360, 900), (0, 0, 0))
+        framed.paste(recoloured().resize((680, 450)), (340, 225))
+        d = verdict(A, framed)
+        self.assertNotEqual(d["verdict"], "NEW", d)
+
+    def test_recoloured_copy_with_wide_margins_is_not_new(self):
+        wide = Image.new("RGB", (1360, 900), (12, 16, 14))
+        wide.paste(recoloured().resize((816, 540)), (272, 180))
+        d = verdict(A, wide)
+        self.assertNotEqual(d["verdict"], "NEW", d)
+
+    def test_recoloured_copy_with_halves_swapped_is_not_new(self):
+        # a lopsided page, so that a swap cannot pass for a mirror or a small shift
+        def lopsided(ground, accent, ink):
+            im = Image.new("RGB", (1360, 900), ground)
+            d = ImageDraw.Draw(im)
+            d.rectangle((60, 60, 560, 380), fill=ink)                       # hero block, top left
+            d.ellipse((120, 520, 420, 820), fill=accent)                    # disc, bottom left
+            for i in range(9):                                              # a list, right side, upper part
+                d.rectangle((760, 70 + i * 44, 760 + 60 * (9 - i), 92 + i * 44), fill=ink)
+            d.rectangle((700, 640, 1300, 660), fill=accent)                 # one rule, bottom right
+            return im
+        ref = lopsided(WHITE, VIOLET, INK)
+        src = lopsided((12, 16, 14), GREEN, (220, 230, 225))
+        lr = Image.new("RGB", (1360, 900))
+        lr.paste(src.crop((680, 0, 1360, 900)), (0, 0)); lr.paste(src.crop((0, 0, 680, 900)), (680, 0))
+        tb = Image.new("RGB", (1360, 900))
+        tb.paste(src.crop((0, 450, 1360, 900)), (0, 0)); tb.paste(src.crop((0, 0, 1360, 450)), (0, 450))
+        for name, sw in (("left/right", lr), ("top/bottom", tb)):
+            d = verdict(ref, sw)
+            self.assertNotEqual(d["verdict"], "NEW", (name, d))
+
+
 class KnownLimits(unittest.TestCase):
-    """A false accept found in review (docs/remix.md, Limits). expectedFailure: a fix shows up as an unexpected success."""
+    """A false accept that is still open (docs/remix.md, Limits). expectedFailure: a fix shows up as an unexpected success."""
 
     @unittest.expectedFailure
-    def test_recoloured_copy_shrunk_inside_a_border_is_not_new(self):
-        inner = rail_and_cards((12, 16, 14), (22, 28, 25), GREEN, (220, 230, 225)).resize((680, 450))
-        framed = Image.new("RGB", (1360, 900), (0, 0, 0))
-        framed.paste(inner, (340, 225))
-        d = verdict(A, framed)
+    def test_recoloured_copy_zoomed_to_its_centre_is_not_new(self):
+        d = verdict(A, recoloured().crop((340, 225, 1020, 675)))     # the middle half, shown at twice the size
         self.assertNotEqual(d["verdict"], "NEW", d)
 
 

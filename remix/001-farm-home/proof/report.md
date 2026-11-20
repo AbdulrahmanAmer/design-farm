@@ -9,17 +9,17 @@ Reference metrics: {"tone": 0.921, "contrast_span": 0.385, "accent_share": 0.069
 
 | direction | structure | accent | hue gap | verdict | status |
 |---|---|---|---|---|---|
-| ledger | 0.933 | 0.294 | 113.3 | NEW | PASS |
+| ledger | 0.694 (mirrored) | 0.294 | 113.3 | NEW | PASS |
 | observatory | 0.768 | 0.309 | 120.7 | NEW | PASS |
-| marquee | 0.868 | 0.396 | 164.3 | NEW | PASS |
+| marquee | 0.705 | 0.396 | 164.3 | NEW | PASS |
 
 ## The directions against each other
 
 | pair | structure | accent | hue gap | distinct |
 |---|---|---|---|---|
-| ledger / observatory | 0.77 | 0.283 | 126.0 | yes |
-| ledger / marquee | 0.852 | 0.261 | 51.0 | yes |
-| observatory / marquee | 0.744 | 0.392 | 75.0 | yes |
+| ledger / observatory | 0.659 | 0.283 | 126.0 | yes |
+| ledger / marquee | 0.686 | 0.261 | 51.0 | yes |
+| observatory / marquee | 0.704 | 0.392 | 75.0 | yes |
 
 ## KEEP: the principles
 
@@ -58,7 +58,7 @@ Reference metrics: {"tone": 0.921, "contrast_span": 0.385, "accent_share": 0.069
 
 ## Chosen: ledger
 
-Ledger keeps all six principles most plainly (one vermilion at 2.8 % of the pixels, one lifted slip, an 84 px sentence over 16 px text, one pen ring on a ruled page) and is the furthest from the reference in structure (0.933). Observatory is the showpiece, its hero is the data itself (1,980 points), but it is the densest of the three (quiet 0.227 against a 0.20 line). Marquee needed a second round and its bloom says the least. All three pass and all three are kept; if the aim is to impress first, take observatory.
+Ledger keeps all six principles most plainly: one vermilion on 2.8 % of the pixels, one lifted slip, an 84 px sentence over 16 px text, one pen ring on a ruled page, and the quietest ground after marquee. Observatory is the showpiece, its hero is the data itself (1,980 points), but it is the densest of the three (quiet 0.227 against a 0.20 line). Marquee needed a second round and its bloom says the least. All three pass and all three are kept; if the aim is to impress first, take observatory.
 
 Ranking: ledger, observatory, marquee. Judge: design-remix worker session (Fable): wrote the contract, built none of the pages. A separate reviewer answers the same questions independently..
 

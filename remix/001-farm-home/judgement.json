@@ -11,6 +11,11 @@
       "round": 2,
       "finding": "marquee: no pill left; hero set in three lines. All three pass.",
       "action": "none"
+    },
+    {
+      "round": "review",
+      "finding": "A fresh reviewer (Opus) answered all 27 eye checks before reading this file and agreed with each; closest calls both on marquee (wave-rail: a dark left panel with an organic accent shape; pill-controls: the Harvest button's one rounded corner equals its height). The reviewer also got recoloured copies of the reference past the measure (inside a border, halves swapped).",
+      "action": "Measure extended (content box, half-by-half); all numbers in proof/ were re-measured with it and are lower than in proof/round-1, which keeps the first measure's numbers."
     }
   ],
   "keep": {
@@ -155,5 +160,5 @@
     "marquee"
   ],
   "chosen": "ledger",
-  "why": "Ledger keeps all six principles most plainly (one vermilion at 2.8 % of the pixels, one lifted slip, an 84 px sentence over 16 px text, one pen ring on a ruled page) and is the furthest from the reference in structure (0.933). Observatory is the showpiece, its hero is the data itself (1,980 points), but it is the densest of the three (quiet 0.227 against a 0.20 line). Marquee needed a second round and its bloom says the least. All three pass and all three are kept; if the aim is to impress first, take observatory."
+  "why": "Ledger keeps all six principles most plainly: one vermilion on 2.8 % of the pixels, one lifted slip, an 84 px sentence over 16 px text, one pen ring on a ruled page, and the quietest ground after marquee. Observatory is the showpiece, its hero is the data itself (1,980 points), but it is the densest of the three (quiet 0.227 against a 0.20 line). Marquee needed a second round and its bloom says the least. All three pass and all three are kept; if the aim is to impress first, take observatory."
 }

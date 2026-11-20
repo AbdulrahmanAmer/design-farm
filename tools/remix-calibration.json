@@ -63,6 +63,42 @@
   "expect": "RESKIN"
  },
  {
+  "name": "001 vs itself, hue turned 150, halves swapped top/bottom",
+  "a": "refs/001-planify-dashboard/reference.webp",
+  "b": {
+   "of": "refs/001-planify-dashboard/reference.webp",
+   "variant": "hue150-swap-tb"
+  },
+  "expect": "RESKIN"
+ },
+ {
+  "name": "001 vs itself, hue turned 150, halves swapped left/right",
+  "a": "refs/001-planify-dashboard/reference.webp",
+  "b": {
+   "of": "refs/001-planify-dashboard/reference.webp",
+   "variant": "hue150-swap-lr"
+  },
+  "expect": "RESKIN"
+ },
+ {
+  "name": "001 vs itself, hue turned 150, shrunk to 60% on its own ground",
+  "a": "refs/001-planify-dashboard/reference.webp",
+  "b": {
+   "of": "refs/001-planify-dashboard/reference.webp",
+   "variant": "hue150-margin"
+  },
+  "expect": "RESKIN"
+ },
+ {
+  "name": "001 vs itself, hue turned 150, shrunk inside a black border",
+  "a": "refs/001-planify-dashboard/reference.webp",
+  "b": {
+   "of": "refs/001-planify-dashboard/reference.webp",
+   "variant": "hue150-framed"
+  },
+  "expect": "RESKIN"
+ },
+ {
   "name": "001 vs the farm's faithful rebuild (playground dashboard, 1360x900)",
   "a": "refs/001-planify-dashboard/reference.webp",
   "b": "refs/001-planify-dashboard/rebuild-1360.png",

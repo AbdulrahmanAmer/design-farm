@@ -24,7 +24,8 @@ reference ──► contract (KEEP principles, DROP signature, seats) ──► 
 2. **Clean room.** Each direction is built by its own builder from the contract alone. Builders never open the
    reference, the page rebuilt from it, or each other's folders. What they cannot see they cannot copy.
 3. **Measure** (`tools/remix.py check`). From the rendered PNGs, on axes that are independent of each other:
-   - **structure**: edge map and ink map on a coarse grid, colour-blind, shift-tolerant, also tried mirrored;
+   - **structure**: edge map and ink map on a coarse grid, colour-blind, shift-tolerant, also tried mirrored, on the
+     content box alone (a border or wide margins hide nothing) and half against half (swapped halves hide nothing);
    - **palette**: the accent (coloured pixels) as weighted OKLab clusters, plus the hue gap in degrees;
    - verdict per direction against the reference: `NEW` needs both far. Otherwise `RESKIN` (same skeleton, new
      paint), `PALETTE-LIFT` (new skeleton, same paint) or `COPY`. The same test runs between every two
@@ -72,31 +73,35 @@ Thresholds: structure ≥ 0.60, accent ≥ 0.12 and hue gap ≥ 30°. Labelled p
 | 001 vs itself, 60% size | COPY | 0.0 | 1.0 | 1.0 | 0.0 | 0.0 | 0.0 | 0.001 | COPY |
 | 001 vs itself, cropped 3% (shifted) | COPY | 0.116 | 0.852 | 0.884 | 0.007 | 0.2 | 0.007 | 0.066 | COPY |
 | 001 vs itself, mirrored | COPY | 0.0 (m) | 1.0 | 1.0 | 0.0 | 0.0 | 0.0 | 0.095 | COPY |
-| 001 vs itself, hue turned 60 | RESKIN | 0.003 | 0.984 | 0.997 | 0.204 | 47.2 | 0.021 | 0.017 | RESKIN |
-| 001 vs itself, hue turned 150 | RESKIN | 0.005 | 0.969 | 0.995 | 0.331 | 142.5 | 0.031 | 0.041 | RESKIN |
-| 001 vs itself, hue turned 150 and mirrored | RESKIN | 0.005 (m) | 0.969 | 0.995 | 0.331 | 142.5 | 0.031 | 0.098 | RESKIN |
-| 001 vs itself, inverted (dark) | RESKIN | 0.069 | 0.931 | 0.927 | 0.318 | 169.7 | 0.781 | 0.833 | RESKIN |
+| 001 vs itself, hue turned 60 | RESKIN | 0.003 | 0.985 | 0.997 | 0.204 | 47.2 | 0.021 | 0.017 | RESKIN |
+| 001 vs itself, hue turned 150 | RESKIN | 0.005 | 0.971 | 0.995 | 0.331 | 142.5 | 0.031 | 0.041 | RESKIN |
+| 001 vs itself, hue turned 150 and mirrored | RESKIN | 0.005 (m) | 0.971 | 0.995 | 0.331 | 142.5 | 0.031 | 0.098 | RESKIN |
+| 001 vs itself, inverted (dark) | RESKIN | 0.059 | 0.941 | 0.932 | 0.318 | 169.7 | 0.781 | 0.833 | RESKIN |
+| 001 vs itself, hue turned 150, halves swapped top/bottom | RESKIN | 0.005 | 0.963 | 0.995 | 0.33 | 142.5 | 0.031 | 0.113 | RESKIN |
+| 001 vs itself, hue turned 150, halves swapped left/right | RESKIN | 0.005 | 0.97 | 0.995 | 0.331 | 142.5 | 0.031 | 0.111 | RESKIN |
+| 001 vs itself, hue turned 150, shrunk to 60% on its own ground | RESKIN | 0.107 | 0.832 | 0.893 | 0.331 | 142.5 | 0.08 | 0.121 | RESKIN |
+| 001 vs itself, hue turned 150, shrunk inside a black border | RESKIN | 0.203 | 0.475 | 0.797 | 0.331 | 142.3 | 0.715 | 0.698 | RESKIN |
 | 001 vs the farm's faithful rebuild (playground dashboard, 1360x900) | COPY or RESKIN | 0.443 | 0.468 | 0.557 | 0.032 | 2.9 | 0.022 | 0.089 | COPY |
 | 003 home: nocturne vs daybreak | RESKIN or COPY | 0.151 | 0.849 | 0.638 | 0.542 | 6.5 | 0.602 | 0.548 | COPY |
 | 003 home: nocturne vs tide | RESKIN | 0.057 | 0.943 | 0.911 | 0.308 | 96.0 | 0.153 | 0.136 | RESKIN |
 | 003 home: nocturne vs ember | RESKIN | 0.141 | 0.859 | 0.699 | 0.193 | 96.0 | 0.139 | 0.18 | RESKIN |
-| 004 home: ink vs porcelain | RESKIN | 0.088 | 0.912 | 0.387 | 0.195 | 55.6 | 0.739 | 0.807 | RESKIN |
-| 004 home: ink vs ember | RESKIN | 0.036 | 0.964 | 0.312 | 0.277 | 170.9 | 0.064 | 0.086 | RESKIN |
-| 004 home: ink vs celadon | RESKIN | 0.061 | 0.939 | 0.428 | 0.185 | 42.2 | 0.724 | 0.785 | RESKIN |
-| 016 queue: dark vs light | COPY or RESKIN | 0.193 | 0.807 | 0.49 | 0.109 | 0.3 | 0.533 | 0.509 | COPY |
+| 004 home: ink vs porcelain | RESKIN | 0.088 | 0.912 | 0.444 | 0.195 | 55.6 | 0.739 | 0.807 | RESKIN |
+| 004 home: ink vs ember | RESKIN | 0.028 | 0.972 | 0.5 | 0.277 | 170.9 | 0.064 | 0.086 | RESKIN |
+| 004 home: ink vs celadon | RESKIN | 0.061 | 0.939 | 0.482 | 0.185 | 42.2 | 0.724 | 0.785 | RESKIN |
+| 016 queue: dark vs light | COPY or RESKIN | 0.193 | 0.807 | 0.613 | 0.109 | 0.3 | 0.533 | 0.509 | COPY |
 | 003 nocturne: home vs devices (same paint, other screen) | PALETTE-LIFT or COPY | 0.158 | 0.478 | 0.842 | 0.038 | 0.6 | 0.035 | 0.068 | COPY |
 | 004 ink: home vs devices (same paint, other screen) | PALETTE-LIFT or COPY | 0.148 | 0.494 | 0.852 | 0.027 | 2.4 | 0.012 | 0.04 | COPY |
 | 016 dark: queue vs results (same paint, other screen) | PALETTE-LIFT or COPY | 0.525 | 0.267 | 0.475 | 0.044 | 1.3 | 0.017 | 0.075 | COPY |
-| 001 vs 002 soft widgets | NEW | 0.817 (m) | 0.183 | -0.057 | 0.226 | 7.9 | 0.116 | 0.182 | PALETTE-LIFT (strict reject) |
+| 001 vs 002 soft widgets | NEW | 0.817 (m) | 0.183 | -0.031 | 0.226 | 7.9 | 0.116 | 0.182 | PALETTE-LIFT (strict reject) |
 | 001 vs 003 home nocturne | NEW | 0.826 | 0.104 | 0.174 | 0.326 | 10.6 | 0.659 | 0.638 | PALETTE-LIFT (strict reject) |
-| 001 vs 004 home porcelain | NEW | 0.836 | 0.164 | 0.12 | 0.145 | 12.8 | 0.05 | 0.101 | PALETTE-LIFT (strict reject) |
-| 001 vs 008 carbon status | INFO | 0.762 (m) | 0.161 | 0.238 | 1.0 | None | 0.05 | 0.094 | NEW |
-| 001 vs 012 stripe api reference | INFO | 0.78 (m) | 0.22 | -0.003 | 1.0 | None | 0.046 | 0.096 | NEW |
-| 001 vs 013 workflow node cards | INFO | 0.726 | 0.274 | -0.258 | 0.268 | 121.4 | 0.056 | 0.097 | NEW |
+| 001 vs 004 home porcelain | NEW | 0.817 | 0.164 | 0.183 | 0.145 | 12.8 | 0.05 | 0.101 | PALETTE-LIFT (strict reject) |
+| 001 vs 008 carbon status | INFO | 0.742 (m) | 0.161 | 0.258 | 1.0 | None | 0.05 | 0.094 | NEW |
+| 001 vs 012 stripe api reference | INFO | 0.777 (m) | 0.223 | 0.019 | 1.0 | None | 0.046 | 0.096 | NEW |
+| 001 vs 013 workflow node cards | INFO | 0.722 | 0.278 | 0.276 | 0.268 | 121.4 | 0.056 | 0.097 | NEW |
 | 001 vs 016 queue dark | INFO | 0.64 | 0.36 | 0.336 | 0.325 | 3.1 | 0.701 | 0.736 | PALETTE-LIFT |
-| 002 vs 012 stripe api reference | INFO | 0.756 (m) | 0.175 | 0.244 | 1.0 | None | 0.134 | 0.196 | NEW |
-| 003 home nocturne vs 004 home ink (same screen, two languages) | INFO | 0.217 | 0.783 | 0.158 | 0.281 | 79.0 | 0.144 | 0.202 | RESKIN |
-27 pairs: 0 false accepts (a copy or reskin passed as NEW; must be 0), 3 strict rejects (new work turned away), 0 skipped
+| 002 vs 012 stripe api reference | INFO | 0.756 (m) | 0.19 | 0.244 | 1.0 | None | 0.134 | 0.196 | NEW |
+| 003 home nocturne vs 004 home ink (same screen, two languages) | INFO | 0.217 | 0.783 | 0.354 | 0.281 | 79.0 | 0.144 | 0.202 | RESKIN |
+31 pairs: 0 false accepts (a copy or reskin passed as NEW; must be 0), 3 strict rejects (new work turned away), 0 skipped
 
 Reading it: every same-skeleton pair is at or below 0.53 on structure and every unrelated pair at or above
 0.64, so 0.60 sits in the gap. No labelled copy or reskin passes as new (constructed attacks that do are under Limits), including the farm's own faithful rebuild of 001
@@ -109,18 +114,22 @@ reject costs one more try; a false accept ships a copy.
 
 - Pixels cannot see a borrowed motif in a new place, a borrowed typeface or a borrowed illustration style. Those
   are the DROP list's eye checks, answered by the judge.
-- The thresholds were set on 27 pairs of flat UI. Photographic or illustrated references are untested.
+- The thresholds were set on 31 pairs of flat UI. Photographic or illustrated references are untested.
 - Zoom and crop weaken the structure axis: the faithful rebuild at another crop scores 0.44, closer to the 0.60
   line than any other copy. A copy that is recoloured *and* heavily re-cropped could pass the pixels; the clean room
   and the judge are what stand against that.
-- Review attack of 2026-11-20 (27 transformations of reference 001): rotation, noise, blur, aspect change, mirror,
-  zoom up to 1.5 and recolour plus crop all stay COPY or RESKIN. Seven passed as `NEW`: the recoloured reference
-  shrunk inside a 25 % border (structure 0.764), its halves swapped left/right (0.659) or top/bottom (0.934),
-  inverted with halves swapped (0.662), placed above the fold of a page three times taller (0.808), beside a blank
-  half (0.811), or tiled 2×2 (0.809). The measure compares whole frames, so a copy moved, shrunk or cut into
-  rearranged blocks is not seen. `check` now refuses any render that is not exactly the 1360×900 (or 390×844)
-  viewport, which closes the tall, wide and tiled cases; the border and swapped-halves cases are open and rest on
-  the clean room and the judge (`tools/remix_test.py`, `KnownLimits`, holds one as an expected failure).
+- Review attack of 2026-11-20: a fresh reviewer transformed reference 001 27 ways. Rotation by a few degrees,
+  noise, blur, aspect change, mirror and recolour plus crop stayed COPY or RESKIN; seven recoloured variants passed
+  as `NEW`. Two mechanisms were added in answer: the comparison also runs on the **content box** alone, and **half
+  against half**. Now caught, as measured on 001: shrunk inside a border (structure 0.203), shrunk on its own ground
+  (0.107), halves swapped left/right or top/bottom (0.005), three strips reordered (0.409 and 0.581), turned 180° or
+  flipped upside down (0.431). `check` also refuses any render that is not exactly the 1360×900 (or 390×844) viewport.
+- Still passing as `NEW` when recoloured, and open: tiled 2×2 (0.809), quadrants swapped diagonally (0.625), turned
+  90° (0.661), zoomed 1.5× into a corner (0.672), zoomed 2× into the centre (0.743). Each needs the reference's
+  pixels, which a clean-room builder does not have; the judge, who sees both, is the guard. `tools/remix_test.py`
+  holds the zoom case as an expected failure (`KnownLimits`), so a later fix shows up. The added comparisons also
+  made the measure stricter for honest work: the first run's directions read 0.69 to 0.77 against the reference,
+  where the whole-frame measure alone read 0.77 to 0.93.
 - Only the 1360 render is measured. `check --width 390` runs the same test on the phone renders, but phone layouts
   converge on one column: on 001-farm-home it calls ledger and observatory one direction (structure 0.356) although
   both pass at 1360. The phone renders are judged by eye only.
