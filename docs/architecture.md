@@ -62,9 +62,9 @@ registry. `farm_guide` returns the path for a job; the same text is an MCP promp
 |---|---|
 | 1 Fix slop | `farm_render` (look) → `farm_slop_audit` (signs, with file and line) → ✎ direction and fixes → `farm_slop_audit` again → `farm_render` (before and after) |
 | 2 New component | `farm_search` (variant before new) → `farm_component_new` (scaffold, registers a draft) → ✎ → `farm_lint` → `farm_render` under several mixes → `farm_component_done` (checks again, takes it off draft) |
-| 3 Reference → language | `farm_ref_add` → `farm_measure_image` → ✎ facet CSS → `farm_facet_add` (checks roles, contrast, lint) → `farm_recipe_add` → job 2 for what is new → `farm_render` → `farm_language_build` |
+| 3 Reference → language | `farm_ref_add` → `farm_measure_image` → ✎ facet CSS → `farm_facet_add` (checks roles, contrast, lint) → `farm_recipe_add` → job 2 for what is new (`farm_component_variant` for a variant) → ✎ the reference rebuilt as a page → `farm_render` → `farm_compare` and `farm_compare_sheet` against the reference → `farm_language_build` |
 | 4 New language from farmed designs | `farm_remix_start` → ✎ contract, then ✎ one clean-room builder per seat → `farm_render` → `farm_remix_check` (NEW / RESKIN / PALETTE-LIFT / COPY) → ✎ judge → `farm_remix_bank` → `farm_language_build` |
-| 5 Component from knowledge | `farm_search` (principles, references, components) → `farm_get` / `farm_component_code` → `farm_component_new` with `from` (provenance) → ✎ → `farm_lint` → `farm_render` |
+| 5 Component from knowledge | `farm_search` (principles, references, components) → `farm_get` / `farm_component_code` → `farm_component_new` with `from` (provenance, ids checked) → ✎ → `farm_lint` → `farm_render` → `farm_component_done` |
 
 | Tool | Kind | One purpose |
 |---|---|---|
@@ -80,16 +80,19 @@ registry. `farm_guide` returns the path for a job; the same text is an MCP promp
 | `farm_contrast` | check | WCAG contrast of the text and ground pairs of a palette or recipe |
 | `farm_measure_image` | check | a reference image in numbers: palette, accent fills, accent share, tone |
 | `farm_compare` | check | how far two renders are apart in structure and palette, with the verdict |
-| `farm_render` | write | a PNG of a local URL, an HTML file, a component or a page under any mix, at the widths asked |
+| `farm_render` | write | a PNG of a local URL, an HTML file, a component or a page under any mix, at the widths asked; names what the picture hides |
 | `farm_tokens_export` | write | every token flattened into one CSS file for a project that cannot import the farm |
-| `farm_component_new` | write | scaffold a role-only component with its example and register it |
+| `farm_compare_sheet` | write | two renders side by side at one scale with their numbers; a sheet that shows a reference stays in its folder |
+| `farm_component_new` | write | scaffold a role-only component with its example and register it as a draft |
+| `farm_component_variant` | write | record a variant written on an existing component (variant before new) |
+| `farm_component_done` | write | take a component off draft after checking its files, example and lint |
 | `farm_ref_add` | write | take a reference image into `refs/NNN-name/` and register it |
 | `farm_facet_add` | write | check a facet file and add it to its axis |
 | `farm_recipe_add` | write | name a mix of facets |
 | `farm_remix_start` | write | open a remix run with its contract skeleton and the reference's numbers |
 | `farm_remix_check` | write | measure a run; writes the proof numbers, report and sheet |
 | `farm_remix_bank` | write | bank one direction as new facets and a recipe, marked candidate until the owner picks |
-| `farm_language_build` | write | build a language (kit) from a recipe: flat tokens, component CSS, specimen, LANGUAGE.md |
+| `farm_language_build` | write | build a language (kit) from a recipe: flat tokens, component CSS, specimen, LANGUAGE.md; `refresh` rebuilds one |
 | `farm_sync` | write | regenerate what is derived from the registry and report drift |
 
 The server also offers each job's guide as a prompt (`farm_harvest`, …) and as a resource (`farm://guide/harvest`),
@@ -155,11 +158,39 @@ The first draft (main session): one core, two faces, Studio pages, MCP tools "gr
   requirement, and the caller already is a model.
 - **Inventing a Studio look.** It wears a farm recipe like everything else.
 
-## Measured before (tag `farm-v2-baseline`), to be measured again after
+## Measured before (tag `farm-v2-baseline`) and after (2026-11-20)
 
-Duplication, `node scripts/dupes.mjs` (window 5 lines, at least 100 characters, tracked `ts tsx mjs js css py md
-html`, without `vendor refs remix`): **2,814 duplicated lines of 12,890 (21.83 %)**. Almost all of it is the two kits,
-whose specimen pages carry a copy of their own CSS.
+**Duplication**, `node scripts/dupes.mjs` (window 5 lines, at least 100 characters, tracked `ts tsx mjs js css py md
+html`, without `vendor node_modules dist shots refs remix`), the same settings both times:
 
-Speed, `node scripts/timings.mjs`, three runs each, median: build 5,102 ms · typecheck 3,104 ms · test 12,364 ms ·
-measure an image 2,575 ms · remix check 977 ms · export tokens 98 ms · render one page 2,672 ms.
+| | duplicated lines | of | share |
+|---|---|---|---|
+| before | 2,814 | 12,890 | 21.83 % |
+| after, everything | 7,098 | 25,057 | 28.33 % |
+| after, without the three languages the tool generated (`--skip "^kits/(ledger\|dispatch\|manual)/"`) | 1,049 | 20,188 | 5.2 % |
+
+The plain figure went **up**: `farm_language_build` writes a language as plain files (`kits/<id>/`), which are
+copies of `ui/` and `tokens/` by design, like a `dist/`, and three were built and committed today. In what people
+and agents write, duplication fell from 21.83 % to 5.2 %. What is left: `kits/map-lens/diagrams.next.mjs` and
+`kits/schematic-reference/diagrams.mjs` (107 blocks; two hand-made kits carried from another session's open work,
+not merged here), and the kept records of failed end-to-end runs under `docs/proof/e2e/`.
+
+**Speed**, three runs each, median. From the command line (`node scripts/timings.mjs scripts/timings.spec.json`),
+where every call pays the start of Node (about 250 ms, of which zod is 100 ms):
+
+| path | before | after | |
+|---|---|---|---|
+| build | 5,102 ms | 8,662 ms | slower: it now typechecks two projects and builds the Studio |
+| typecheck | 3,104 ms | 3,598 ms (+ 3,113 ms for `farm/`) | slower: more code |
+| test | 12,364 ms | 84,829 ms | not like for like: 30 Python tests then; 170 Node tests now, most with a real browser, plus the 30 |
+| measure an image | 2,575 ms | 1,512 ms | faster |
+| remix check | 977 ms | 1,386 ms | slower: Node starts Python |
+| export tokens | 98 ms | 257 ms | slower: the start of Node |
+| render one page | 2,672 ms | 3,952 ms | slower: it waits for the page's requests to end, reports what the picture hides, runs behind the browser lock and confirms the browser is gone |
+
+Through the MCP server an agent keeps open (`node scripts/startup.mjs`), which is the path the refactor was for:
+the server lists its 26 tools 357 ms after start and gives a first answer at 408 ms; then `farm_status` 11 ms ·
+`farm_get` 2 ms · `farm_tokens` 6 ms · `farm_search` 20 ms · `farm_lint` (one folder) 149 ms ·
+`farm_measure_image` 1,035 ms · `farm_render` 3,719 ms. The Studio answers 589 ms after `farm serve`.
+So: reading the farm is some hundred times faster than opening files and running a script each time; measuring an
+image is faster; a render is one second **slower** than the bare screenshot it replaced, and the build is slower.

@@ -6,6 +6,8 @@
  *
  * mcp:    start `node bin/farm.mjs mcp`, connect a real client over stdio, list the tools, call farm_status.
  * studio: start `node bin/farm.mjs serve --port <free>`, until GET /api/studio answers.
+ * warm:   one MCP server kept open, as an agent holds it: each main path called --runs times, median. No process
+ *         start is paid per call, which is the difference from the command line (scripts/timings.mjs).
  * Each server is stopped before the next run.
  */
 import { spawn } from "node:child_process";
@@ -51,9 +53,43 @@ async function studio() {
   }
 }
 
+const WARM = [
+  ["farm_status", {}],
+  ["farm_search", { query: "quiet glass card" }],
+  ["farm_get", { kind: "component", id: "Button" }],
+  ["farm_tokens", { recipe: "quiet-ink" }],
+  ["farm_lint", { files: ["ui/components/primitives"] }],
+  ["farm_measure_image", { image: "refs/002-soft-widgets/reference.png" }],
+  ["farm_render", { target: "remix/001-farm-home/directions/ledger/page.html", out_dir: "shots/timing" }],
+];
+
+async function warm() {
+  const client = new Client({ name: "farm-startup", version: "1.0.0" });
+  await client.connect(new StdioClientTransport({ command: process.execPath, args: [farm, "mcp"], env: getDefaultEnvironment(), stderr: "ignore" }));
+  const rows = [];
+  try {
+    await client.callTool({ name: "farm_status", arguments: {} });
+    for (const [name, input] of WARM) {
+      const ms = [];
+      let ok = true;
+      for (let i = 0; i < runs; i++) {
+        const t = performance.now();
+        const r = await client.callTool({ name, arguments: input });
+        ms.push(Math.round(performance.now() - t));
+        ok &&= !r.isError;
+      }
+      rows.push({ name, ms, ok });
+    }
+  } finally {
+    await client.close();
+  }
+  return rows;
+}
+
 const m = [], s = [];
 for (let i = 0; i < runs; i++) m.push(await mcp());
 for (let i = 0; i < runs; i++) s.push(await studio());
 console.log(`mcp     tools listed  median ${String(median(m.map((x) => x.listed))).padStart(5)} ms   runs ${m.map((x) => x.listed).join(", ")}   (${m[0].tools} tools)`);
 console.log(`mcp     first answer  median ${String(median(m.map((x) => x.answered))).padStart(5)} ms   runs ${m.map((x) => x.answered).join(", ")}`);
 console.log(`studio  first answer  median ${String(median(s.map((x) => x.answered))).padStart(5)} ms   runs ${s.map((x) => x.answered).join(", ")}`);
+for (const r of await warm()) console.log(`warm    ${r.name.padEnd(20)} median ${String(median(r.ms)).padStart(5)} ms   runs ${r.ms.join(", ")}   ${r.ok ? "ok" : "REFUSED"}`);
