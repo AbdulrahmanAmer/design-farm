@@ -1,0 +1,8 @@
+/* The stage's own few rules: a sheet of examples on the look's canvas. Roles only. */
+.ds-stage-sheet { min-height: 100vh; padding: calc(var(--ds-space-6)); background: var(--ds-bg-app); color: var(--ds-text-primary); font-family: var(--ds-font-sans); }
+.ds-stage-block + .ds-stage-block { margin-top: var(--ds-space-10); }
+.ds-stage-block__name { margin: 0 0 var(--ds-space-3); font-size: var(--ds-text-xl); font-weight: var(--ds-weight-semibold); }
+.ds-stage-example + .ds-stage-example { margin-top: var(--ds-space-6); }
+.ds-stage-example__title { margin: 0 0 var(--ds-space-2); color: var(--ds-text-secondary); font-size: var(--ds-text-sm); }
+.ds-stage-example__body { display: flex; flex-wrap: wrap; gap: var(--ds-space-4); align-items: flex-start; }
+.ds-stage-note { margin: 0; padding: var(--ds-space-6); color: var(--ds-text-secondary); font-family: var(--ds-font-sans); font-size: var(--ds-text-md); }

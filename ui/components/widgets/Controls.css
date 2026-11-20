@@ -15,7 +15,7 @@
 .ds-apptile--lg { min-width: 88px; }
 .ds-apptile:hover { transform: translateY(-1px); }
 .ds-apptile:active { transform: none; box-shadow: var(--ds-shadow-inset); }
-.ds-apptile svg { filter: drop-shadow(1px 2px 2px rgba(15, 42, 154, 0.18)); }
+.ds-apptile svg { filter: drop-shadow(1px 2px 2px color-mix(in srgb, var(--ds-shade) 18%, transparent)); }
 
 .ds-appgrid {
   display: grid;

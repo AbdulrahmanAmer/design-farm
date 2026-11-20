@@ -35,7 +35,7 @@ const devices = [
  * `look` picks the variants each reference uses: Lens has bold figures and a tinted Refresh,
  * Quiet has light figures and Refresh as a pane with an accent label.
  */
-export function Router({ look = "lens" }: { look?: "lens" | "quiet" }) {
+export default function Router({ look = "lens" }: { look?: "lens" | "quiet" }) {
   const [tab, setTab] = useState<TabId>("home");
   const quiet = look === "quiet";
 

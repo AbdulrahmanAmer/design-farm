@@ -1,4 +1,4 @@
-import type { AgendaSlot, NavTab, RailItem, SegmentOption, Task, WeekDay } from "../../ui/index";
+import type { AgendaSlot, NavTab, RailItem, Task, WeekDay } from "../../ui/index";
 
 export const topTabs = [
   { id: "dashboard", label: "Dashboard", icon: "dashboard" },
@@ -47,18 +47,3 @@ export const tasks: Task[] = [
 ];
 
 export const team = [{ name: "Ava Moss" }, { name: "Liam Cole" }, { name: "Nora Diaz" }];
-
-/** Quick-switch presets shown in page headers; "custom" = a mixer remix. */
-export type Theme = "light" | "dark" | "soft" | "custom";
-
-export const themeRecipe: Record<Exclude<Theme, "custom">, string> = {
-  light: "planify-light",
-  dark: "planify-dark",
-  soft: "soft-cobalt",
-};
-
-export const themeOptions = [
-  { value: "light", label: "Light", icon: "sun" },
-  { value: "dark", label: "Dark", icon: "moon" },
-  { value: "soft", label: "Soft", icon: "blend" },
-] as const satisfies readonly SegmentOption<Theme>[];

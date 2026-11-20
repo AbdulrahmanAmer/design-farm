@@ -105,7 +105,7 @@
   opacity: 0.92;
   transition: background-color var(--ds-duration-fast) var(--ds-ease-out);
 }
-.ds-rail__item:hover { background: rgba(255, 255, 255, 0.14); opacity: 1; }
+.ds-rail__item:hover { background: color-mix(in srgb, var(--ds-rail-fg) 14%, transparent); opacity: 1; }
 .ds-rail__item.is-active {
   background: var(--ds-rail-active-bg);
   color: var(--ds-rail-active-fg);

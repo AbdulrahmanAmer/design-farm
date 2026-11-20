@@ -5,12 +5,10 @@ import {
   NavTabs, NotesIllustration, NotificationItem, PromoCard, SearchInput, SegmentedControl, SideRail, StatCard,
   StatusDot, SwipeActions, TaskList, TextField, TopBar, WorkspaceTokens,
 } from "../../ui/index";
-import { agendaSlots, railItems, tasks, team, themeOptions, topTabs, week, type Theme } from "./data";
+import { agendaSlots, railItems, tasks, team, topTabs, week } from "./data";
 import "./Dashboard.css";
 
-export type { Theme };
-
-export function Dashboard({ theme, onThemeChange }: { theme: Theme; onThemeChange: (t: Theme) => void }) {
+export default function Dashboard() {
   const [tab, setTab] = useState<(typeof topTabs)[number]["id"]>("dashboard");
   const [railItem, setRailItem] = useState<(typeof railItems)[number]["id"]>("home");
   const [day, setDay] = useState("2021-05-18");
@@ -27,12 +25,6 @@ export function Dashboard({ theme, onThemeChange }: { theme: Theme; onThemeChang
             center={<SearchInput />}
             end={
               <>
-                <SegmentedControl
-                  label="Theme"
-                  value={theme}
-                  onChange={onThemeChange}
-                  options={themeOptions}
-                />
                 <IconButton icon="bell" label="Notifications" />
                 <IconButton icon="settings" label="Settings" />
                 <Button
@@ -142,7 +134,7 @@ export function Dashboard({ theme, onThemeChange }: { theme: Theme; onThemeChang
             </div>
           </Card>
 
-          <CalendarCard className="area-calendar" monthLabel="May 2021" days={week} selected={day} onSelect={setDay} slots={agendaSlots} />
+          <CalendarCard className="area-calendar" monthLabel="May 2021" days={week } selected={day} onSelect={setDay} slots={agendaSlots} />
 
           {/* Row 3 */}
           <Card as="section" className="area-tasks" aria-label="Today tasks">

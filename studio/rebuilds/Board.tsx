@@ -1,13 +1,12 @@
 import { useMemo, useState } from "react";
 import {
   AnalogClock, AppGrid, AppTile, CountdownCard, DigitalClock, IntakeStepper, KnobSwitch, MeterGroup, MusicPlayer,
-  SegmentedControl, WeatherCard, sampleWaveform,
+  WeatherCard, sampleWaveform,
 } from "../../ui/index";
-import { themeOptions, type Theme } from "./data";
 import "./Board.css";
 
 /** Phone-sized widget board rebuilt from the soft-UI reference, using only library components. */
-export function Board({ theme, onThemeChange }: { theme: Theme; onThemeChange: (t: Theme) => void }) {
+export default function Board() {
   const [day, setDay] = useState(24);
   const [lucky, setLucky] = useState(true);
   const [playing, setPlaying] = useState(false);
@@ -20,7 +19,6 @@ export function Board({ theme, onThemeChange }: { theme: Theme; onThemeChange: (
     <div className="board-canvas">
       <header className="board-bar">
         <h1>Widget board</h1>
-        <SegmentedControl label="Theme" value={theme} onChange={onThemeChange} options={themeOptions} size="sm" />
       </header>
 
       <div className="board">

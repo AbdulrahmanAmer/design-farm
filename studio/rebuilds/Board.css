@@ -46,27 +46,3 @@
   .ds-knobswitch { --knob: 68px; }
   .ds-knobswitch__label { font-size: var(--ds-text-lg); }
 }
-
-/* Demo-only page switcher */
-.demo-nav {
-  position: fixed;
-  left: 50%;
-  bottom: 20px;
-  z-index: 50;
-  display: flex;
-  gap: 4px;
-  padding: 4px;
-  border-radius: var(--ds-radius-pill);
-  background: var(--ds-bg-surface);
-  box-shadow: var(--ds-shadow-3), 0 0 0 1px var(--ds-border-default);
-  transform: translateX(-50%);
-}
-.demo-nav a {
-  padding: 8px 14px;
-  border-radius: var(--ds-radius-pill);
-  font-size: var(--ds-text-xs);
-  font-weight: var(--ds-weight-semibold);
-  color: var(--ds-text-secondary);
-  text-decoration: none;
-}
-.demo-nav a[aria-current="page"] { background: var(--ds-bg-accent); color: var(--ds-text-on-accent); }
