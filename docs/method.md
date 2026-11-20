@@ -32,19 +32,28 @@ reference image ──► measure (measure/palette.py) ──► facets ──�
 3. Screenshot it, list concrete differences from the reference, fix them, and repeat.
 4. Keep it production-grade: accessible, responsive, and working in every recipe.
 
+## What each axis sets
+
+| Axis | Roles it sets |
+|---|---|
+| palette | every colour role (including danger and warn), selection and highlight, `--ds-ink`, the light physics `--ds-light` / `--ds-shade`, the pane body `--ds-glass`, and optionally a wall `--ds-wall` (gradient layers the body paints over the canvas) |
+| depth | `--ds-shadow-0…3`, `-frame`, `-accent`, `-inset(-sm)`, `-control`, `-tile`, `-selected`, `--ds-filter-1/2` (drop-shadow for SVG shapes), `--ds-track-size`, `--ds-rail-*`; a depth may also re-map surfaces (`glass`, `glass-still`: translucent panes, no app frame) |
+| shape | `--ds-radius-xs…2xl` |
+| type | `--ds-font-sans`, `--ds-font-display`, `--ds-font-mono`; the registry's `fonts` field names the web fonts to load |
+| density | `--ds-density`, which scales every `--ds-space-*` and control height (×0.8, ×1, ×1.2) |
+
+Base scales (all recipes): type 11 / 12 / 13 / 14 / 16 / 20 / 26 / 40; weights 300 (large figures) / 400 / 500 /
+600 / 700; spacing on a 4px grid × density; controls 28 / 36 / 40 × density. What exists on each axis:
+`farm list --kind facet --axis <axis>`; what one facet sets: `farm get --kind facet --id palette/ink`.
+
 ## Tools
 
-| Tool | Use |
-|---|---|
-| `npm run setup` / `npm run doctor` | `scripts/setup.mjs`: fetches `vendor/screenshot-to-code` when a clone skipped submodules (runs on `npm install`), then checks Node, node_modules, Python + Pillow and Playwright. |
-| `python -I measure/palette.py <img>` | Quantized surfaces, **exact accent fills** (most frequent exact colour per hue family, which survives anti-aliasing), ink detection, contrast, and a CSS stub. Neutral and chromatic pixels are quantized separately, so a 2% accent isn't drowned by greys. |
-| `node tools/curve.mjs rail \| at-x \| at-y` | Solves cubic-Bézier geometry: where a silhouette reaches an x or y, and the content inset that clears a curve by N px. |
-| `node tools/shoot.mjs [--recipe] [--page] [--width] [--remix N]` | Screenshot matrix of pages × recipes × viewports into `shots/`. Needs `npm i -D playwright && npx playwright install chromium`. |
-| `node tools/export-css.mjs [--fonts] [--dark <palette>] [--strip] [--out f]` | Flattens every facet into one CSS file for consumers that can't import the farm (static HTML, other stacks). `--dark` adds no-JS dark mode from `prefers-color-scheme` / `[data-theme="dark"]`. First consumer: Nightshift's `docs/design/system-diagram.theme.css`. |
-| `python -I measure/remix.py init \| fingerprint \| distance \| check \| sheet \| calibrate` | Remix mode ([remix.md](remix.md)): fingerprints an image (accent share, hue families, quiet ground), measures structure and palette distance between two images, and gates a remix run (`NEW` / `RESKIN` / `PALETTE-LIFT` / `COPY`). Pillow only. |
-| `tools/snippets/frame-viewport.js` | Renders the page in a 1440px iframe scaled to the pane, for narrow preview panes. |
-| `tools/snippets/measure.js` | `measure(".selector")` prints boxes, pitch and gaps, to check spacing against the math. |
-| Playground **Mixer** | Remix facets live, try presets, shuffle, and copy the recipe JSON. |
+Every tool is an operation of one table (see [architecture.md](architecture.md)): `node bin/farm.mjs help` lists
+them, `node bin/farm.mjs <operation> --help` gives the inputs, and the same names with the prefix `farm_` are the
+MCP tools. The pixel work behind `farm_measure_image`, `farm_compare` and `farm_remix_check` is `measure/palette.py`
+(quantized surfaces, exact accent fills, ink, a CSS stub) and `measure/remix.py` (fingerprint, structure and palette
+distance, the remix gate; see [remix.md](remix.md)). `guides/snippets/` holds two browser-console helpers:
+`frame-viewport.js` (a 1440px page scaled into a narrow pane) and `measure.js` (boxes, pitch and gaps of a selector).
 
 ## Environment gotchas (learned the hard way)
 
@@ -53,7 +62,7 @@ reference image ──► measure (measure/palette.py) ──► facets ──�
   outside AppData (it lives on `D:\`).
 - **Preview panes crop emulated viewports instead of scaling them.** Use `frame-viewport.js` to judge desktop
   layouts.
-- **Windows console encoding is cp1252.** Python tools call `sys.stdout.reconfigure(encoding="utf-8")`.
+- **Windows console encoding is cp1252.** Python tools call `sys.stdout.reconfigure(encoding="utf-8")`, and the farm starts Python with `-X utf8`.
 - **Git Bash heredocs** break on some quote mixes inside long payloads. Write files with an editor or tool, not
   giant heredocs.
 - **Lucide `fill`** fills every closed path. Only silhouette icons survive `filled`.
@@ -62,6 +71,6 @@ reference image ──► measure (measure/palette.py) ──► facets ──�
 
 - design-farm itself: MIT (see `LICENSE`).
 - `vendor/screenshot-to-code`: MIT © Abi Raja.
-- `.claude/skills/unslop`: CC BY 4.0, Damir Sokolovsky. Keep the credit in any adaptation.
+- `guides/unslop.md` and `guides/unslop/`: adapted from unslop, CC BY 4.0, Damir Sokolovsky. Keep the credit in any adaptation.
 - `refs/`: the reference images are third-party work. They are gitignored and never leave your machine; only the
   measured `notes.md` is committed.

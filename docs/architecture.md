@@ -27,7 +27,8 @@ done". Five jobs must each be a clear path:
 
 - **One operation table.** An operation is written once: a name, a description an agent can choose from, a zod
   input schema, the jobs it serves and a `run` function. The CLI, the MCP server and the Studio's `/api` are
-  generated from that table, so no face has logic of its own and none can drift from another.
+  generated from that table, so no face has logic of its own and none can drift from another. The Studio's
+  `/api` offers the read operations only: the Studio is a window, the hands are the MCP and the command line.
 - **Every operation answers the same way**: `{ ok, summary, data, changed, next }`. `changed` lists every file it
   wrote, `next` names the operations that usually follow. A failure says what to do, not only what went wrong.
 - **registry.json stays the only list.** What used to be written by hand in three more places (the `@import`
@@ -69,16 +70,18 @@ registry. `farm_guide` returns the path for a job; the same text is an MCP promp
 |---|---|---|
 | `farm_status` | read | what the farm holds, what came in last, drift, what to do next |
 | `farm_guide` | read | the method for one job, step by step with the tool for each step |
+| `farm_list` | read | every item of one kind, as short rows with ids |
 | `farm_search` | read | find references, facets, recipes, components, languages, principles, remix runs by words |
 | `farm_get` | read | one item in full, with its file paths |
 | `farm_component_code` | read | a component's TSX, CSS, props and example, to reuse or port |
-| `farm_tokens` | read | the tokens of a recipe or a facet mix, as CSS or JSON; can write one flat CSS file for another project |
+| `farm_tokens` | read | the tokens of a recipe or a facet mix, as CSS or JSON |
 | `farm_slop_audit` | check | the signs of AI slop in a file or folder, each with file, line and the fix |
 | `farm_lint` | check | farm rules on CSS and TSX: roles only, `ds-` BEM, labels and roles for controls |
 | `farm_contrast` | check | WCAG contrast of the text and ground pairs of a palette or recipe |
 | `farm_measure_image` | check | a reference image in numbers: palette, accent fills, accent share, tone |
 | `farm_compare` | check | how far two renders are apart in structure and palette, with the verdict |
-| `farm_render` | check | a PNG of a URL, an HTML file, a component or a page under any mix, at the widths asked |
+| `farm_render` | write | a PNG of a local URL, an HTML file, a component or a page under any mix, at the widths asked |
+| `farm_tokens_export` | write | every token flattened into one CSS file for a project that cannot import the farm |
 | `farm_component_new` | write | scaffold a role-only component with its example and register it |
 | `farm_ref_add` | write | take a reference image into `refs/NNN-name/` and register it |
 | `farm_facet_add` | write | check a facet file and add it to its axis |
@@ -89,8 +92,11 @@ registry. `farm_guide` returns the path for a job; the same text is an MCP promp
 | `farm_language_build` | write | build a language (kit) from a recipe: flat tokens, component CSS, specimen, LANGUAGE.md |
 | `farm_sync` | write | regenerate what is derived from the registry and report drift |
 
-Resources: `farm://registry`, `farm://tokens/{recipe}`, `farm://guide/{job}`. Prompts: one per job.
-CLI only: `farm serve`, `farm mcp`, `farm registry-merge <other.json>` (union by id; see below).
+The server also offers each job's guide as a prompt (`farm_harvest`, …) and as a resource (`farm://guide/harvest`),
+and `farm://registry`. A read operation writes nothing; a check measures and writes nothing; a write says every file it wrote in
+`changed` (a render and a remix check write evidence, so they are writes).
+Command line only: `farm serve`, `farm mcp`, `farm registry_merge` (union of two registries by id; see below) and
+`farm curve` (Bézier geometry for a harvest).
 
 ## The Studio
 

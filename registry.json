@@ -251,11 +251,13 @@
     "type": [
       {
         "id": "urbanist",
-        "ref": "001-planify-dashboard"
+        "ref": "001-planify-dashboard",
+        "fonts": "family=Urbanist:wght@400;500;600;700"
       },
       {
         "id": "manrope",
-        "ref": "002-soft-widgets"
+        "ref": "002-soft-widgets",
+        "fonts": "family=Manrope:wght@400;500;600;700"
       },
       {
         "id": "system",
@@ -263,7 +265,8 @@
       },
       {
         "id": "plex",
-        "ref": "008-carbon-status"
+        "ref": "008-carbon-status",
+        "fonts": "family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Mono:wght@400;500;600"
       },
       {
         "id": "urbanist-geist",
@@ -271,11 +274,13 @@
         "blend": [
           "016-nightshift-app",
           "013-workflow-node-cards"
-        ]
+        ],
+        "fonts": "family=Urbanist:wght@500;600;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600"
       },
       {
         "id": "barlow",
-        "ref": "015-whimsical-architecture-templates"
+        "ref": "015-whimsical-architecture-templates",
+        "fonts": "family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600&family=JetBrains+Mono:wght@400;500;600"
       }
     ],
     "density": [
@@ -485,7 +490,8 @@
       "name": "Icon",
       "file": "ui/components/primitives/Icon.tsx",
       "layer": "primitive",
-      "ref": "001-planify-dashboard"
+      "ref": "001-planify-dashboard",
+      "note": "`name`, `size`, `filled`, `label?` — every icon"
     },
     {
       "name": "Button",
@@ -506,7 +512,8 @@
         "danger": "003-lens-glass",
         "danger-soft": "003-lens-glass",
         "surface": "004-quiet-glass"
-      }
+      },
+      "note": "`variant: primary | inverse | soft | surface | ghost | dashed | danger | danger-soft`, `size`, `leadingIcon`, `trailing` — Accept invite · Add new board · Reschedule · Edit/Share/Clear · Export data + `xls` · Restart / Block (ref 003) · Refresh as a pane (ref 004)"
     },
     {
       "name": "IconButton",
@@ -518,7 +525,8 @@
         "soft",
         "surface",
         "accent"
-      ]
+      ],
+      "note": "`icon`, `label` (required), `variant: ghost | soft | surface | accent`, `dot` — bell, gear, `…`, calendar pager"
     },
     {
       "name": "Badge",
@@ -534,13 +542,15 @@
       ],
       "variantRefs": {
         "warn": "003-lens-glass"
-      }
+      },
+      "note": "`tone: accent | success | danger | warn | neutral`, `variant: solid | soft`, `size: xs | sm | md` — High · Package design · Motion design · NEW · xls · \"Wi-Fi will drop\" (ref 003)"
     },
     {
       "name": "StatusDot",
       "file": "ui/components/primitives/Badge.tsx",
       "layer": "primitive",
-      "ref": "001-planify-dashboard"
+      "ref": "001-planify-dashboard",
+      "note": "`tone`, `ring` — green \"live\" dot, amber/green rail dots"
     },
     {
       "name": "Avatar",
@@ -555,13 +565,15 @@
       ],
       "variantRefs": {
         "lg": "003-lens-glass"
-      }
+      },
+      "note": "`name`, `src?`, `size: xs | sm | md | lg` / `people`, `max`, `onAdd` — Rachel Lee, Today-tasks team + \"+\""
     },
     {
       "name": "AvatarGroup",
       "file": "ui/components/primitives/Avatar.tsx",
       "layer": "primitive",
-      "ref": "001-planify-dashboard"
+      "ref": "001-planify-dashboard",
+      "note": "`name`, `src?`, `size: xs | sm | md | lg` / `people`, `max`, `onAdd` — Rachel Lee, Today-tasks team + \"+\""
     },
     {
       "name": "SegmentedControl",
@@ -571,31 +583,36 @@
       "variants": [
         "filled",
         "plain"
-      ]
+      ],
+      "note": "`options`, `value`, `onChange`, `variant: filled | plain` — Light/Dark switch, list/grid/board view, Mixer axes"
     },
     {
       "name": "SearchInput",
       "file": "ui/components/primitives/Inputs.tsx",
       "layer": "primitive",
-      "ref": "001-planify-dashboard"
+      "ref": "001-planify-dashboard",
+      "note": "native input props — \"Search or type command\", quick-reply field"
     },
     {
       "name": "TextField",
       "file": "ui/components/primitives/Inputs.tsx",
       "layer": "primitive",
-      "ref": "001-planify-dashboard"
+      "ref": "001-planify-dashboard",
+      "note": "native input props — \"Search or type command\", quick-reply field"
     },
     {
       "name": "MetaItem",
       "file": "ui/components/primitives/Inputs.tsx",
       "layer": "primitive",
-      "ref": "001-planify-dashboard"
+      "ref": "001-planify-dashboard",
+      "note": "`icon` — \"Sat, 10 May\", \"11 AM – 11:45 AM\", calendar separators"
     },
     {
       "name": "DottedRule",
       "file": "ui/components/primitives/Inputs.tsx",
       "layer": "primitive",
-      "ref": "001-planify-dashboard"
+      "ref": "001-planify-dashboard",
+      "note": "`icon` — \"Sat, 10 May\", \"11 AM – 11:45 AM\", calendar separators"
     },
     {
       "name": "Card",
@@ -606,31 +623,36 @@
         "surface",
         "accent",
         "sunken"
-      ]
+      ],
+      "note": "`elevation 0–3`, `padding`, `radius`, `tone: surface | accent | sunken`, `interactive` / `title`, `actions`, `adornment` — every panel"
     },
     {
       "name": "CardHeader",
       "file": "ui/components/primitives/Card.tsx",
       "layer": "primitive",
-      "ref": "001-planify-dashboard"
+      "ref": "001-planify-dashboard",
+      "note": "`elevation 0–3`, `padding`, `radius`, `tone: surface | accent | sunken`, `interactive` / `title`, `actions`, `adornment` — every panel"
     },
     {
       "name": "ProgressBar",
       "file": "ui/components/primitives/Progress.tsx",
       "layer": "primitive",
-      "ref": "001-planify-dashboard"
+      "ref": "001-planify-dashboard",
+      "note": "`value`, `tone` (incl. `highlight`), `label`, `valuePosition` — task progress, 90% / 65% rings, battery"
     },
     {
       "name": "ProgressRing",
       "file": "ui/components/primitives/Progress.tsx",
       "layer": "primitive",
-      "ref": "001-planify-dashboard"
+      "ref": "001-planify-dashboard",
+      "note": "`value`, `tone` (incl. `highlight`), `label`, `valuePosition` — task progress, 90% / 65% rings, battery"
     },
     {
       "name": "AppShell",
       "file": "ui/components/navigation/Navigation.tsx",
       "layer": "layout",
-      "ref": "001-planify-dashboard"
+      "ref": "001-planify-dashboard",
+      "note": "Rounded frame on the canvas: rail column plus header and main content"
     },
     {
       "name": "TopBar",
@@ -643,7 +665,8 @@
       ],
       "variantRefs": {
         "capsule": "003-lens-glass"
-      }
+      },
+      "note": "Three slots (`start`, `center`, `end`). `variant=\"capsule\"` (ref 003) makes it its own raised bar, for layouts with no app frame"
     },
     {
       "name": "NavTabs",
@@ -656,25 +679,29 @@
       ],
       "variantRefs": {
         "capsule": "003-lens-glass"
-      }
+      },
+      "note": "Icon + label links; the current link gets an underline and `aria-current=\"page\"`. `variant=\"capsule\"` (ref 003) is a phone tab bar: stacked icon + label in one capsule, coloured by `--ds-rail-*`, the current tab the only filled one"
     },
     {
       "name": "SideRail",
       "file": "ui/components/navigation/Navigation.tsx",
       "layer": "navigation",
-      "ref": "001-planify-dashboard"
+      "ref": "001-planify-dashboard",
+      "note": "Wave-silhouette rail. Fixed-ratio caps and a stretching body; inset from `tools/curve.mjs rail`. Items take a `badge` and a `dot`. Restyled per depth facet via `--ds-rail-*`"
     },
     {
       "name": "Greeting",
       "file": "ui/components/widgets/Hero.tsx",
       "layer": "widget",
-      "ref": "001-planify-dashboard"
+      "ref": "001-planify-dashboard",
+      "note": "\"Hi, James! What are your plans for today?\""
     },
     {
       "name": "FeatureCard",
       "file": "ui/components/widgets/Hero.tsx",
       "layer": "widget",
-      "ref": "001-planify-dashboard"
+      "ref": "001-planify-dashboard",
+      "note": "Stay organized / Sync your notes / Collaborate and share"
     },
     {
       "name": "CreateTile",
@@ -684,7 +711,8 @@
       "variants": [
         "square",
         "row"
-      ]
+      ],
+      "note": "dashed + tile, \"Add new assignment\""
     },
     {
       "name": "NotificationItem",
@@ -698,145 +726,169 @@
       ],
       "variantRefs": {
         "leading": "003-lens-glass"
-      }
+      },
+      "note": "Upcoming event (raised, tray revealed) and Message cards. With `leading` it is an entity row: a device card with avatar, facts and one action (ref 003)"
     },
     {
       "name": "SwipeActions",
       "file": "ui/components/widgets/Notifications.tsx",
       "layer": "widget",
-      "ref": "001-planify-dashboard"
+      "ref": "001-planify-dashboard",
+      "note": "Upcoming event (raised, tray revealed) and Message cards. With `leading` it is an entity row: a device card with avatar, facts and one action (ref 003)"
     },
     {
       "name": "AssignmentCard",
       "file": "ui/components/widgets/Assignment.tsx",
       "layer": "widget",
-      "ref": "001-planify-dashboard"
+      "ref": "001-planify-dashboard",
+      "note": "packaging-concept assignment"
     },
     {
       "name": "CalendarCard",
       "file": "ui/components/widgets/Calendar.tsx",
       "layer": "widget",
-      "ref": "001-planify-dashboard"
+      "ref": "001-planify-dashboard",
+      "note": "May 2021 agenda"
     },
     {
       "name": "WeekStrip",
       "file": "ui/components/widgets/Calendar.tsx",
       "layer": "widget",
-      "ref": "001-planify-dashboard"
+      "ref": "001-planify-dashboard",
+      "note": "May 2021 agenda"
     },
     {
       "name": "TaskList",
       "file": "ui/components/widgets/Tasks.tsx",
       "layer": "widget",
-      "ref": "001-planify-dashboard"
+      "ref": "001-planify-dashboard",
+      "note": "Today tasks table with a highlighted (raised) row"
     },
     {
       "name": "PromoCard",
       "file": "ui/components/widgets/Cards.tsx",
       "layer": "widget",
-      "ref": "001-planify-dashboard"
+      "ref": "001-planify-dashboard",
+      "note": "Go premium!"
     },
     {
       "name": "StatCard",
       "file": "ui/components/widgets/Cards.tsx",
       "layer": "widget",
-      "ref": "001-planify-dashboard"
+      "ref": "001-planify-dashboard",
+      "note": "Marketing 90% / Typography 65%"
     },
     {
       "name": "MeetingCard",
       "file": "ui/components/widgets/Cards.tsx",
       "layer": "widget",
-      "ref": "001-planify-dashboard"
+      "ref": "001-planify-dashboard",
+      "note": "Board meeting invite"
     },
     {
       "name": "DigitalClock",
       "file": "ui/components/widgets/Clocks.tsx",
       "layer": "widget",
-      "ref": "002-soft-widgets"
+      "ref": "002-soft-widgets",
+      "note": "`Clocks.tsx` — 09:44 · 09/24 Thu · 40% — live; optional `meter`"
     },
     {
       "name": "AnalogClock",
       "file": "ui/components/widgets/Clocks.tsx",
       "layer": "widget",
-      "ref": "002-soft-widgets"
+      "ref": "002-soft-widgets",
+      "note": "`Clocks.tsx` — dial with cobalt ring, yellow knob — 200-unit SVG: ring r96, ticks r74→80 (majors from 70); raised face at 13% inset and hub at 35%"
     },
     {
       "name": "DayChips",
       "file": "ui/components/widgets/Readouts.tsx",
       "layer": "widget",
-      "ref": "002-soft-widgets"
+      "ref": "002-soft-widgets",
+      "note": "`Readouts.tsx` — 21 22 23 **24** 25 — raised round chips; selected = `bg-selected`"
     },
     {
       "name": "WeatherCard",
       "file": "ui/components/widgets/Readouts.tsx",
       "layer": "widget",
-      "ref": "002-soft-widgets"
+      "ref": "002-soft-widgets",
+      "note": "`Readouts.tsx` — fine · 00 °C · sun — raised plate + DayChips"
     },
     {
       "name": "TimeChip",
       "file": "ui/components/widgets/Readouts.tsx",
       "layer": "widget",
-      "ref": "002-soft-widgets"
+      "ref": "002-soft-widgets",
+      "note": "`Readouts.tsx` — Birthday left 098d 02h 15m — counts down to `target`; `role=\"timer\"`"
     },
     {
       "name": "CountdownCard",
       "file": "ui/components/widgets/Readouts.tsx",
       "layer": "widget",
-      "ref": "002-soft-widgets"
+      "ref": "002-soft-widgets",
+      "note": "`Readouts.tsx` — Birthday left 098d 02h 15m — counts down to `target`; `role=\"timer\"`"
     },
     {
       "name": "AppTile",
       "file": "ui/components/widgets/Controls.tsx",
       "layer": "widget",
-      "ref": "002-soft-widgets"
+      "ref": "002-soft-widgets",
+      "note": "`Controls.tsx` — launcher tiles, fan, photo frame — raised square that presses in on `:active`; `filled` for silhouette glyphs"
     },
     {
       "name": "AppGrid",
       "file": "ui/components/widgets/Controls.tsx",
       "layer": "widget",
-      "ref": "002-soft-widgets"
+      "ref": "002-soft-widgets",
+      "note": "`Controls.tsx` — launcher tiles, fan, photo frame — raised square that presses in on `:active`; `filled` for silhouette glyphs"
     },
     {
       "name": "KnobSwitch",
       "file": "ui/components/widgets/Controls.tsx",
       "layer": "widget",
-      "ref": "002-soft-widgets"
+      "ref": "002-soft-widgets",
+      "note": "`Controls.tsx` — \"luck…\" toggle — `role=\"switch\"`; inset track, 84px raised knob"
     },
     {
       "name": "IntakeStepper",
       "file": "ui/components/widgets/Controls.tsx",
       "layer": "widget",
-      "ref": "002-soft-widgets"
+      "ref": "002-soft-widgets",
+      "note": "`Controls.tsx` — Water intake − cup 0/8 + — cup fills via clip path"
     },
     {
       "name": "Waveform",
       "file": "ui/components/widgets/Media.tsx",
       "layer": "widget",
-      "ref": "002-soft-widgets"
+      "ref": "002-soft-widgets",
+      "note": "`Media.tsx` — blue/yellow waveform — played bars use the accent, the rest the highlight"
     },
     {
       "name": "TransportControls",
       "file": "ui/components/widgets/Media.tsx",
       "layer": "widget",
-      "ref": "002-soft-widgets"
+      "ref": "002-soft-widgets",
+      "note": "`Media.tsx` — ◀ ● ▶ pill — knob is inset when paused, raised while playing"
     },
     {
       "name": "MusicPlayer",
       "file": "ui/components/widgets/Media.tsx",
       "layer": "widget",
-      "ref": "002-soft-widgets"
+      "ref": "002-soft-widgets",
+      "note": "`Media.tsx` — ◀ ● ▶ pill — knob is inset when paused, raised while playing"
     },
     {
       "name": "VerticalMeter",
       "file": "ui/components/widgets/Meters.tsx",
       "layer": "widget",
-      "ref": "002-soft-widgets"
+      "ref": "002-soft-widgets",
+      "note": "`Meters.tsx` — Count down: Today / Week / Month / Year — inset 12×128 well; `role=\"meter\"`"
     },
     {
       "name": "MeterGroup",
       "file": "ui/components/widgets/Meters.tsx",
       "layer": "widget",
-      "ref": "002-soft-widgets"
+      "ref": "002-soft-widgets",
+      "note": "`Meters.tsx` — Count down: Today / Week / Month / Year — inset 12×128 well; `role=\"meter\"`"
     },
     {
       "name": "StatusBanner",
@@ -849,7 +901,8 @@
         "warn",
         "accent",
         "neutral"
-      ]
+      ],
+      "note": "✓ Internet is working — tinted icon disc + the state in words; `tone: success | danger | warn | accent | neutral`; `role=\"status\"`"
     },
     {
       "name": "ReadoutGroup",
@@ -862,25 +915,29 @@
       ],
       "variantRefs": {
         "light": "004-quiet-glass"
-      }
+      },
+      "note": "Line speed: Down 5.8 MB/s · Up 0.6 MB/s — a definition list of large tabular figures split by hairlines; `divided` draws a rule above; `figures=\"light\"` (ref 004) sets them in weight 300"
     },
     {
       "name": "Readout",
       "file": "ui/components/widgets/Status.tsx",
       "layer": "widget",
-      "ref": "003-lens-glass"
+      "ref": "003-lens-glass",
+      "note": "Line speed: Down 5.8 MB/s · Up 0.6 MB/s — a definition list of large tabular figures split by hairlines; `divided` draws a rule above; `figures=\"light\"` (ref 004) sets them in weight 300"
     },
     {
       "name": "KeyValueList",
       "file": "ui/components/widgets/Status.tsx",
       "layer": "widget",
-      "ref": "003-lens-glass"
+      "ref": "003-lens-glass",
+      "note": "Devices 4 · Router on for 2d 8h 4m · Firmware — label and value rows; put it in a `Card` with `padding=\"none\"`"
     },
     {
       "name": "Illustrations",
       "file": "ui/components/illustrations/Illustrations.tsx",
       "layer": "illustration",
-      "ref": "001-planify-dashboard"
+      "ref": "001-planify-dashboard",
+      "note": "`CalendarIllustration`, `NotesIllustration`, `CollaborateIllustration`, `GiftIllustration` — line-art spots; fills read `--ds-illus-paper` / `--ds-illus-accent`"
     }
   ],
   "kits": [
