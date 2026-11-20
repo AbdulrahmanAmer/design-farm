@@ -37,7 +37,8 @@ reasoning is in `docs/remix.md`. Three roles that never merge: the **reader** se
 7. **Bank.** `farm_remix_bank` the direction: its facets become farm facets under their new ids, with a recipe,
    marked `candidate` until the owner picks, then `picked`. A role the direction invented needs a default for
    every other look (`role_defaults`). Existing ids are never overwritten.
-8. **Make it a language.** `farm_language_build` from the banked recipe.
+8. **Make it a language.** `farm_language_build` from the banked recipe. Write its rules in `kits/<id>/RULES.md`
+   (the one file of a language that is committed; the rest is build output) and build again.
 
 ## Rules
 

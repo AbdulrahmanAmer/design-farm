@@ -92,8 +92,8 @@ registry. `farm_guide` returns the path for a job; the same text is an MCP promp
 | `farm_remix_start` | write | open a remix run with its contract skeleton and the reference's numbers |
 | `farm_remix_check` | write | measure a run; writes the proof numbers, report and sheet |
 | `farm_remix_bank` | write | bank one direction as new facets and a recipe, marked candidate until the owner picks |
-| `farm_language_build` | write | build a language (kit) from a recipe: flat tokens, component CSS, specimen, LANGUAGE.md; `refresh` rebuilds one |
-| `farm_sync` | write | regenerate what is derived from the registry and report drift |
+| `farm_language_build` | write | build a language (kit) from a recipe: flat tokens, component CSS, specimen, LANGUAGE.md, as build output; keeps its `RULES.md` |
+| `farm_sync` | write | regenerate what is derived from the registry (the token index, the font links, the built languages) and report drift |
 
 The server also offers each job's guide as a prompt (`farm_harvest`, …) and as a resource (`farm://guide/harvest`),
 and `farm://registry`. A read operation writes nothing; a check measures and writes nothing; a write says every file it wrote in

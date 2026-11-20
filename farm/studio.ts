@@ -221,6 +221,11 @@ export async function serve(argv: string[]): Promise<void> {
   try {
     const studio = await startStudio({ root: farmRoot(), port, look: flag("look") });
     console.log(`Studio on ${studio.url}  (Ctrl+C to stop)`);
+    // The languages' files are build output: a fresh copy has none. Built after the Studio answers, not before.
+    void import("./ops/language.ts").then((m) => m.buildLanguages(farmRoot())).then(
+      (built) => built.length && console.log(`Built ${built.map((b) => b.id).join(", ")} (kits/<id>/: build output, not committed)`),
+      (e) => console.error(`farm serve: the languages were not built: ${(e as Error).message}`),
+    );
     process.once("SIGINT", () => void studio.close().then(() => process.exit(0)));
   } catch (e) {
     console.error(`farm serve: ${(e as Error).message}`);

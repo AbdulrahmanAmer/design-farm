@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import * as z from "../lib/schema.ts";
 import { defineOp, FarmError, type Job, type Op } from "../ops.ts";
-import { AXES, checkRegistry, cssPathOf, examplePathOf, loadRegistry, looks } from "../lib/registry.ts";
+import { AXES, checkRegistry, cssPathOf, examplePathOf, loadRegistry, looks, unbuilt } from "../lib/registry.ts";
 import { facetBlocks, indexImports } from "../lib/tokens.ts";
 import { RUN as RUN_ID } from "./remix.ts";
 
@@ -38,16 +38,18 @@ export const status = defineOp({
     const reg = loadRegistry(root);
     const last = [...reg.refs].sort((a, b) => (a.harvested + a.id).localeCompare(b.harvested + b.id)).at(-1);
     const problems = drift(root);
+    const notBuilt = unbuilt(root, reg);
     const facets = Object.fromEntries(AXES.map((axis) => [axis, reg.facets[axis].length]));
     return {
-      summary: `${reg.refs.length} references, ${looks(reg)} looks from ${AXES.map((a) => facets[a]).join(" x ")} facets, ${reg.components.length} components, ${reg.kits.length} languages; ${problems.length ? problems.length + " drift finding(s)" : "registry and files agree"}.`,
+      summary: `${reg.refs.length} references, ${looks(reg)} looks from ${AXES.map((a) => facets[a]).join(" x ")} facets, ${reg.components.length} components, ${reg.kits.length} languages; ${problems.length ? problems.length + " drift finding(s)" : "registry and files agree"}${notBuilt.length ? `; ${notBuilt.length} language(s) not built here (${notBuilt.join(", ")}): farm_sync builds them` : ""}.`,
       data: {
         refs: reg.refs.length, facets, looks: looks(reg), recipes: Object.keys(reg.recipes).length,
         components: reg.components.length, languages: reg.kits.length,
         last_reference: last ? { id: last.id, title: last.title, harvested: last.harvested } : null,
         drift: problems,
+        unbuilt: notBuilt,
       },
-      next: problems.length ? ["farm_sync: regenerate what is derived from the registry and re-check"] : ["farm_guide: the steps for the job at hand", "farm_search: find an item by words"],
+      next: problems.length || notBuilt.length ? ["farm_sync: regenerate what is derived from the registry (and build the languages) and re-check"] : ["farm_guide: the steps for the job at hand", "farm_search: find an item by words"],
     };
   },
 });
@@ -195,8 +197,11 @@ export const get = defineOp({
     if (kind === "language") {
       const k = reg.kits.find((x) => x.id === id);
       if (!k) throw missing(reg.kits.map((x) => x.id));
-      const language = doc(`${k.dir}/LANGUAGE.md`);
-      return { summary: `Language ${k.id}, recipe ${k.recipe}, in ${k.dir}.` + cutNote(language.cut, `${k.dir}/LANGUAGE.md`), data: { ...k, language_path: `${k.dir}/LANGUAGE.md`, language: language.text, language_cut: language.cut, specimen: `${k.dir}/specimen.html` } };
+      const built = !unbuilt(root, reg).includes(k.id);
+      // Not built here (its four files are build output): its rules are still on disk, and farm_sync writes the rest.
+      const path = built ? `${k.dir}/LANGUAGE.md` : `${k.dir}/RULES.md`;
+      const language = doc(path);
+      return { summary: `Language ${k.id}, recipe ${k.recipe}, in ${k.dir}.` + (built ? "" : " Not built here: this is its RULES.md; farm_sync writes tokens.css, components.css, specimen.html and LANGUAGE.md.") + cutNote(language.cut, path), data: { ...k, built, language_path: path, language: language.text, language_cut: language.cut, specimen: `${k.dir}/specimen.html`, ...(k.generated ? { rules_path: `${k.dir}/RULES.md` } : {}) } };
     }
     if (kind === "principle") {
       const [run, keepId] = id.split("/");

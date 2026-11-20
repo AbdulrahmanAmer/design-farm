@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import * as z from "../lib/schema.ts";
 import { defineOp, FarmError, type Op } from "../ops.ts";
 import { ID } from "../lib/grow.ts";
-import { AXES, loadRegistry, saveRegistry, type Component, type Registry, cssPathOf, examplePathOf } from "../lib/registry.ts";
+import { AXES, BUILT, loadRegistry, saveRegistry, type Component, type Kit, type Registry, cssPathOf, examplePathOf } from "../lib/registry.ts";
 import { mixRoles, resolveMix, rootBlock } from "../lib/tokens.ts";
 
 const CODE = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -91,7 +91,7 @@ ${none.length ? `<section class="sp-block"><h2 class="sp-block__name">No example
 `;
 }
 
-function languageMd(title: string, reg: Registry, recipe: string, dark: string | undefined, roles: Record<string, string>, darkRoles: Record<string, string> | undefined, comps: Component[]): string {
+function languageMd(title: string, reg: Registry, recipe: string, dark: string | undefined, roles: Record<string, string>, darkRoles: Record<string, string> | undefined, comps: Component[], rules: string): string {
   const mix = reg.recipes[recipe];
   const rows = AXES.map((axis) => {
     const f = reg.facets[axis].find((x) => x.id === mix[axis]);
@@ -100,20 +100,94 @@ function languageMd(title: string, reg: Registry, recipe: string, dark: string |
   const differing = darkRoles ? Object.entries(darkRoles).filter(([k, v]) => roles[k] !== v) : [];
   return [
     `# ${title}`, "",
-    `Recipe \`${recipe}\`${dark ? `, dark partner \`${dark}\`` : ""}. Built by farm_language_build from the farm's tokens and components; \`tokens.css\`, \`components.css\` and \`specimen.html\` sit beside this file and need no build step.`, "",
+    `Recipe \`${recipe}\`${dark ? `, dark partner \`${dark}\`` : ""}. Built by farm_language_build from the farm's tokens and components; \`tokens.css\`, \`components.css\` and \`specimen.html\` sit beside this file and need no build step. These four files are build output; the rules below are kept in \`RULES.md\`.`, "",
     "## Facets", "", "| Axis | Facet | From (reference) | Remix run | Status |", "|---|---|---|---|---|", ...rows, "",
     "## Roles", "", "| Role | Value |", "|---|---|", ...Object.entries(roles).map(([k, v]) => `| \`${k}\` | \`${v}\` |`), "",
     ...(dark ? ["## Dark roles", "", `Where \`${dark}\` differs (${differing.length} roles), under \`:root[data-theme="dark"]\` and the system dark setting.`, "", "| Role | Value |", "|---|---|", ...differing.map(([k, v]) => `| \`${k}\` | \`${v}\` |`), ""] : []),
     "## Components", "", ...comps.map((c) => `- ${c.name} (${c.layer})`), "",
-    "## Rules", "", "<!-- The agent that uses this language writes its rules here: what to use it for, what never to do. -->", "",
+    "## Rules", "", rules.trim(), "",
   ].join("\n");
+}
+
+const RULES = "RULES.md";
+const IGNORE = `# Build output of farm_language_build (from registry.json, tokens/ and ui/). farm_sync writes it again.\n${BUILT.join("\n")}\n`;
+const rulesStarter = (title: string) => `# Rules of ${title}\n\n<!-- What this language is for and what never to do with it. Written by hand; farm_language_build copies it into LANGUAGE.md. -->\n`;
+
+type Spec = { id: string; recipe: string; dark?: string; title?: string; components?: string[] };
+const specOf = (k: Kit): Spec => ({ id: k.id, recipe: k.recipe, dark: k.dark, title: k.title, components: k.components });
+const sameSpec = (a: Spec, b: Spec) => JSON.stringify([a.recipe, a.dark ?? null, a.title ?? null, a.components ?? null]) === JSON.stringify([b.recipe, b.dark ?? null, b.title ?? null, b.components ?? null]);
+
+/** Everything about a language that needs no rendering: what goes in, the registry entry, and three of its four files. */
+function plan(root: string, reg: Registry, spec: Spec) {
+  const { id, recipe, dark, components } = spec;
+  for (const [what, name] of [["recipe", recipe], ["dark recipe", dark]] as const)
+    if (name && !reg.recipes[name]) throw new FarmError(`No ${what} "${name}".`, `Known recipes: ${Object.keys(reg.recipes).join(", ")}.`);
+  const chosen = components
+    ? components.map((n) => {
+        const c = reg.components.find((x) => x.name.toLowerCase() === n.toLowerCase());
+        if (!c) throw new FarmError(`No component "${n}".`, `Registered components: ${reg.components.map((x) => x.name).slice(0, 60).join(", ")}.`);
+        return c;
+      })
+    : reg.components.filter((c) => existsSync(join(root, cssPathOf(c))));
+  const picked = reg.components.filter((c) => chosen.includes(c));
+  const roles = mixRoles(root, resolveMix(root, recipe));
+  const darkRoles = dark ? mixRoles(root, resolveMix(root, dark)) : undefined;
+  const cssFiles = ["ui/styles/base.css", ...new Set(picked.map(cssPathOf).filter((f) => existsSync(join(root, f))))];
+  const facets = AXES.map((axis) => reg.facets[axis].find((f) => f.id === reg.recipes[recipe][axis]));
+  const refs = [...new Set([...facets.map((f) => f?.ref), reg.recipeRefs[recipe]].filter((r): r is string => Boolean(r)))];
+  const title = spec.title ?? id;
+  const dir = `kits/${id}`;
+  const entry: Kit = {
+    id, dir, recipe, refs, note: `${title}: recipe ${recipe}${dark ? ` with dark partner ${dark}` : ""}, built by farm_language_build.`,
+    generated: true, ...(dark ? { dark } : {}), ...(spec.title ? { title: spec.title } : {}), ...(components ? { components } : {}),
+  };
+  const read = (name: string) => (existsSync(join(root, dir, name)) ? readFileSync(join(root, dir, name), "utf8") : null);
+  const rules = (read(RULES) ?? rulesStarter(title)).replace(/^# .*\n+/, "");
+  const files: [string, string][] = [
+    ["tokens.css", rootBlock(roles) + (darkRoles ? "\n" + darkCss(darkRoles) : "")],
+    ["components.css", cssFiles.map((f) => `/* ${f} */\n${flat(readFileSync(join(root, f), "utf8"))}\n`).join("\n")],
+    ["LANGUAGE.md", languageMd(title, reg, recipe, dark, roles, darkRoles, picked, rules)],
+  ];
+  /** A built file that is missing or no longer what the farm would write (the specimen: missing only). */
+  const stale = [...files.filter(([name, text]) => read(name) !== text).map(([name]) => name), ...(read("specimen.html") === null ? ["specimen.html"] : [])];
+  return { entry, dir, title, picked, facets, files, stale, read };
+}
+
+/** Write a language's files: the three planned ones and the specimen (the one step that renders). */
+async function write(root: string, spec: Spec, p: ReturnType<typeof plan>) {
+  const groups: Group[] = p.picked.map((c) => ({ name: c.name, file: c.file, example: existsSync(join(root, examplePathOf(c))) ? examplePathOf(c) : null }));
+  const rendered = await renderExamples(root, groups);
+  const fonts = [...new Set([p.facets[3]?.fonts].filter((f): f is string => Boolean(f)))];
+  const files: [string, string][] = [...p.files, ["specimen.html", specimen(p.title, spec.recipe, spec.dark, groups, rendered, fonts)]];
+  const kept: [string, string][] = [[".gitignore", IGNORE], ...(p.read(RULES) === null ? [[RULES, rulesStarter(p.title)] as [string, string]] : [])];
+  const changed = [...files, ...kept].filter(([name, text]) => p.read(name) !== text);
+  mkdirSync(join(root, p.dir), { recursive: true });
+  for (const [name, text] of changed) writeFileSync(join(root, p.dir, name), text);
+  return {
+    changed: changed.map(([name]) => `${p.dir}/${name}`),
+    examples: groups.filter((g) => g.example).length,
+    no_example: groups.filter((g) => !g.example).map((g) => g.name),
+    example_failed: groups.filter((g) => typeof rendered.get(g.name) === "string").map((g) => g.name),
+  };
+}
+
+/** Build every language whose files are missing or stale; with check, only say which. What farm_sync and farm serve call. */
+export async function buildLanguages(root: string, opts: { check?: boolean } = {}): Promise<{ id: string; files: string[] }[]> {
+  const reg = loadRegistry(root);
+  const out: { id: string; files: string[] }[] = [];
+  for (const kit of reg.kits.filter((k) => k.generated)) {
+    const p = plan(root, reg, specOf(kit));
+    if (!p.stale.length) continue;
+    out.push({ id: kit.id, files: opts.check ? p.stale.map((f) => `${p.dir}/${f}`) : (await write(root, specOf(kit), p)).changed });
+  }
+  return out;
 }
 
 export const languageBuild = defineOp({
   name: "language_build",
   title: "Build a design language",
   description:
-    "Builds a whole design language (a kit) from a recipe as plain files in kits/<id>/: tokens.css (the recipe's roles as one :root block, plus the dark partner's roles under data-theme dark and the system dark setting), components.css (ui base plus every chosen component's CSS, once each), specimen.html (static, links the two CSS files, shows each component's examples; ?theme=dark switches), LANGUAGE.md (facets with where each came from, roles, components, an empty Rules section for you to write) and registers it in registry.json. Never overwrites an existing id by accident; the same call again is a no-op; refresh true rebuilds an existing language from its same recipe after a facet or a component changed, and keeps the Rules you wrote. Use it last in job 3 or 4, after farm_render shows the look is right.",
+    "Builds a whole design language (a kit) from a recipe as plain files in kits/<id>/: tokens.css (the recipe's roles as one :root block, plus the dark partner's roles under data-theme dark and the system dark setting), components.css (ui base plus every chosen component's CSS, once each), specimen.html (static, links the two CSS files, shows each component's examples; ?theme=dark switches) and LANGUAGE.md (facets with where each came from, roles, components, rules). Those four are build output: not committed, written again by farm_sync, so they never drift from the farm. What is kept is the registry entry and kits/<id>/RULES.md, which you write: what the language is for and what never to do with it. The same call again builds only what is missing or stale (after you wrote RULES.md, or a facet changed). Never overwrites another language: an id with another recipe, or a kit made by hand, is refused; refresh true changes the dark partner, title or components of a language built from the same recipe. Use it last in job 3 or 4, after farm_render shows the look is right.",
   kind: "write",
   jobs: [3, 4],
   input: z.strictObject({
@@ -122,72 +196,31 @@ export const languageBuild = defineOp({
     dark: z.string().min(1).optional().describe("A second recipe whose roles apply in dark mode"),
     title: z.string().min(1).optional().describe("Heading of the specimen and LANGUAGE.md; the id when left out"),
     components: z.array(z.string().min(1)).optional().describe("Component names to include; every registered component with a CSS file when left out"),
-    refresh: z.boolean().optional().describe("Rebuild this existing language from the same recipe; the Rules section of its LANGUAGE.md is kept"),
+    refresh: z.boolean().optional().describe("For a language already built from this recipe: build it again, keeping its dark partner, title and components unless you give new ones"),
   }),
   example: { id: "example-language", recipe: "quiet-ink" },
-  async run({ id, recipe, dark: darkAsked, title, components, refresh }, { root }) {
+  async run({ id, recipe, dark, title, components, refresh }, { root }) {
     const reg = loadRegistry(root);
-    const before = reg.kits.find((k) => k.id === id);
-    // a refresh keeps the dark partner the language was built with (its note names it)
-    const dark = darkAsked ?? (refresh ? /with dark partner ([a-z0-9-]+)/.exec(before?.note ?? "")?.[1] : undefined);
-    for (const [what, name] of [["recipe", recipe], ["dark recipe", dark]] as const)
-      if (name && !reg.recipes[name]) throw new FarmError(`No ${what} "${name}".`, `Known recipes: ${Object.keys(reg.recipes).join(", ")}.`);
-    const chosen = components
-      ? components.map((n) => {
-          const c = reg.components.find((x) => x.name.toLowerCase() === n.toLowerCase());
-          if (!c) throw new FarmError(`No component "${n}".`, `Registered components: ${reg.components.map((x) => x.name).slice(0, 60).join(", ")}.`);
-          return c;
-        })
-      : reg.components.filter((c) => existsSync(join(root, cssPathOf(c))));
-    const picked = reg.components.filter((c) => chosen.includes(c));
-
-    const roles = mixRoles(root, resolveMix(root, recipe));
-    const darkRoles = dark ? mixRoles(root, resolveMix(root, dark)) : undefined;
-    const tokens = rootBlock(roles) + (darkRoles ? "\n" + darkCss(darkRoles) : "");
-    const cssFiles = ["ui/styles/base.css", ...new Set(picked.map(cssPathOf).filter((p) => existsSync(join(root, p))))];
-    const componentsCss = cssFiles.map((p) => `/* ${p} */\n${flat(readFileSync(join(root, p), "utf8"))}\n`).join("\n");
-
-    const facets = AXES.map((axis) => reg.facets[axis].find((f) => f.id === reg.recipes[recipe][axis]));
-    const refs = [...new Set([...facets.map((f) => f?.ref), reg.recipeRefs[recipe]].filter((r): r is string => Boolean(r)))];
-    const entry = { id, dir: `kits/${id}`, recipe, refs, note: !title && before?.note ? before.note : `${title ?? id}: recipe ${recipe}${dark ? ` with dark partner ${dark}` : ""}, built by farm_language_build.` };
-
-    const dir = join(root, entry.dir);
     const old = reg.kits.find((k) => k.id === id);
-    const read = (name: string) => (existsSync(join(dir, name)) ? readFileSync(join(dir, name), "utf8") : null);
-    if (old || existsSync(dir)) {
-      const same = old && JSON.stringify(old) === JSON.stringify(entry) && read("tokens.css") === tokens && read("components.css") === componentsCss && existsSync(join(dir, "LANGUAGE.md")) && existsSync(join(dir, "specimen.html"));
-      if (same) return { summary: `Language ${id} is already built as asked; nothing changed.`, data: { id, dir: entry.dir }, changed: [] };
-      if (refresh && old && old.recipe === recipe && !/built by farm_language_build\.$/.test(old.note ?? "")) throw new FarmError(`Language "${id}" was made by hand, not by farm_language_build.`, "A refresh would replace its files. Build under a new id instead.");
-      if (!(refresh && old && old.recipe === recipe)) throw new FarmError(`Language "${id}" already exists (${entry.dir}).`, "A kit id is never overwritten: choose a new id, for example with a version suffix; or pass refresh true to rebuild this language from its same recipe.");
-    }
+    if (old && !old.generated) throw new FarmError(`Language "${id}" was made by hand, not by farm_language_build (${old.dir}).`, "Its files are kept as they are. Build under a new id instead.");
+    if (old && old.recipe !== recipe) throw new FarmError(`Language "${id}" already exists (${old.dir}), from recipe ${old.recipe}.`, "A kit id is never given to another recipe: choose a new id, for example with a version suffix.");
+    if (!old && existsSync(join(root, "kits", id))) throw new FarmError(`kits/${id} already exists and the registry does not know it.`, "Choose a new id, or remove the folder if it is a leftover.");
+    const asked: Spec = { id, recipe, dark, title, components };
+    const spec: Spec = old && refresh ? { id, recipe, dark: dark ?? old.dark, title: title ?? old.title, components: components ?? old.components } : asked;
+    if (old && !refresh && !sameSpec(specOf(old), asked)) throw new FarmError(`Language "${id}" already exists with another dark partner, title or list of components.`, "Pass refresh true to change them (what you leave out stays as it was), or choose a new id.");
+    const p = plan(root, reg, spec);
+    const entryChanged = JSON.stringify(old) !== JSON.stringify(p.entry);
+    if (old && !entryChanged && !p.stale.length) return { summary: `Language ${id} is already built as asked; nothing changed.`, data: { id, dir: p.dir }, changed: [] };
 
-    const groups: Group[] = picked.map((c) => ({ name: c.name, file: c.file, example: existsSync(join(root, examplePathOf(c))) ? examplePathOf(c) : null }));
-    const rendered = await renderExamples(root, groups);
-    const fonts = [...new Set([facets[3]?.fonts].filter((f): f is string => Boolean(f)))];
-    const heading = title ?? (old?.note?.includes(":") ? old.note.split(":")[0] : id);
-
-    mkdirSync(dir, { recursive: true });
-    const files: [string, string][] = [
-      ["tokens.css", tokens],
-      ["components.css", componentsCss],
-      ["specimen.html", specimen(heading, recipe, dark, groups, rendered, fonts)],
-      ["LANGUAGE.md", languageMd(heading, reg, recipe, dark, roles, darkRoles, picked)],
-    ];
-    const rules = old ? /\n## Rules\n[\s\S]*$/.exec(read("LANGUAGE.md") ?? "")?.[0] : undefined;
-    if (rules) files[3][1] = files[3][1].replace(/\n## Rules\n[\s\S]*$/, () => rules);
-    const rewritten = files.filter(([name, text]) => read(name) !== text).map(([name]) => name);
-    for (const [name, text] of files) writeFileSync(join(dir, name), text);
-    if (old) Object.assign(old, entry);
-    else reg.kits.push(entry);
-    saveRegistry(root, reg);
-
-    const noExample = groups.filter((g) => !g.example).map((g) => g.name);
-    const failed = groups.filter((g) => typeof rendered.get(g.name) === "string").map((g) => g.name);
+    const done = await write(root, spec, p);
+    if (old) Object.assign(old, p.entry);
+    else reg.kits.push(p.entry);
+    if (entryChanged) saveRegistry(root, reg);
     return {
-      summary: `${old ? "Rebuilt" : "Built"} language ${id} from recipe ${recipe}${dark ? ` and dark ${dark}` : ""}: ${picked.length} components, ${groups.filter((g) => g.example).length} example files rendered, in ${entry.dir}${old ? `; ${rewritten.length ? rewritten.join(", ") + " changed" : "no file changed"}, the Rules kept` : ""}.`,
-      data: { id, dir: entry.dir, recipe, dark: dark ?? null, refs, components: picked.map((c) => c.name), no_example: noExample, example_failed: failed },
-      changed: old ? rewritten.map((name) => `${entry.dir}/${name}`) : [...files.map(([name]) => `${entry.dir}/${name}`), "registry.json"],
-      next: ["Open the specimen with farm_render (target: the specimen.html), then write the Rules section of LANGUAGE.md"],
+      summary: `${old ? "Rebuilt" : "Built"} language ${id} from recipe ${recipe}${spec.dark ? ` and dark ${spec.dark}` : ""}: ${p.picked.length} components, ${done.examples} example files rendered, in ${p.dir}. Its rules are ${p.dir}/${RULES}; the other four files are build output and are not committed.`,
+      data: { id, dir: p.dir, recipe, dark: spec.dark ?? null, refs: p.entry.refs, components: p.picked.map((c) => c.name), no_example: done.no_example, example_failed: done.example_failed, rules: `${p.dir}/${RULES}`, built: BUILT.map((f) => `${p.dir}/${f}`) },
+      changed: [...done.changed, ...(entryChanged ? ["registry.json"] : [])],
+      next: [`Open the specimen with farm_render (target: ${p.dir}/specimen.html)`, `Write ${p.dir}/${RULES}, then call farm_language_build again: LANGUAGE.md takes the rules in`],
     };
   },
 });

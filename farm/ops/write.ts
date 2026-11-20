@@ -22,21 +22,23 @@ export const sync = defineOp({
   name: "sync",
   title: "Regenerate derived files",
   description:
-    "Regenerates what is derived from registry.json: tokens/index.css (one @import per facet file, in axis and registry order) and the Google Fonts link in studio/index.html and studio/stage.html (from the fonts field of the type facets). Returns the drift findings before and after, and the files regenerated. With check true it writes nothing and only reports what would change. Facet, remix and merge operations call it themselves; call it after editing registry.json or a facet file by hand.",
+    "Regenerates what is derived from registry.json: tokens/index.css (one @import per facet file, in axis and registry order), the Google Fonts link in studio/index.html and studio/stage.html (from the fonts field of the type facets), and the built files of every language made by farm_language_build that are missing or stale (they are build output and are not committed: a fresh copy of the farm has none until this runs). Returns the drift findings before and after, and the files regenerated. With check true it writes nothing and only reports what would change. Facet, remix and merge operations call it themselves; call it after editing registry.json or a facet file by hand.",
   kind: "write",
   jobs: [3, 4],
   input: z.strictObject({ check: z.boolean().optional().describe("Report what would change; write nothing") }),
   example: {},
-  run({ check }, { root }) {
+  async run({ check }, { root }) {
     const before = drift(root);
     const { regenerated } = syncFiles(root, { check });
+    const languages = await (await import("./language.ts")).buildLanguages(root, { check });
+    regenerated.push(...languages.flatMap((l) => l.files));
     const after = check ? before : drift(root);
     const none = regenerated.length === 0;
     return {
       summary: check
         ? `${none ? "Derived files are in sync" : `Would regenerate ${regenerated.join(", ")}`}; nothing written. ${before.length} drift finding(s).`
         : `${none ? "Derived files already in sync" : `Regenerated ${regenerated.join(", ")}`}; drift ${before.length} before, ${after.length} after.`,
-      data: { drift_before: before, drift_after: after, regenerated },
+      data: { drift_before: before, drift_after: after, regenerated, languages: languages.map((l) => l.id) },
       changed: check ? [] : regenerated,
       next: after.length ? ["farm_status: the drift findings that sync cannot fix by itself"] : [],
     };

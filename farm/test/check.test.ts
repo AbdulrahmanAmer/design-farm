@@ -538,10 +538,10 @@ test("get and list name the reference of a remix run, whichever way the contract
 });
 
 test("get returns a notes file whole, and says so when it has to stop", async () => {
-  const lang = await call(get, { kind: "language", id: "ledger" }, { root: repo });
+  const lang = await call(get, { kind: "language", id: "map-lens" }, { root: repo }); // a kit made by hand: its LANGUAGE.md is committed
   assert.ok(lang.ok);
   const d = lang.data as { language: string; language_cut: number };
-  assert.equal(d.language, readFileSync(join(repo, "kits/ledger/LANGUAGE.md"), "utf8"));
+  assert.equal(d.language, readFileSync(join(repo, "kits/map-lens/LANGUAGE.md"), "utf8"));
   assert.equal(d.language_cut, 0);
   const s = makeSandbox("longnotes");
   try {

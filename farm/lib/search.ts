@@ -52,7 +52,7 @@ export function buildIndex(root: string): Item[] {
   for (const c of reg.components)
     items.push({ kind: "component", id: c.name, title: c.name, tags: [c.layer, ...(c.variants ?? [])], body: [c.note ?? "", commentOf(read(root, c.file))].join("\n"), path: c.file });
   for (const k of reg.kits)
-    items.push({ kind: "language", id: k.id, title: k.id, tags: [k.recipe], body: `${k.note ?? ""}\n${read(root, `${k.dir}/LANGUAGE.md`)}`, path: `${k.dir}/LANGUAGE.md` });
+    items.push({ kind: "language", id: k.id, title: k.id, tags: [k.recipe], body: `${k.note ?? ""}\n${read(root, `${k.dir}/RULES.md`)}\n${read(root, `${k.dir}/LANGUAGE.md`)}`, path: `${k.dir}/${k.generated ? "RULES.md" : "LANGUAGE.md"}` });
   for (const run of dirs(root, "remix")) {
     const text = read(root, `remix/${run}/contract.json`);
     if (!text) continue;

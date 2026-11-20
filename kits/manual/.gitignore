@@ -1,0 +1,5 @@
+# Build output of farm_language_build (from registry.json, tokens/ and ui/). farm_sync writes it again.
+tokens.css
+components.css
+specimen.html
+LANGUAGE.md

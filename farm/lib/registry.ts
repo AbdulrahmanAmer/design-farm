@@ -2,7 +2,7 @@
  * registry.json: the only list of what the farm holds. Read it here, write it here.
  * The writer keeps the file's order and its two-space layout, so a change shows as a small diff.
  */
-import { readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { FarmError } from "../ops.ts";
 
@@ -24,7 +24,8 @@ export type Component = {
   note?: string;
   from?: string[]; status?: string;
 };
-export type Kit = { id: string; dir: string; recipe: string; note?: string; refs?: string[] };
+/** A language. generated: built by farm_language_build from recipe (and dark, title, components); its files are build output. Otherwise made by hand. */
+export type Kit = { id: string; dir: string; recipe: string; note?: string; refs?: string[]; generated?: boolean; dark?: string; title?: string; components?: string[] };
 export type Registry = {
   $comment?: string;
   refs: Ref[];
@@ -86,3 +87,15 @@ export const examplePathOf = (c: Component): string => c.file.replace(/[^/]+\.ts
 
 /** How many looks the facets multiply to. */
 export const looks = (reg: Registry): number => AXES.reduce((n, axis) => n * (reg.facets[axis]?.length ?? 1), 1);
+
+/**
+ * The files of a built language are build output: written from the registry, tokens/ and ui/, named in the kit's
+ * own .gitignore, and written again by farm_sync wherever they are missing or stale. What is kept (and committed)
+ * is the registry entry and RULES.md, the one part a person or an agent writes.
+ */
+export const BUILT = ["tokens.css", "components.css", "specimen.html", "LANGUAGE.md"] as const;
+
+/** The built languages whose files are missing here (a fresh clone has none of them). */
+export function unbuilt(root: string, reg: Registry): string[] {
+  return reg.kits.filter((k) => k.generated && BUILT.some((f) => !existsSync(join(root, k.dir, f)))).map((k) => k.id);
+}

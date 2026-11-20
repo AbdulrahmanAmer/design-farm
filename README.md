@@ -41,7 +41,8 @@ import { applyRecipe, recipes, Card, Button } from "./ui"; // ui/index.ts also p
 applyRecipe(recipes["soft-cobalt"]);                         // or any { palette, depth, shape, type, density }
 ```
 
-A project that cannot import the farm takes a language from `kits/` (plain HTML, CSS and SVG), or one flat token
+A project that cannot import the farm takes a language from `kits/` (plain HTML, CSS and SVG; run
+`node bin/farm.mjs sync` once in a fresh copy, which builds them), or one flat token
 file: `node bin/farm.mjs tokens_export --out ../site/theme.tokens.css --fonts --dark violet-night`.
 
 What exists is not listed here, because lists in prose go stale: `node bin/farm.mjs list --kind facet` (or
@@ -58,7 +59,7 @@ What exists is not listed here, because lists in prose go stale: `node bin/farm.
 | `ui/` | the component library: primitives, navigation, widgets, illustrations, each with examples |
 | `refs/NNN-name/` | `notes.md` (measured against shipped, deviations). The image stays local: it is someone else's work |
 | `remix/NNN-slug/` | one remix run: contract, directions, judgement, proof |
-| `kits/<id>/` | a whole design language as plain files, with a specimen |
+| `kits/<id>/` | a whole design language as plain files, with a specimen. Built ones commit only `RULES.md`; the rest is build output |
 | `registry.json` | references, facets, recipes, components, languages, provenance |
 | `measure/`, `scripts/` | the Python that reads pixels; maintenance scripts |
 | `docs/` | [architecture](docs/architecture.md), [method](docs/method.md), [remix](docs/remix.md) |

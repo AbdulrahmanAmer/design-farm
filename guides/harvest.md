@@ -29,8 +29,10 @@ path; for something new, use job 4 (remix).
    fix, repeat. Then render the new
    facets against **other** palettes and depths; fix what only works in its own recipe.
 7. **Make it a language.** `farm_language_build` from the recipe: flat tokens, component CSS, a specimen and
-   `LANGUAGE.md` for projects that cannot import the farm. A project that only needs the tokens of every look
-   takes one file from `farm_tokens_export`.
+   `LANGUAGE.md` for projects that cannot import the farm. Those four files are build output (not committed;
+   `farm_sync` writes them again). What you write and commit is `kits/<id>/RULES.md`: what the language is for
+   and what never to do with it; call `farm_language_build` again and `LANGUAGE.md` takes the rules in. A project
+   that only needs the tokens of every look takes one file from `farm_tokens_export`.
 8. **Record.** `refs/NNN-name/notes.md`: measured values, what was reused, what was added, deliberate
    deviations. `farm_status` must report no drift. One commit per harvest: `harvest(NNN-name): …`. Never push
    without the owner's go-ahead.

@@ -10,6 +10,11 @@
  * round of the rebuild: its compare numbers are kept in docs/proof/e2e/job3/rounds.json and all rounds are
  * printed, so the record shows what changed between looking and looking again. Earlier records are
  * docs/proof/e2e/job3/run-N.md.
+ *
+ * Since this ran, a built language keeps only its rules: step 7 below wrote them into kits/manual/LANGUAGE.md and
+ * patched kits/manual/tokens.css by hand, which is what the run found missing. Today the rules are
+ * kits/manual/RULES.md, the other files are build output, and the same farm_language_build call builds again
+ * what is stale. The record beside this file is the run as it happened.
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";

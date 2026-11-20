@@ -1151,7 +1151,10 @@
       "refs": [
         "001-planify-dashboard"
       ],
-      "note": "Ledger: recipe ledger with dark partner ledger-night, built by farm_language_build."
+      "note": "Ledger: recipe ledger with dark partner ledger-night, built by farm_language_build.",
+      "generated": true,
+      "title": "Ledger",
+      "dark": "ledger-night"
     },
     {
       "id": "dispatch",
@@ -1160,7 +1163,9 @@
       "refs": [
         "017-flowly-dispatch"
       ],
-      "note": "Dispatch: recipe dispatch, built by farm_language_build."
+      "note": "Dispatch: recipe dispatch, built by farm_language_build.",
+      "generated": true,
+      "title": "Dispatch"
     },
     {
       "id": "manual",
@@ -1169,7 +1174,9 @@
       "refs": [
         "012-stripe-api-reference"
       ],
-      "note": "Manual: recipe manual, built by farm_language_build."
+      "note": "Manual: recipe manual, built by farm_language_build.",
+      "generated": true,
+      "title": "Manual"
     }
   ]
 }
