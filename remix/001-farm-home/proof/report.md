@@ -17,9 +17,9 @@ Reference metrics: {"tone": 0.921, "contrast_span": 0.385, "accent_share": 0.069
 
 | pair | structure | accent | hue gap | distinct |
 |---|---|---|---|---|
-| ledger / observatory | 0.659 | 0.283 | 126.0 | yes |
-| ledger / marquee | 0.686 | 0.261 | 51.0 | yes |
-| observatory / marquee | 0.704 | 0.392 | 75.0 | yes |
+| ledger / observatory | 0.77 | 0.283 | 126.0 | yes |
+| ledger / marquee | 0.852 | 0.261 | 51.0 | yes |
+| observatory / marquee | 0.744 | 0.392 | 75.0 | yes |
 
 ## KEEP: the principles
 

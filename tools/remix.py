@@ -292,26 +292,35 @@ def _block_sim(a, b):
     return best
 
 
-def _struct_sim(fa, fb, flip):
-    """[edges, ink] similarity: the best of whole frame, content box and half-by-half."""
+WHOLE = (("maps", "maps"),)
+HARDENED = (("maps", "maps"), ("tight", "tight"), ("maps", "tight"), ("tight", "maps"))
+
+
+def _struct_sim(fa, fb, flip, hardened):
+    """[edges, ink] similarity. Whole frame always; with 'hardened' also content box and half-by-half."""
     sims = []
     for name in ("edges", "ink"):
         best = -1.0
-        for ka, kb in (("maps", "maps"), ("tight", "tight"), ("maps", "tight"), ("tight", "maps")):
+        for ka, kb in (HARDENED if hardened else WHOLE):
             a, b = fa[ka][name], fb[kb][name]
             bf, bm = b["fine"], b["mid"]
             if flip:
                 bf, bm = mirror(bf, 24, 16), mirror(bm, 12, 8)
             best = max(best, 0.5 * corr_shift(a["fine"], bf, 24, 16) + 0.5 * corr(a["mid"], bm))
-            if ka == kb:
+            if hardened and ka == kb:
                 best = max(best, _block_sim(a["fine"], bf))
         sims.append(best)
     return sims
 
 
-def distance(fa, fb):
-    """fa is the reference side. Returns the numbers and a verdict: NEW, RESKIN, PALETTE-LIFT or COPY."""
-    sp, sf = _struct_sim(fa, fb, False), _struct_sim(fa, fb, True)
+def distance(fa, fb, hardened=True):
+    """fa is the reference side. Returns the numbers and a verdict: NEW, RESKIN, PALETTE-LIFT or COPY.
+
+    hardened=True (against a reference): the structure test also compares the content box alone and half against
+    half, which catches a copy that was framed, given margins or cut and rearranged. Those tricks need the
+    reference's pixels, so between two directions (hardened=False) only the whole frame is compared: the extra
+    comparisons would turn away honest pages that merely share a column of rows."""
+    sp, sf = _struct_sim(fa, fb, False, hardened), _struct_sim(fa, fb, True, hardened)
     plain, flipped = max(sp), max(sf)     # either map calling it similar is enough
     sim = max(plain, flipped)
     structure = round(1 - max(0.0, min(1.0, sim)), 3)
@@ -485,7 +494,7 @@ def cmd_check(remix_dir, override=None, width="1360"):
     done = [d for d in ids if d in fps]
     for i, a in enumerate(done):
         for b in done[i + 1:]:
-            d = distance(fps[a], fps[b])
+            d = distance(fps[a], fps[b], hardened=False)
             distinct = d["verdict"] == "NEW"
             failed = failed or not distinct
             pairs.append({"a": a, "b": b, **d, "distinct": distinct})

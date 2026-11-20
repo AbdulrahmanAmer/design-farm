@@ -24,12 +24,13 @@ reference ──► contract (KEEP principles, DROP signature, seats) ──► 
 2. **Clean room.** Each direction is built by its own builder from the contract alone. Builders never open the
    reference, the page rebuilt from it, or each other's folders. What they cannot see they cannot copy.
 3. **Measure** (`tools/remix.py check`). From the rendered PNGs, on axes that are independent of each other:
-   - **structure**: edge map and ink map on a coarse grid, colour-blind, shift-tolerant, also tried mirrored, on the
-     content box alone (a border or wide margins hide nothing) and half against half (swapped halves hide nothing);
+   - **structure**: edge map and ink map on a coarse grid, colour-blind, shift-tolerant, also tried mirrored.
+     Against the reference it is also run on the content box alone and half against half, so a border, wide
+     margins or swapped halves hide nothing;
    - **palette**: the accent (coloured pixels) as weighted OKLab clusters, plus the hue gap in degrees;
    - verdict per direction against the reference: `NEW` needs both far. Otherwise `RESKIN` (same skeleton, new
-     paint), `PALETTE-LIFT` (new skeleton, same paint) or `COPY`. The same test runs between every two
-     directions, so three directions cannot be one direction three times;
+     paint), `PALETTE-LIFT` (new skeleton, same paint) or `COPY`. Every two directions are compared too
+     (whole frame and palette), so three directions cannot be one direction three times;
    - the KEEP metrics, text contrast from the palette roles, and a lint that the page CSS reads roles only.
 4. **Judge.** Someone who did not build them looks at the renders, answers the eye checks and the DROP list in
    `judgement.json`, ranks, picks one and says why. All passing directions are kept, not only the pick.
@@ -120,23 +121,23 @@ reject costs one more try; a false accept ships a copy.
   and the judge are what stand against that.
 - Review attack of 2026-11-20: a fresh reviewer transformed reference 001 27 ways. Rotation by a few degrees,
   noise, blur, aspect change, mirror and recolour plus crop stayed COPY or RESKIN; seven recoloured variants passed
-  as `NEW`. Two mechanisms were added in answer: the comparison also runs on the **content box** alone, and **half
+  as `NEW`. In answer, the test **against the reference** also compares the **content box** alone and **half
   against half**. Now caught, as measured on 001: shrunk inside a border (structure 0.203), shrunk on its own ground
   (0.107), halves swapped left/right or top/bottom (0.005), three strips reordered (0.409 and 0.581), turned 180° or
   flipped upside down (0.431). `check` also refuses any render that is not exactly the 1360×900 (or 390×844) viewport.
 - Still passing as `NEW` when recoloured, and open: tiled 2×2 (0.809), quadrants swapped diagonally (0.625), turned
   90° (0.661), zoomed 1.5× into a corner (0.672), zoomed 2× into the centre (0.743). Each needs the reference's
   pixels, which a clean-room builder does not have; the judge, who sees both, is the guard. `tools/remix_test.py`
-  holds the zoom case as an expected failure (`KnownLimits`), so a later fix shows up. The added comparisons also
-  made the measure stricter for honest work: the first run's directions read 0.69 to 0.77 against the reference,
-  where the whole-frame measure alone read 0.77 to 0.93.
-- The cost, measured in the second review (2026-11-20): 253 pairs of honest, unrelated work (one screen from each of
-  14 references, the three 001-farm-home directions, six drawn layouts: centred article, login card, landing,
-  table, kanban, split) scored under 0.60 in 44 pairs with the added comparisons against 24 with the whole frame
-  alone, and 32 more sit between 0.60 and 0.66. The content box is the main cause: a centred reading column and a
-  full-width table read 0.131 (0.642 before), because both crop to stacked rows. Against 001 itself the drawn
-  layouts stay at 0.729 or more; the risk is mostly in the direction-against-direction test, where two honest seats
-  with stacked rows can be called one direction.
+  holds the zoom case as an expected failure (`KnownLimits`), so a later fix shows up.
+- What the added comparisons cost, and where they are therefore not used. The second review measured 253 pairs of
+  honest, unrelated work (one screen from each of 14 references, the three 001-farm-home directions, six drawn
+  layouts): 24 pairs score under 0.60 on the whole frame alone and 44 with the added comparisons. The content box
+  is the main cause: a centred reading column and a full-width table read 0.131 (0.642 on the whole frame), because
+  both crop to stacked rows. Against 001 the drawn layouts stayed at 0.729 or more, so the added comparisons run
+  **only against the reference**, where the attacks they answer are possible; two directions are compared on the
+  whole frame only. Two things follow. Honest work reads lower against a reference than it did (the first run:
+  0.69 to 0.77, where the whole frame alone read 0.77 to 0.93). And the whole-frame test itself turns away about
+  one honest pair in ten (24 of 253): a rejected pair of directions is a reason to look, not proof of a duplicate.
 - Only the 1360 render is measured. `check --width 390` runs the same test on the phone renders, but phone layouts
   converge on one column: on 001-farm-home it calls ledger and observatory one direction (structure 0.356) although
   both pass at 1360. The phone renders are judged by eye only.

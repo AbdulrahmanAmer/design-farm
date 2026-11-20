@@ -302,6 +302,64 @@ class Attacks(unittest.TestCase):
             self.assertNotEqual(d["verdict"], "NEW", (name, d))
 
 
+def article(ground, accent, ink):
+    """A narrow centred column of text rows with wide empty margins."""
+    im = Image.new("RGB", (1360, 900), ground)
+    d = ImageDraw.Draw(im)
+    d.rectangle((440, 70, 760, 110), fill=accent)
+    for i in range(14):
+        d.rectangle((440, 160 + i * 50, 440 + (480 if i % 3 else 380), 178 + i * 50), fill=ink)
+    return im
+
+
+def table(ground, accent, ink):
+    """Full-width table rows under a header bar."""
+    im = Image.new("RGB", (1360, 900), ground)
+    d = ImageDraw.Draw(im)
+    d.rectangle((40, 40, 1320, 96), fill=accent)
+    for i in range(14):
+        y = 130 + i * 54
+        for x0, x1 in ((60, 300), (380, 560), (700, 980), (1100, 1290)):
+            d.rectangle((x0, y, x1, y + 16), fill=ink)
+        d.line((40, y + 36, 1320, y + 36), fill=ink, width=1)
+    return im
+
+
+class BetweenDirections(unittest.TestCase):
+    """Two honest pages are compared on the whole frame only (review round 2: the content box made a centred
+    article and a table one page)."""
+
+    def test_whole_frame_only_between_directions(self):
+        a = remix.fingerprint(article((250, 246, 240), ORANGE, (40, 20, 10)))
+        b = remix.fingerprint(table((10, 18, 14), GREEN, (215, 235, 225)))
+        whole, hard = remix.distance(a, b, hardened=False), remix.distance(a, b, hardened=True)
+        self.assertEqual(whole["verdict"], "NEW", whole)
+        self.assertLess(hard["structure"], whole["structure"])
+
+    def test_check_uses_the_whole_frame_for_pairs(self):
+        calls = []
+        real = remix.distance
+
+        def spy(fa, fb, hardened=True):
+            calls.append(hardened)
+            return real(fa, fb, hardened)
+        remix.distance = spy
+        self.addCleanup(setattr, remix, "distance", real)
+        tmp = tempfile.mkdtemp(prefix="remix-test-", dir=os.environ.get("REMIX_TEST_TMP"))
+        self.addCleanup(shutil.rmtree, tmp, True)
+        A.save(os.path.join(tmp, "reference.png"))
+        pages = {"article": article((250, 246, 240), ORANGE, (40, 20, 10)), "table": table((10, 18, 14), GREEN, (215, 235, 225))}
+        put(os.path.join(tmp, "contract.json"), json.dumps({
+            "id": "t", "reference": {"ref": "t", "image": "reference.png"}, "subject": "test", "keep": [], "drop": [],
+            "directions": [{"id": k, "concept": "", "seat": {}} for k in pages]}))
+        for k, im in pages.items():
+            os.makedirs(os.path.join(tmp, "directions", k))
+            im.save(os.path.join(tmp, "directions", k, "shot-1360.png"))
+        quiet_check(tmp)
+        self.assertEqual(calls, [True, True, False])     # two against the reference, then the pair
+        self.assertTrue(numbers(tmp)["pairs"][0]["distinct"])
+
+
 class KnownLimits(unittest.TestCase):
     """A false accept that is still open (docs/remix.md, Limits). expectedFailure: a fix shows up as an unexpected success."""
 
