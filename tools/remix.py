@@ -42,6 +42,7 @@ CHROMA_MIN = 0.06    # OKLab chroma above which a pixel counts as coloured
 QUIET_EDGE = 0.06    # a grid cell whose mean edge strength is below this is quiet ground
 
 AW, AH = 192, 128    # analysis size; every image is stretched to it
+VIEWPORTS = {"1360": (1360, 900), "390": (390, 844)}   # check measures first viewports only, never full pages
 _LIN = [((v / 255) / 12.92) if v <= 10 else (((v / 255) + 0.055) / 1.055) ** 2.4 for v in range(256)]
 
 
@@ -385,6 +386,16 @@ def cmd_check(remix_dir, override=None, width="1360"):
         shot = os.path.join(ddir, "shot-%s.png" % width)
         if not os.path.isfile(shot):
             result[did] = {"status": "NOT RENDERED", "missing": os.path.relpath(shot, remix_dir)}
+            failed = True
+            continue
+        # The measure stretches every image to one frame, so a full-page or wider render hides a copy in a corner
+        # (a recoloured reference above the fold of a 3x-tall page scored NEW): only the viewport is measured.
+        with Image.open(shot) as im:
+            shot_size = im.size
+        want = VIEWPORTS.get(str(width))
+        if shot_size[0] != int(width) or (want and shot_size != want):
+            result[did] = {"status": "WRONG SIZE", "size": list(shot_size),
+                           "want": list(want) if want else [int(width), None]}
             failed = True
             continue
         fp = fps[did] = fingerprint(shot)

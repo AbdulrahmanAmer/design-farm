@@ -138,7 +138,10 @@ class Rules(unittest.TestCase):
 
 
 class Check(unittest.TestCase):
-    def run_check(self, pages):
+    PAGE_CSS = ".x{color:var(--ds-text-primary)}"
+    FACETS_CSS = "[data-palette=t]{--ds-text-primary:#000000;--ds-bg-app:#ffffff;}"
+
+    def run_check(self, pages, page_css=None, facets_css=None):
         tmp = tempfile.mkdtemp(prefix="remix-test-", dir=os.environ.get("REMIX_TEST_TMP"))
         self.addCleanup(shutil.rmtree, tmp, True)
         A.save(os.path.join(tmp, "reference.png"))
@@ -152,9 +155,55 @@ class Check(unittest.TestCase):
             d = os.path.join(tmp, "directions", k)
             os.makedirs(d)
             im.save(os.path.join(d, "shot-1360.png"))
-            put(os.path.join(d, "page.css"), ".x{color:var(--ds-text-primary)}")
-            put(os.path.join(d, "facets.css"), "[data-palette=t]{--ds-text-primary:#000000;--ds-bg-app:#ffffff;}")
+            put(os.path.join(d, "page.css"), page_css or self.PAGE_CSS)
+            put(os.path.join(d, "facets.css"), facets_css or self.FACETS_CSS)
         return quiet_check(tmp), numbers(tmp), tmp
+
+    NEW = staticmethod(lambda: bands((10, 18, 14), (40, 60, 50), GREEN, (215, 235, 225)))
+
+    def test_control_new_direction_exits_0(self):   # the control for the four gates below
+        code, n, _ = self.run_check({"bands": self.NEW()})
+        self.assertEqual(code, 0)
+
+    def test_failed_text_contrast_fails_the_gate(self):
+        code, n, _ = self.run_check({"bands": self.NEW()},
+                                    facets_css="[data-palette=t]{--ds-text-primary:#bbbbbb;--ds-bg-app:#ffffff;}")
+        self.assertEqual(code, 1)
+        self.assertEqual(n["directions"]["bands"]["status"], "FAIL")
+        self.assertIn("contrast FAIL", remix._labels("bands", n["directions"]["bands"])[2])   # what the sheet shows
+
+    def test_raw_colour_in_page_css_fails_the_gate(self):
+        code, n, _ = self.run_check({"bands": self.NEW()}, page_css=".x{color:#123456}")
+        self.assertEqual(code, 1)
+        self.assertEqual(n["directions"]["bands"]["role_lint"][0]["found"], "#123456")
+
+    def test_failed_measured_keep_fails_the_gate(self):
+        two_hues = self.NEW()
+        ImageDraw.Draw(two_hues).rectangle((60, 700, 900, 800), fill=ORANGE)
+        code, n, _ = self.run_check({"bands": two_hues})
+        self.assertEqual(code, 1)
+        keep = {k["id"]: k for k in n["directions"]["bands"]["keep"]}
+        self.assertFalse(keep["one-hue"]["ok"])
+
+    def test_full_page_render_is_refused(self):
+        # a recoloured reference above the fold of a tall page scores NEW once stretched; check must refuse the size
+        tall = Image.new("RGB", (1360, 2700), (250, 250, 250))
+        tall.paste(rail_and_cards((10, 18, 14), (22, 28, 25), GREEN, (215, 235, 225)), (0, 0))
+        code, n, _ = self.run_check({"tall": tall})
+        self.assertEqual(code, 1)
+        self.assertEqual(n["directions"]["tall"]["status"], "WRONG SIZE")
+
+    def test_sheet_writes_ours_and_keeps_the_reference_apart(self):
+        code, n, tmp = self.run_check({"bands": self.NEW()})
+        with contextlib.redirect_stdout(io.StringIO()):
+            remix.cmd_sheet(tmp)
+        self.assertTrue(os.path.isfile(os.path.join(tmp, "proof", "sheet.png")))
+        self.assertFalse(os.path.exists(os.path.join(tmp, "proof", "compare.local.png")))
+        with contextlib.redirect_stdout(io.StringIO()):
+            remix.cmd_sheet(tmp, os.path.join(tmp, "reference.png"))
+        with Image.open(os.path.join(tmp, "proof", "sheet.png")) as s, \
+                Image.open(os.path.join(tmp, "proof", "compare.local.png")) as c:
+            self.assertGreater(c.width, s.width)        # one more tile: the reference
 
     def test_new_direction_passes_and_waits_for_the_judge(self):
         code, n, tmp = self.run_check({"bands": bands((10, 18, 14), (40, 60, 50), GREEN, (215, 235, 225))})
@@ -190,6 +239,38 @@ class Check(unittest.TestCase):
         code, n, tmp = self.run_check({"bands": bands((10, 18, 14), (40, 60, 50), GREEN, (215, 235, 225))})
         os.remove(os.path.join(tmp, "directions", "bands", "shot-1360.png"))
         self.assertEqual(quiet_check(tmp), 1)
+
+
+class Init(unittest.TestCase):
+    def test_scaffolds_and_refuses_to_overwrite(self):
+        tmp = tempfile.mkdtemp(prefix="remix-init-", dir=os.environ.get("REMIX_TEST_TMP"))
+        self.addCleanup(shutil.rmtree, tmp, True)
+        old = remix.ROOT
+        remix.ROOT = tmp
+        self.addCleanup(setattr, remix, "ROOT", old)
+        A.save(os.path.join(tmp, "ref.png"))
+        with contextlib.redirect_stdout(io.StringIO()):
+            remix.cmd_init("009-x", "slug", os.path.join(tmp, "ref.png"))
+        cpath = os.path.join(tmp, "remix", "009-slug", "contract.json")
+        with open(cpath, encoding="utf-8") as f:
+            self.assertEqual(json.load(f)["id"], "009-slug")
+        put(cpath, "{\"mine\": 1}")
+        with self.assertRaises(SystemExit), contextlib.redirect_stdout(io.StringIO()):
+            remix.cmd_init("009-x", "slug", os.path.join(tmp, "ref.png"))
+        with open(cpath, encoding="utf-8") as f:
+            self.assertEqual(json.load(f), {"mine": 1})
+
+
+class KnownLimits(unittest.TestCase):
+    """A false accept found in review (docs/remix.md, Limits). expectedFailure: a fix shows up as an unexpected success."""
+
+    @unittest.expectedFailure
+    def test_recoloured_copy_shrunk_inside_a_border_is_not_new(self):
+        inner = rail_and_cards((12, 16, 14), (22, 28, 25), GREEN, (220, 230, 225)).resize((680, 450))
+        framed = Image.new("RGB", (1360, 900), (0, 0, 0))
+        framed.paste(inner, (340, 225))
+        d = verdict(A, framed)
+        self.assertNotEqual(d["verdict"], "NEW", d)
 
 
 if __name__ == "__main__":

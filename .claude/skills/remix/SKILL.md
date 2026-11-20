@@ -54,12 +54,16 @@ in each brief. A desktop first viewport (1360×900) and a real phone layout (390
 ## 4. Render and measure
 
 Render each `page.html` to `shot-1360.png` (1360×900, scale 1) and `shot-390.png` (390×844) with any headless
-browser, one at a time. Then:
+browser, one at a time. Viewport shots only, never full page: `check` refuses any other size (`WRONG SIZE`). Then:
 
 ```bash
-python -I tools/remix.py check remix/<id>            # exit 1 if any measured check fails
-python -I tools/remix.py sheet remix/<id> --reference refs/<ref>/reference.png
+python -I tools/remix.py check remix/<id> --reference <reference image>   # exit 1 if any measured check fails
+python -I tools/remix.py sheet remix/<id> --reference <reference image>
 ```
+
+`--reference` can be left out when the image sits at the contract's path in this checkout (it is gitignored, so a
+fresh clone or worktree needs the flag or `DESIGN_FARM_REFS=<farm>/refs`). Only the 1360 render is measured; the
+390 render is judged by eye.
 
 `check` writes `proof/numbers.json` and `proof/report.md`. A direction must be `NEW` against the reference
 (structure ≥ 0.60 **and** accent ≥ 0.12 with a hue gap ≥ 30°), distinct from every other direction by the same

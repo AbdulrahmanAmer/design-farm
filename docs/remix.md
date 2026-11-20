@@ -99,7 +99,7 @@ Thresholds: structure ≥ 0.60, accent ≥ 0.12 and hue gap ≥ 30°. Labelled p
 27 pairs: 0 false accepts (a copy or reskin passed as NEW; must be 0), 3 strict rejects (new work turned away), 0 skipped
 
 Reading it: every same-skeleton pair is at or below 0.53 on structure and every unrelated pair at or above
-0.64, so 0.60 sits in the gap. No copy or reskin passes as new, including the farm's own faithful rebuild of 001
+0.64, so 0.60 sits in the gap. No labelled copy or reskin passes as new (constructed attacks that do are under Limits), including the farm's own faithful rebuild of 001
 shot at another crop and zoom (structure 0.44, accent 0.03). The pixel-diff column is there to show why it was
 rejected: it cannot order these pairs. Three pairs of unrelated work are turned away
 because their accents are within 30° of each other (blue next to violet): that strictness is deliberate. A false
@@ -113,6 +113,17 @@ reject costs one more try; a false accept ships a copy.
 - Zoom and crop weaken the structure axis: the faithful rebuild at another crop scores 0.44, closer to the 0.60
   line than any other copy. A copy that is recoloured *and* heavily re-cropped could pass the pixels; the clean room
   and the judge are what stand against that.
+- Review attack of 2026-11-20 (27 transformations of reference 001): rotation, noise, blur, aspect change, mirror,
+  zoom up to 1.5 and recolour plus crop all stay COPY or RESKIN. Seven passed as `NEW`: the recoloured reference
+  shrunk inside a 25 % border (structure 0.764), its halves swapped left/right (0.659) or top/bottom (0.934),
+  inverted with halves swapped (0.662), placed above the fold of a page three times taller (0.808), beside a blank
+  half (0.811), or tiled 2×2 (0.809). The measure compares whole frames, so a copy moved, shrunk or cut into
+  rearranged blocks is not seen. `check` now refuses any render that is not exactly the 1360×900 (or 390×844)
+  viewport, which closes the tall, wide and tiled cases; the border and swapped-halves cases are open and rest on
+  the clean room and the judge (`tools/remix_test.py`, `KnownLimits`, holds one as an expected failure).
+- Only the 1360 render is measured. `check --width 390` runs the same test on the phone renders, but phone layouts
+  converge on one column: on 001-farm-home it calls ledger and observatory one direction (structure 0.356) although
+  both pass at 1360. The phone renders are judged by eye only.
 - The reference image is third-party work. It is read locally and never committed; `proof/compare.local.png`
   (the reference beside the directions) is gitignored for the same reason.
 - "Good" is still a judgement. The tool can reject a copy and a broken principle; it cannot certify beauty.
