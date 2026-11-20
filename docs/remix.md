@@ -130,6 +130,13 @@ reject costs one more try; a false accept ships a copy.
   holds the zoom case as an expected failure (`KnownLimits`), so a later fix shows up. The added comparisons also
   made the measure stricter for honest work: the first run's directions read 0.69 to 0.77 against the reference,
   where the whole-frame measure alone read 0.77 to 0.93.
+- The cost, measured in the second review (2026-11-20): 253 pairs of honest, unrelated work (one screen from each of
+  14 references, the three 001-farm-home directions, six drawn layouts: centred article, login card, landing,
+  table, kanban, split) scored under 0.60 in 44 pairs with the added comparisons against 24 with the whole frame
+  alone, and 32 more sit between 0.60 and 0.66. The content box is the main cause: a centred reading column and a
+  full-width table read 0.131 (0.642 before), because both crop to stacked rows. Against 001 itself the drawn
+  layouts stay at 0.729 or more; the risk is mostly in the direction-against-direction test, where two honest seats
+  with stacked rows can be called one direction.
 - Only the 1360 render is measured. `check --width 390` runs the same test on the phone renders, but phone layouts
   converge on one column: on 001-farm-home it calls ledger and observatory one direction (structure 0.356) although
   both pass at 1360. The phone renders are judged by eye only.
