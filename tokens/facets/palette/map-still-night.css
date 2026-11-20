@@ -1,0 +1,54 @@
+/* Palette · map-still-night — black ground, slabs as tints of white, white hairlines (ref 014); one teal turn on the wall (ref 004). */
+[data-palette="map-still-night"] {
+  color-scheme: dark;
+
+  --ds-bg-canvas: #000000;
+  --ds-bg-app: #000000;
+  --ds-bg-surface: #141414;
+  --ds-bg-sunken: #1f1f1f;
+  --ds-bg-hover: #1f1f1f;
+  --ds-bg-inverse: #f4f4f4;
+  --ds-bg-accent: #f4f4f4;
+  --ds-bg-accent-hover: #d5d5d5;
+  --ds-bg-accent-soft: #262626;
+  --ds-bg-accent-subtle: #1f1f1f;
+  --ds-bg-success: #8fd45a;
+  --ds-bg-success-soft: #242d1d;
+  --ds-bg-danger: #ff8f7a;
+  --ds-bg-danger-soft: #332421;
+  --ds-bg-warn-soft: #2f2c1c;
+
+  --ds-text-primary: #f4f4f4;
+  --ds-text-secondary: #d8d8d8;
+  --ds-text-muted: #bcbcbc;
+  --ds-text-inverse: #161616;
+  --ds-text-on-accent: #161616;
+  --ds-text-accent: #f4f4f4;
+  --ds-text-success: #8fd45a;
+  --ds-text-danger: #ff8f7a;
+  --ds-text-on-danger: #000000;
+  --ds-text-warn: #e2cf4e;
+
+  --ds-border-subtle: #262626;
+  --ds-border-default: #393939;
+  --ds-border-dashed: #8d8d8d;
+  --ds-border-focus: #f4f4f4;
+
+  --ds-status-online: #8fd45a;
+  --ds-status-new: #8fd45a;
+  --ds-status-attention: #e2cf4e;
+  --ds-chart-track: #1f1f1f;
+
+  --ds-bg-selected: var(--ds-bg-accent);
+  --ds-text-on-selected: var(--ds-text-on-accent);
+  --ds-bg-highlight: #e2cf4e;
+  --ds-text-on-highlight: #000000;
+  --ds-ink: #f4f4f4;
+  --ds-promo-cta-bg: #f4f4f4;
+  --ds-promo-cta-fg: #161616;
+
+  --ds-light: rgba(255, 255, 255, 0.14);
+  --ds-shade: rgba(0, 0, 0, 0.95);
+  --ds-glass: #141414;
+  --ds-wall: radial-gradient(1100px 760px at 100% -8%, #0e2b30, transparent 64%), radial-gradient(1200px 900px at -6% 104%, #000000, transparent 62%);
+}

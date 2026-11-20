@@ -1,0 +1,83 @@
+/* Outreach Engine Map: design tokens, language 2 ("Lens ledger").
+   Farm recipe "map-lens": palette map-lens / map-lens-night, depth glass-plate, shape node, type urbanist-geist, density compact.
+   Names that already exist in shell.html keep their names; names marked "new" are added.
+   Font link (the only external asset, replaces the IBM Plex link in shell.html):
+   https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap */
+:root{
+  /* ground: a lilac-grey canvas (ref 013) with a slow turn of colour and a hairline swirl on it (Nightshift canvas, router wall) */
+  --bg:#eceaf2; --wall-a:#f7e4d8; --wall-b:#d6dcfa; --wall-line:#ffffff;                 /* wall-* new */
+  /* plates: solid, for anything a person reads for long (tables, code, dialogs) */
+  --surface:#ffffff; --surface-2:#f1f0f7;
+  /* panes: glass, paint only, never backdrop-filter. pane = body, pane-bar = sticky bars (near opaque: text scrolls under them) */
+  --pane:rgba(255,255,255,.80); --pane-bar:rgba(255,255,255,.96);                        /* new */
+  --pane-hi:rgba(255,255,255,.95); --pane-edge:rgba(21,21,59,.09);                       /* new: lit top line, hairline rim */
+  --shade-a:rgba(21,21,59,.05); --shade-b:rgba(40,36,110,.13); --shade-c:rgba(40,36,110,.24); /* new: shadow colours, Nightshift lifted */
+  --canvas:rgba(255,255,255,.46);                                                         /* the ground a diagram is drawn on: a pane, the wall shows through */
+  --node:#ffffff; --node-edge:#cfcedb; --node-shade:rgba(21,21,59,.10); --lane:rgba(21,21,59,.045); /* new: diagram node card, its rim, the shade pooled under it, a group lane */
+  --ink:#15153b; --muted:#545470;
+  --line-soft:#e7e6ef; --line:#d6d4e2; --line-strong:#7f7d9c;
+  --wire:#4b5c6b;                                                                         /* every diagram line: the slate of ref 015 */
+  --focus:#15153b; --on-mark:#ffffff;
+  --bead:#15153b; --on-bead:#ffffff;                                                      /* new: the selected thing is one solid bead (router Lens) */
+  --rail:#2b2e63; --rail-2:#181c40; --on-rail:#ffffff; --on-rail-muted:#c9cbe8; --rail-tile:#ffffff; --on-rail-tile:#15153b; /* new: the wave rail (Nightshift) */
+  --bus:#4b5c6b; --on-bus:#ffffff;                                                        /* new: the kernel slab every engine stands on (ref 015 system bus) */
+  --code-bg:#14142e; --code-ink:#e8e8f6; --code-muted:#a9a9c6;                            /* new: code sits on a night plate in both themes */
+  /* identity: the five engines. Meaning is fixed. */
+  --e0:#4b5c6b; --e1:#0a7d72; --e2:#3d4fe0; --e3:#b45309; --e4:#b02a86;
+  /* state: never an engine hue */
+  --ok:#2f7016; --warn:#7a6400; --gap:#c02a1c;
+  /* type: Urbanist for display and figures (Nightshift), Geist for reading (ref 013), Geist Mono for names the code uses */
+  --display:"Urbanist","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
+  --body:"Geist","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;
+  --mono:"Geist Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --fs-1:11px; --fs-2:12px; --fs-3:13px; --fs-4:14px; --fs-5:16px; --fs-6:20px; --fs-7:26px; --fs-8:40px;
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px; --sp-7:48px;
+  /* shape: 6 chips and tiles, 8 controls and nodes, 12 cards (ref 013 measured 10 on a 74px card), 20 section panes (Nightshift), pill for controls (router capsule) */
+  --r-0:0; --r-1:6px; --r-2:8px; --r-3:12px; --r-4:20px; --r-pill:999px;                  /* r-4, r-pill new */
+  --sw-hair:1px; --sw:1.75px; --sw-mark:3px;
+  --measure:68ch; --measure-cell:56ch;
+  --navh:64px; --railw:150px;                                                             /* railw new */
+  /* depth, composed from the colour tokens above (new) */
+  --rim:inset 0 1px 0 var(--pane-hi),inset 0 0 0 1px var(--pane-edge);
+  --shadow-1:0 1px 2px var(--shade-a),0 6px 16px -6px var(--shade-b);
+  --shadow-2:0 2px 4px var(--shade-a),0 14px 30px -12px var(--shade-b);
+  --shadow-3:0 4px 8px var(--shade-a),0 24px 48px -14px var(--shade-c);
+  --wall:radial-gradient(1100px 760px at 100% -8%,var(--wall-a),transparent 64%),radial-gradient(1200px 900px at -6% 104%,var(--wall-b),transparent 62%);
+  --swirl:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 1080' preserveAspectRatio='xMidYMid slice' fill='none' stroke='%23000' stroke-width='1.5'%3E%3Cg%3E%3Ccircle cx='1250' cy='-70' r='210'/%3E%3Ccircle cx='1250' cy='-70' r='292'/%3E%3Ccircle cx='1250' cy='-70' r='392'/%3E%3Ccircle cx='1250' cy='-70' r='512'/%3E%3Ccircle cx='1250' cy='-70' r='654'/%3E%3Ccircle cx='1250' cy='-70' r='820'/%3E%3C/g%3E%3Cg%3E%3Cpath d='M-40 772C250 668 520 868 800 772S1240 640 1480 742'/%3E%3Cpath d='M-40 800C250 702 520 892 800 800S1240 676 1480 772'/%3E%3Cpath d='M-40 836C250 746 520 924 800 836S1240 722 1480 810'/%3E%3Cpath d='M-40 882C250 802 520 964 800 882S1240 780 1480 858'/%3E%3Cpath d='M-40 940C250 872 520 1014 800 940S1240 852 1480 918'/%3E%3C/g%3E%3C/svg%3E");
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0b0b1c; --wall-a:#251c4e; --wall-b:#0b2d3a; --wall-line:rgba(255,255,255,.07);
+  --surface:#1b1b36; --surface-2:#242447;
+  --pane:rgba(27,27,54,.82); --pane-bar:rgba(24,24,48,.97);
+  --pane-hi:rgba(255,255,255,.14); --pane-edge:rgba(255,255,255,.08);
+  --shade-a:rgba(0,0,0,.30); --shade-b:rgba(0,0,0,.45); --shade-c:rgba(0,0,0,.66);
+  --canvas:rgba(8,8,22,.50);
+  --node:rgba(255,255,255,.09); --node-edge:rgba(255,255,255,.52); --node-shade:rgba(0,0,0,.42); --lane:rgba(255,255,255,.05);
+  --ink:#ececf8; --muted:#a8a8c4;
+  --line-soft:#2b2b4f; --line:#3a3a63; --line-strong:#8482ab;
+  --wire:#dcdcec;
+  --focus:#ececf8; --on-mark:#0b0b1c;
+  --bead:#c8c0ff; --on-bead:#15153b;
+  --rail:#34316e; --rail-2:#1f1a3d; --on-rail:#ffffff; --on-rail-muted:#c4c2e6; --rail-tile:#f3f3fb; --on-rail-tile:#15153b;
+  --bus:#3b3b63; --on-bus:#ececf8;
+  --code-bg:#0e0e22; --code-ink:#e8e8f6; --code-muted:#a9a9c6;
+  --e0:#a9b8c8; --e1:#3fcfbd; --e2:#97a4ff; --e3:#f2a54a; --e4:#f07fc6;
+  --ok:#8fd45a; --warn:#e2cf4e; --gap:#ff8f7a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0b0b1c; --wall-a:#251c4e; --wall-b:#0b2d3a; --wall-line:rgba(255,255,255,.07);
+  --surface:#1b1b36; --surface-2:#242447;
+  --pane:rgba(27,27,54,.82); --pane-bar:rgba(24,24,48,.97);
+  --pane-hi:rgba(255,255,255,.14); --pane-edge:rgba(255,255,255,.08);
+  --shade-a:rgba(0,0,0,.30); --shade-b:rgba(0,0,0,.45); --shade-c:rgba(0,0,0,.66);
+  --canvas:rgba(8,8,22,.50);
+  --node:rgba(255,255,255,.09); --node-edge:rgba(255,255,255,.52); --node-shade:rgba(0,0,0,.42); --lane:rgba(255,255,255,.05);
+  --ink:#ececf8; --muted:#a8a8c4;
+  --line-soft:#2b2b4f; --line:#3a3a63; --line-strong:#8482ab;
+  --wire:#dcdcec;
+  --focus:#ececf8; --on-mark:#0b0b1c;
+  --bead:#c8c0ff; --on-bead:#15153b;
+  --rail:#34316e; --rail-2:#1f1a3d; --on-rail:#ffffff; --on-rail-muted:#c4c2e6; --rail-tile:#f3f3fb; --on-rail-tile:#15153b;
+  --bus:#3b3b63; --on-bus:#ececf8;
+  --code-bg:#0e0e22; --code-ink:#e8e8f6; --code-muted:#a9a9c6;
+  --e0:#a9b8c8; --e1:#3fcfbd; --e2:#97a4ff; --e3:#f2a54a; --e4:#f07fc6;
+  --ok:#8fd45a; --warn:#e2cf4e; --gap:#ff8f7a; color-scheme:dark}

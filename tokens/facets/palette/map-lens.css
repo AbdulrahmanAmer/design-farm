@@ -1,0 +1,56 @@
+/* Palette · map-lens — blended for the Outreach Engine Map, language 2 (kit kits/map-lens), light.
+   Lilac-grey canvas of ref 013, navy ink of refs 001/016 (Nightshift), slate wire of ref 015. No accent hue: the selected thing is
+   an ink bead (ref 003), so colour stays free for identity and state. */
+[data-palette="map-lens"] {
+  color-scheme: light;
+
+  --ds-bg-canvas: #eceaf2;
+  --ds-bg-app: #eceaf2;
+  --ds-bg-surface: #ffffff;
+  --ds-bg-sunken: #f1f0f7;
+  --ds-bg-hover: #f1f0f7;
+  --ds-bg-inverse: #15153b;
+  --ds-bg-accent: #15153b;
+  --ds-bg-accent-hover: #363656;
+  --ds-bg-accent-soft: #e7e6ef;
+  --ds-bg-accent-subtle: #f1f0f7;
+  --ds-bg-success: #2f7016;
+  --ds-bg-success-soft: #e4ece1;
+  --ds-bg-danger: #c02a1c;
+  --ds-bg-danger-soft: #f7e3e1;
+  --ds-bg-warn-soft: #eeebde;
+
+  --ds-text-primary: #15153b;
+  --ds-text-secondary: #353556;
+  --ds-text-muted: #545470;
+  --ds-text-inverse: #ffffff;
+  --ds-text-on-accent: #ffffff;
+  --ds-text-accent: #15153b;
+  --ds-text-success: #2f7016;
+  --ds-text-danger: #c02a1c;
+  --ds-text-on-danger: #ffffff;
+  --ds-text-warn: #7a6400;
+
+  --ds-border-subtle: #e7e6ef;
+  --ds-border-default: #d6d4e2;
+  --ds-border-dashed: #7f7d9c;
+  --ds-border-focus: #15153b;
+
+  --ds-status-online: #2f7016;
+  --ds-status-new: #2f7016;
+  --ds-status-attention: #7a6400;
+  --ds-chart-track: #f1f0f7;
+
+  --ds-bg-selected: var(--ds-bg-accent);
+  --ds-text-on-selected: var(--ds-text-on-accent);
+  --ds-bg-highlight: #7a6400;
+  --ds-text-on-highlight: #ffffff;
+  --ds-ink: #15153b;
+  --ds-promo-cta-bg: #15153b;
+  --ds-promo-cta-fg: #ffffff;
+
+  --ds-light: rgba(255, 255, 255, 0.95);
+  --ds-shade: rgba(40, 36, 110, 0.55);
+  --ds-glass: #ffffff;
+  --ds-wall: radial-gradient(1100px 760px at 100% -8%, #f7e4d8, transparent 64%), radial-gradient(1200px 900px at -6% 104%, #d6dcfa, transparent 62%);
+}

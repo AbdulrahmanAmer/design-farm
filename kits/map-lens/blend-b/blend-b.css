@@ -1,0 +1,20 @@
+/* Blend B overrides: what a token cannot say */
+/* the rail is a still hairline column, no wave */
+@media (min-width:1280px) and (min-height:700px){
+  nav{justify-content:flex-start;padding-top:64px;background:var(--pane-bar);box-shadow:inset -1px 0 0 var(--pane-edge)}
+  .navlinks{background:none}
+  .navlinks::before,.navlinks::after{display:none}
+  .navlinks a,.navlinks a:first-child,.navlinks a:last-child{margin:0 8px;border-radius:var(--r-2)}
+  nav .navlinks a[aria-current="page"]{box-shadow:none}
+}
+h1,h2,h3{letter-spacing:0}
+/* a card is a tinted block with a saturated outline (ref 015), not a capped pane */
+.strip a,.gcard,.ready>a,.gates>a,.gapgrid a{background:color-mix(in srgb,var(--c,var(--muted)) 8%,var(--surface));box-shadow:inset 0 0 0 1.5px var(--c,var(--line-strong))}
+.strip a:hover,.gcard:hover{box-shadow:inset 0 0 0 2.5px var(--c,var(--line-strong))}
+.strip a{padding-top:14px}.gcard{padding-top:14px}
+.tiles b,.ready .sc,.gates .gv,.gapgrid b{font-weight:500}
+.sq-head,.sm-box,.ar-box,svg .box,.iso-top{stroke-width:1.5}
+.sq-arrow,.sm-bus,.sm-wire,.ar-edge,svg .w,svg .ah,.sq-ah,.sm-ah,.ar-ah{stroke-width:2}
+.dg-port{display:none}
+.iso-bus .iso-top{fill:var(--bus)}
+.iso-bus text{fill:var(--on-bus)}

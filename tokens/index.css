@@ -11,6 +11,12 @@
 @import "./facets/palette/porcelain.css";
 @import "./facets/palette/ember-quiet.css";
 @import "./facets/palette/celadon.css";
+@import "./facets/palette/schematic.css";
+@import "./facets/palette/schematic-night.css";
+@import "./facets/palette/map-lens.css";
+@import "./facets/palette/map-lens-night.css";
+@import "./facets/palette/map-still.css";
+@import "./facets/palette/map-still-night.css";
 @import "./facets/depth/lifted.css";
 @import "./facets/depth/neumorphic.css";
 @import "./facets/depth/flat.css";
@@ -23,4 +29,7 @@
 @import "./facets/type/urbanist.css";
 @import "./facets/type/manrope.css";
 @import "./facets/type/system.css";
+@import "./facets/type/plex.css";
+@import "./facets/type/urbanist-geist.css";
+@import "./facets/type/barlow.css";
 @import "./facets/density/density.css";

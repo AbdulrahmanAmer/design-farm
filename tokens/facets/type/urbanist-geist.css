@@ -1,0 +1,8 @@
+/* Type · urbanist-geist — refs/016 (Nightshift sets Urbanist with Geist behind it) and refs/013 (a Geist-like grotesk).
+   Urbanist for headings and large figures, Geist for reading at 13px in dense tables, Geist Mono for names the code uses.
+   Google Fonts: Urbanist 500/600/700, Geist 400/500/600, Geist Mono 400/500/600. */
+[data-type="urbanist-geist"] {
+  --ds-font-sans: "Geist", "Segoe UI Variable Text", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --ds-font-display: "Urbanist", "Segoe UI Variable Display", var(--ds-font-sans);
+  --ds-font-mono: "Geist Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}

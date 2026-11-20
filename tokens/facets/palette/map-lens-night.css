@@ -1,0 +1,55 @@
+/* Palette · map-lens-night — the night of ref 016 (Nightshift: canvas #0b0b1c, surface #1b1b36), the pale bead of ref 003
+   (Nocturne, measured #c8c0ff), diagram lines as white hairlines (ref 014). */
+[data-palette="map-lens-night"] {
+  color-scheme: dark;
+
+  --ds-bg-canvas: #0b0b1c;
+  --ds-bg-app: #0b0b1c;
+  --ds-bg-surface: #1b1b36;
+  --ds-bg-sunken: #242447;
+  --ds-bg-hover: #242447;
+  --ds-bg-inverse: #c8c0ff;
+  --ds-bg-accent: #c8c0ff;
+  --ds-bg-accent-hover: #b0a9e3;
+  --ds-bg-accent-soft: #2b2b4f;
+  --ds-bg-accent-subtle: #242447;
+  --ds-bg-success: #8fd45a;
+  --ds-bg-success-soft: #2a333b;
+  --ds-bg-danger: #ff8f7a;
+  --ds-bg-danger-soft: #392a3f;
+  --ds-bg-warn-soft: #353239;
+
+  --ds-text-primary: #ececf8;
+  --ds-text-secondary: #cacade;
+  --ds-text-muted: #a8a8c4;
+  --ds-text-inverse: #15153b;
+  --ds-text-on-accent: #15153b;
+  --ds-text-accent: #ececf8;
+  --ds-text-success: #8fd45a;
+  --ds-text-danger: #ff8f7a;
+  --ds-text-on-danger: #0b0b1c;
+  --ds-text-warn: #e2cf4e;
+
+  --ds-border-subtle: #2b2b4f;
+  --ds-border-default: #3a3a63;
+  --ds-border-dashed: #8482ab;
+  --ds-border-focus: #ececf8;
+
+  --ds-status-online: #8fd45a;
+  --ds-status-new: #8fd45a;
+  --ds-status-attention: #e2cf4e;
+  --ds-chart-track: #242447;
+
+  --ds-bg-selected: var(--ds-bg-accent);
+  --ds-text-on-selected: var(--ds-text-on-accent);
+  --ds-bg-highlight: #e2cf4e;
+  --ds-text-on-highlight: #0b0b1c;
+  --ds-ink: #ececf8;
+  --ds-promo-cta-bg: #c8c0ff;
+  --ds-promo-cta-fg: #15153b;
+
+  --ds-light: rgba(255, 255, 255, 0.14);
+  --ds-shade: rgba(0, 0, 0, 0.95);
+  --ds-glass: #1b1b36;
+  --ds-wall: radial-gradient(1100px 760px at 100% -8%, #251c4e, transparent 64%), radial-gradient(1200px 900px at -6% 104%, #0b2d3a, transparent 62%);
+}

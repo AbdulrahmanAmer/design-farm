@@ -1,0 +1,55 @@
+/* Palette · schematic — blended from refs 006 to 012 for dense technical references and diagrams (light).
+   Warm-neutral paper (006), two grey steps and no accent hue (008): selection and focus are ink, so that
+   colour is free to mean identity (a product's own series colours) and state. */
+[data-palette="schematic"] {
+  color-scheme: light;
+
+  --ds-bg-canvas: #f4f4f1;
+  --ds-bg-app: #f4f4f1;
+  --ds-bg-surface: #fdfdfb;
+  --ds-bg-sunken: #eceee9;
+  --ds-bg-hover: #eceee9;
+  --ds-bg-inverse: #17201c;
+  --ds-bg-accent: #17201c;
+  --ds-bg-accent-hover: #2a3530;
+  --ds-bg-accent-soft: #e2e5e0;
+  --ds-bg-accent-subtle: #eceee9;
+  --ds-bg-success: #2a7a2e;
+  --ds-bg-success-soft: #e3eee2;
+  --ds-bg-danger: #b0321f;
+  --ds-bg-danger-soft: #f4e5e1;
+  --ds-bg-warn-soft: #eeebdd;
+
+  --ds-text-primary: #17201c;
+  --ds-text-secondary: #3b4741;
+  --ds-text-muted: #55605a;
+  --ds-text-inverse: #fdfdfb;
+  --ds-text-on-accent: #fdfdfb;
+  --ds-text-accent: #17201c;
+  --ds-text-success: #2a7a2e;
+  --ds-text-danger: #b0321f;
+  --ds-text-on-danger: #fdfdfb;
+  --ds-text-warn: #7d6a00;
+
+  --ds-border-subtle: #e2e5e0;
+  --ds-border-default: #cbd0ca;
+  --ds-border-dashed: #78827c;
+  --ds-border-focus: #17201c;
+
+  --ds-status-online: #2a7a2e;
+  --ds-status-new: #2a7a2e;
+  --ds-status-attention: #7d6a00;
+  --ds-chart-track: #eceee9;
+
+  --ds-bg-selected: var(--ds-bg-accent);
+  --ds-text-on-selected: var(--ds-text-on-accent);
+  --ds-bg-highlight: #7d6a00;
+  --ds-text-on-highlight: #fdfdfb;
+  --ds-ink: #17201c;
+  --ds-promo-cta-bg: #17201c;
+  --ds-promo-cta-fg: #fdfdfb;
+
+  --ds-light: rgba(255, 255, 255, 0.95);
+  --ds-shade: rgba(23, 32, 28, 0.45);
+  --ds-glass: #fdfdfb;
+}

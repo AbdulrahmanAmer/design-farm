@@ -60,6 +60,9 @@
   --ds-focus-ring: 0 0 0 3px color-mix(in srgb, var(--ds-bg-accent) 35%, transparent);
   --ds-bg-accent-soft-hover: color-mix(in srgb, var(--ds-bg-accent-soft), var(--ds-bg-accent) 14%);
 
+  /* ---- Mono face: the value when a type facet says nothing ---------------- */
+  --ds-font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+
   /* ---- Optional palette roles: the value when a palette says nothing ------ */
   /* Wall: background-image layers painted over --ds-bg-canvas (gradients only, no images).
      Palettes that have one set it so that primary and secondary text hold 4.5:1 on it. */

@@ -1,0 +1,47 @@
+/* Outreach Engine Map: design tokens.
+   Farm recipe "schematic" (kit kits/schematic-reference): palette schematic / schematic-night, depth flat, shape crisp, type plex, density compact.
+   Names that already exist in shell.html keep their names. New names are marked "new".
+   Font link (the only external asset):
+   https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap */
+:root{
+  /* surfaces and ink */
+  --bg:#f1f1ee; --surface:#fdfdfb; --surface-2:#e8eae5;            /* surface-2 new: bands, code, tracks, hover */
+  --canvas:var(--bg);                                              /* new: the ground a diagram is drawn on; nodes are --surface cards on it */
+  --ink:#17201c; --muted:#55605a;
+  --line-soft:#e2e5e0; --line:#cbd0ca; --line-strong:#78827c;      /* line-strong new: outlines that carry meaning, 3:1 or more */
+  --wire:#3b4741;                                                  /* new: every diagram line and arrowhead */
+  --focus:var(--ink); --on-mark:var(--surface);                    /* new: focus ring; text on a filled mark */
+  /* identity: the five engines. Meaning is fixed, values are the map's own (E3 one step darker for AA on --bg). */
+  --e0:#4d5b6a; --e1:#0b7a6e; --e2:#2f55c4; --e3:#96590a; --e4:#9a3577;
+  /* state: never an engine hue. ok moved off teal, warn moved off amber. */
+  --ok:#2a7a2e; --warn:#7d6a00; --gap:#b0321f;
+  /* type: IBM Plex, three cuts */
+  --display:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  /* type scale (new): the farm's eight steps, no half sizes */
+  --fs-1:11px; --fs-2:12px; --fs-3:13px; --fs-4:14px; --fs-5:16px; --fs-6:20px; --fs-7:26px; --fs-8:40px;
+  /* spacing (new): 4px grid, compact */
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px; --sp-7:48px;
+  /* shape (new): the crisp steps of the farm. 2 chips and marks, 4 controls and small nodes, 6 cards, nodes and frames */
+  --r-0:0; --r-1:2px; --r-2:4px; --r-3:6px;
+  /* line weights (new) */
+  --sw-hair:1px; --sw:1.5px; --sw-mark:3px;
+  /* reading (new) */
+  --measure:68ch; --measure-cell:56ch;
+  --navh:44px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111513; --surface:#191e1b; --surface-2:#212724;
+  --ink:#e6ebe7; --muted:#9ca8a1;
+  --line-soft:#272e2a; --line:#38423c; --line-strong:#74807a;
+  --wire:#bfc9c3;
+  --e0:#9fb0c2; --e1:#45c4b3; --e2:#8aa6ff; --e3:#e0a548; --e4:#e287c0;
+  --ok:#6fcf73; --warn:#d6cb55; --gap:#f08a78; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111513; --surface:#191e1b; --surface-2:#212724;
+  --ink:#e6ebe7; --muted:#9ca8a1;
+  --line-soft:#272e2a; --line:#38423c; --line-strong:#74807a;
+  --wire:#bfc9c3;
+  --e0:#9fb0c2; --e1:#45c4b3; --e2:#8aa6ff; --e3:#e0a548; --e4:#e287c0;
+  --ok:#6fcf73; --warn:#d6cb55; --gap:#f08a78; color-scheme:dark}

@@ -1,0 +1,53 @@
+/* Palette · schematic-night — the dark twin of schematic. Same rule: no accent hue, ink selects. */
+[data-palette="schematic-night"] {
+  color-scheme: dark;
+
+  --ds-bg-canvas: #111513;
+  --ds-bg-app: #111513;
+  --ds-bg-surface: #191e1b;
+  --ds-bg-sunken: #212724;
+  --ds-bg-hover: #212724;
+  --ds-bg-inverse: #e6ebe7;
+  --ds-bg-accent: #e6ebe7;
+  --ds-bg-accent-hover: #ffffff;
+  --ds-bg-accent-soft: #272e2a;
+  --ds-bg-accent-subtle: #212724;
+  --ds-bg-success: #6fcf73;
+  --ds-bg-success-soft: #1f3324;
+  --ds-bg-danger: #f08a78;
+  --ds-bg-danger-soft: #3a2420;
+  --ds-bg-warn-soft: #302f1e;
+
+  --ds-text-primary: #e6ebe7;
+  --ds-text-secondary: #bfc9c3;
+  --ds-text-muted: #9ca8a1;
+  --ds-text-inverse: #111513;
+  --ds-text-on-accent: #111513;
+  --ds-text-accent: #e6ebe7;
+  --ds-text-success: #6fcf73;
+  --ds-text-danger: #f08a78;
+  --ds-text-on-danger: #111513;
+  --ds-text-warn: #d6cb55;
+
+  --ds-border-subtle: #272e2a;
+  --ds-border-default: #38423c;
+  --ds-border-dashed: #74807a;
+  --ds-border-focus: #e6ebe7;
+
+  --ds-status-online: #6fcf73;
+  --ds-status-new: #6fcf73;
+  --ds-status-attention: #d6cb55;
+  --ds-chart-track: #212724;
+
+  --ds-bg-selected: var(--ds-bg-accent);
+  --ds-text-on-selected: var(--ds-text-on-accent);
+  --ds-bg-highlight: #d6cb55;
+  --ds-text-on-highlight: #111513;
+  --ds-ink: #111513;
+  --ds-promo-cta-bg: #e6ebe7;
+  --ds-promo-cta-fg: #111513;
+
+  --ds-light: rgba(255, 255, 255, 0.06);
+  --ds-shade: rgba(0, 0, 0, 0.95);
+  --ds-glass: #191e1b;
+}

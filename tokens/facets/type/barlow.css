@@ -1,0 +1,7 @@
+/* Type · barlow — refs/015 (Whimsical sets its diagram titles in a DIN-like face). Barlow Semi Condensed for headings,
+   Barlow for reading, JetBrains Mono for code. Google Fonts: Barlow Semi Condensed 500/600, Barlow 400/500/600, JetBrains Mono 400/500/600. */
+[data-type="barlow"] {
+  --ds-font-sans: "Barlow", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --ds-font-display: "Barlow Semi Condensed", "Bahnschrift", "Arial Narrow", var(--ds-font-sans);
+  --ds-font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}

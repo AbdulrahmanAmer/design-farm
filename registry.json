@@ -30,58 +30,390 @@
       "origin": "Original concept by Claude Fable 5.2 for the owner's router app (D:\\dg8045-cli/docs/ui/concepts/B-quiet). Own work.",
       "harvested": "2026-11-11",
       "state": "split into facets and variants; shares playground page #router with 003; browser check pending"
+    },
+    {
+      "id": "005-engine-map-baseline",
+      "title": "Outreach Engine Map as built (baseline, not a reference)",
+      "file": "refs/005-engine-map-baseline/reference-overview.png",
+      "origin": "Own work. The page the schematic recipe was made for; kept to compare before and after.",
+      "harvested": "2026-11-20",
+      "role": "baseline"
+    },
+    {
+      "id": "006-system-map",
+      "title": "Cold Email Platform system map (older sibling)",
+      "file": "refs/006-system-map/reference.png",
+      "origin": "Own work. docs/system-map/index.html of the outreach project.",
+      "harvested": "2026-11-20"
+    },
+    {
+      "id": "007-nightshift-system-diagram",
+      "title": "Nightshift system map",
+      "file": "refs/007-nightshift-system-diagram/reference.png",
+      "origin": "Own work. D:NightShiftmaindocsdesignsystem-diagram.html, already on farm tokens through tools/export-css.mjs.",
+      "harvested": "2026-11-20"
+    },
+    {
+      "id": "008-carbon-status",
+      "title": "IBM Carbon: status indicator pattern",
+      "file": "refs/008-carbon-status/reference.png",
+      "origin": "https://carbondesignsystem.com/patterns/status-indicator-pattern/ (IBM). Public page, shot headless on 2026-11-20; image kept locally (gitignored), not redistributed.",
+      "harvested": "2026-11-20"
+    },
+    {
+      "id": "009-d2-sequence",
+      "title": "D2: sequence diagrams",
+      "file": "refs/009-d2-sequence/reference.png",
+      "origin": "https://d2lang.com/tour/sequence-diagrams/ (Terrastruct). Public page, shot headless on 2026-11-20; image kept locally (gitignored), not redistributed.",
+      "harvested": "2026-11-20"
+    },
+    {
+      "id": "010-c4-container",
+      "title": "C4 model: container diagram and its key",
+      "file": "refs/010-c4-container/reference.png",
+      "origin": "https://c4model.com/diagrams/container (Simon Brown, CC BY 4.0). Public page, shot headless on 2026-11-20; image kept locally (gitignored), not redistributed.",
+      "harvested": "2026-11-20"
+    },
+    {
+      "id": "012-stripe-api-reference",
+      "title": "Stripe API reference: the Charge object",
+      "file": "refs/012-stripe-api-reference/reference.png",
+      "origin": "https://docs.stripe.com/api/charges/object (Stripe). Public page, shot headless on 2026-11-20; image kept locally (gitignored), not redistributed.",
+      "harvested": "2026-11-20"
+    },
+    {
+      "id": "013-workflow-node-cards",
+      "title": "Workflow node cards",
+      "file": "refs/013-workflow-node-cards/reference.webp",
+      "origin": "Dribbble-style shot supplied by the owner; author not recorded. Image kept locally (gitignored), not redistributed.",
+      "harvested": "2026-11-20"
+    },
+    {
+      "id": "014-isometric-workflow",
+      "title": "Isometric workflow diagram, dark, animated",
+      "file": "refs/014-isometric-workflow/reference.gif",
+      "origin": "Animated shot supplied by the owner; author not recorded. Image kept locally (gitignored), not redistributed.",
+      "harvested": "2026-11-20"
+    },
+    {
+      "id": "015-whimsical-architecture-templates",
+      "title": "Whimsical architecture diagram templates",
+      "file": "refs/015-whimsical-architecture-templates/page.png",
+      "origin": "https://whimsical.com/templates/architecture-diagram (Whimsical), link supplied by the owner. Images kept locally (gitignored), not redistributed.",
+      "harvested": "2026-11-20"
+    },
+    {
+      "id": "016-nightshift-app",
+      "title": "Nightshift app screens (the owner's approved app look)",
+      "file": "refs/016-nightshift-app/queue-dark.png",
+      "origin": "Own work: D:\\NightShift (ns_dashboard/ui styles.css, shell/SideTab.tsx, PageBackdrop.tsx) and its page screenshots. Images kept locally (gitignored).",
+      "harvested": "2026-11-20"
     }
   ],
   "facets": {
     "palette": [
-      { "id": "violet", "ref": "001-planify-dashboard" },
-      { "id": "violet-night", "ref": "001-planify-dashboard", "derived": true },
-      { "id": "cobalt-signal", "ref": "002-soft-widgets" },
-      { "id": "nocturne", "ref": "003-lens-glass" },
-      { "id": "daybreak", "ref": "003-lens-glass" },
-      { "id": "tide", "ref": "003-lens-glass" },
-      { "id": "ember", "ref": "003-lens-glass" },
-      { "id": "ink", "ref": "004-quiet-glass" },
-      { "id": "porcelain", "ref": "004-quiet-glass" },
-      { "id": "ember-quiet", "ref": "004-quiet-glass" },
-      { "id": "celadon", "ref": "004-quiet-glass" }
+      {
+        "id": "violet",
+        "ref": "001-planify-dashboard"
+      },
+      {
+        "id": "violet-night",
+        "ref": "001-planify-dashboard",
+        "derived": true
+      },
+      {
+        "id": "cobalt-signal",
+        "ref": "002-soft-widgets"
+      },
+      {
+        "id": "nocturne",
+        "ref": "003-lens-glass"
+      },
+      {
+        "id": "daybreak",
+        "ref": "003-lens-glass"
+      },
+      {
+        "id": "tide",
+        "ref": "003-lens-glass"
+      },
+      {
+        "id": "ember",
+        "ref": "003-lens-glass"
+      },
+      {
+        "id": "ink",
+        "ref": "004-quiet-glass"
+      },
+      {
+        "id": "porcelain",
+        "ref": "004-quiet-glass"
+      },
+      {
+        "id": "ember-quiet",
+        "ref": "004-quiet-glass"
+      },
+      {
+        "id": "celadon",
+        "ref": "004-quiet-glass"
+      },
+      {
+        "id": "schematic",
+        "ref": "006-system-map",
+        "blend": [
+          "006-system-map",
+          "008-carbon-status",
+          "013-workflow-node-cards"
+        ]
+      },
+      {
+        "id": "schematic-night",
+        "ref": "006-system-map",
+        "derived": true
+      },
+      {
+        "id": "map-lens",
+        "ref": "013-workflow-node-cards",
+        "blend": [
+          "013-workflow-node-cards",
+          "016-nightshift-app",
+          "015-whimsical-architecture-templates",
+          "003-lens-glass"
+        ]
+      },
+      {
+        "id": "map-lens-night",
+        "ref": "016-nightshift-app",
+        "blend": [
+          "016-nightshift-app",
+          "003-lens-glass",
+          "014-isometric-workflow"
+        ]
+      },
+      {
+        "id": "map-still",
+        "ref": "008-carbon-status",
+        "blend": [
+          "008-carbon-status",
+          "009-d2-sequence",
+          "004-quiet-glass"
+        ]
+      },
+      {
+        "id": "map-still-night",
+        "ref": "014-isometric-workflow",
+        "blend": [
+          "014-isometric-workflow",
+          "004-quiet-glass"
+        ]
+      }
     ],
     "depth": [
-      { "id": "lifted", "ref": "001-planify-dashboard" },
-      { "id": "neumorphic", "ref": "002-soft-widgets" },
-      { "id": "flat", "derived": true },
-      { "id": "glass", "ref": "003-lens-glass" },
-      { "id": "glass-still", "ref": "004-quiet-glass" }
+      {
+        "id": "lifted",
+        "ref": "001-planify-dashboard"
+      },
+      {
+        "id": "neumorphic",
+        "ref": "002-soft-widgets"
+      },
+      {
+        "id": "flat",
+        "derived": true
+      },
+      {
+        "id": "glass",
+        "ref": "003-lens-glass"
+      },
+      {
+        "id": "glass-still",
+        "ref": "004-quiet-glass"
+      }
     ],
     "shape": [
-      { "id": "rounded", "ref": "001-planify-dashboard" },
-      { "id": "soft", "ref": "002-soft-widgets" },
-      { "id": "crisp", "derived": true },
-      { "id": "capsule", "ref": "003-lens-glass" }
+      {
+        "id": "rounded",
+        "ref": "001-planify-dashboard"
+      },
+      {
+        "id": "soft",
+        "ref": "002-soft-widgets"
+      },
+      {
+        "id": "crisp",
+        "derived": true
+      },
+      {
+        "id": "capsule",
+        "ref": "003-lens-glass"
+      }
     ],
     "type": [
-      { "id": "urbanist", "ref": "001-planify-dashboard" },
-      { "id": "manrope", "ref": "002-soft-widgets" },
-      { "id": "system", "derived": true }
+      {
+        "id": "urbanist",
+        "ref": "001-planify-dashboard"
+      },
+      {
+        "id": "manrope",
+        "ref": "002-soft-widgets"
+      },
+      {
+        "id": "system",
+        "derived": true
+      },
+      {
+        "id": "plex",
+        "ref": "008-carbon-status"
+      },
+      {
+        "id": "urbanist-geist",
+        "ref": "016-nightshift-app",
+        "blend": [
+          "016-nightshift-app",
+          "013-workflow-node-cards"
+        ]
+      },
+      {
+        "id": "barlow",
+        "ref": "015-whimsical-architecture-templates"
+      }
     ],
     "density": [
-      { "id": "comfortable", "derived": true, "note": "the x1 base grid of tokens/base.css; not measured from a reference" },
-      { "id": "compact", "derived": true },
-      { "id": "roomy", "derived": true }
+      {
+        "id": "comfortable",
+        "derived": true,
+        "note": "the x1 base grid of tokens/base.css; not measured from a reference"
+      },
+      {
+        "id": "compact",
+        "derived": true
+      },
+      {
+        "id": "roomy",
+        "derived": true
+      }
     ]
   },
   "recipes": {
-    "planify-light": { "palette": "violet", "depth": "lifted", "shape": "rounded", "type": "urbanist", "density": "comfortable" },
-    "planify-dark": { "palette": "violet-night", "depth": "lifted", "shape": "rounded", "type": "urbanist", "density": "comfortable" },
-    "soft-cobalt": { "palette": "cobalt-signal", "depth": "neumorphic", "shape": "soft", "type": "manrope", "density": "comfortable" },
-    "lens-nocturne": { "palette": "nocturne", "depth": "glass", "shape": "capsule", "type": "system", "density": "roomy" },
-    "lens-daybreak": { "palette": "daybreak", "depth": "glass", "shape": "capsule", "type": "system", "density": "roomy" },
-    "lens-tide": { "palette": "tide", "depth": "glass", "shape": "capsule", "type": "system", "density": "roomy" },
-    "lens-ember": { "palette": "ember", "depth": "glass", "shape": "capsule", "type": "system", "density": "roomy" },
-    "quiet-ink": { "palette": "ink", "depth": "glass-still", "shape": "capsule", "type": "system", "density": "roomy" },
-    "quiet-porcelain": { "palette": "porcelain", "depth": "glass-still", "shape": "capsule", "type": "system", "density": "roomy" },
-    "quiet-ember": { "palette": "ember-quiet", "depth": "glass-still", "shape": "capsule", "type": "system", "density": "roomy" },
-    "quiet-celadon": { "palette": "celadon", "depth": "glass-still", "shape": "capsule", "type": "system", "density": "roomy" }
+    "planify-light": {
+      "palette": "violet",
+      "depth": "lifted",
+      "shape": "rounded",
+      "type": "urbanist",
+      "density": "comfortable"
+    },
+    "planify-dark": {
+      "palette": "violet-night",
+      "depth": "lifted",
+      "shape": "rounded",
+      "type": "urbanist",
+      "density": "comfortable"
+    },
+    "soft-cobalt": {
+      "palette": "cobalt-signal",
+      "depth": "neumorphic",
+      "shape": "soft",
+      "type": "manrope",
+      "density": "comfortable"
+    },
+    "lens-nocturne": {
+      "palette": "nocturne",
+      "depth": "glass",
+      "shape": "capsule",
+      "type": "system",
+      "density": "roomy"
+    },
+    "lens-daybreak": {
+      "palette": "daybreak",
+      "depth": "glass",
+      "shape": "capsule",
+      "type": "system",
+      "density": "roomy"
+    },
+    "lens-tide": {
+      "palette": "tide",
+      "depth": "glass",
+      "shape": "capsule",
+      "type": "system",
+      "density": "roomy"
+    },
+    "lens-ember": {
+      "palette": "ember",
+      "depth": "glass",
+      "shape": "capsule",
+      "type": "system",
+      "density": "roomy"
+    },
+    "quiet-ink": {
+      "palette": "ink",
+      "depth": "glass-still",
+      "shape": "capsule",
+      "type": "system",
+      "density": "roomy"
+    },
+    "quiet-porcelain": {
+      "palette": "porcelain",
+      "depth": "glass-still",
+      "shape": "capsule",
+      "type": "system",
+      "density": "roomy"
+    },
+    "quiet-ember": {
+      "palette": "ember-quiet",
+      "depth": "glass-still",
+      "shape": "capsule",
+      "type": "system",
+      "density": "roomy"
+    },
+    "quiet-celadon": {
+      "palette": "celadon",
+      "depth": "glass-still",
+      "shape": "capsule",
+      "type": "system",
+      "density": "roomy"
+    },
+    "schematic": {
+      "palette": "schematic",
+      "depth": "flat",
+      "shape": "crisp",
+      "type": "plex",
+      "density": "compact"
+    },
+    "schematic-night": {
+      "palette": "schematic-night",
+      "depth": "flat",
+      "shape": "crisp",
+      "type": "plex",
+      "density": "compact"
+    },
+    "map-lens": {
+      "palette": "map-lens",
+      "depth": "glass",
+      "shape": "rounded",
+      "type": "urbanist-geist",
+      "density": "compact"
+    },
+    "map-lens-night": {
+      "palette": "map-lens-night",
+      "depth": "glass",
+      "shape": "rounded",
+      "type": "urbanist-geist",
+      "density": "compact"
+    },
+    "map-still": {
+      "palette": "map-still",
+      "depth": "glass-still",
+      "shape": "crisp",
+      "type": "barlow",
+      "density": "compact"
+    },
+    "map-still-night": {
+      "palette": "map-still-night",
+      "depth": "glass-still",
+      "shape": "crisp",
+      "type": "barlow",
+      "density": "compact"
+    }
   },
   "recipeRefs": {
     "planify-light": "001-planify-dashboard",
@@ -94,69 +426,500 @@
     "quiet-ink": "004-quiet-glass",
     "quiet-porcelain": "004-quiet-glass",
     "quiet-ember": "004-quiet-glass",
-    "quiet-celadon": "004-quiet-glass"
+    "quiet-celadon": "004-quiet-glass",
+    "schematic": "008-carbon-status",
+    "schematic-night": "008-carbon-status",
+    "map-lens": "013-workflow-node-cards",
+    "map-lens-night": "016-nightshift-app",
+    "map-still": "015-whimsical-architecture-templates",
+    "map-still-night": "014-isometric-workflow"
   },
   "roles": [
-    { "id": "--ds-glass", "axis": "palette", "ref": "003-lens-glass", "note": "body colour of a translucent pane; every palette sets it, glass depths set the alpha" },
-    { "id": "--ds-wall", "axis": "palette", "ref": "003-lens-glass", "note": "optional background-image layers over the canvas; default none in tokens/base.css" },
-    { "id": "--ds-bg-danger", "axis": "palette", "ref": "003-lens-glass" },
-    { "id": "--ds-text-on-danger", "axis": "palette", "ref": "003-lens-glass" },
-    { "id": "--ds-text-warn", "axis": "palette", "ref": "003-lens-glass" },
-    { "id": "--ds-bg-warn-soft", "axis": "palette", "ref": "003-lens-glass" },
-    { "id": "--ds-weight-light", "axis": "base", "ref": "004-quiet-glass", "note": "300, for large figures; in tokens/base.css" }
+    {
+      "id": "--ds-glass",
+      "axis": "palette",
+      "ref": "003-lens-glass",
+      "note": "body colour of a translucent pane; every palette sets it, glass depths set the alpha"
+    },
+    {
+      "id": "--ds-wall",
+      "axis": "palette",
+      "ref": "003-lens-glass",
+      "note": "optional background-image layers over the canvas; default none in tokens/base.css"
+    },
+    {
+      "id": "--ds-bg-danger",
+      "axis": "palette",
+      "ref": "003-lens-glass"
+    },
+    {
+      "id": "--ds-text-on-danger",
+      "axis": "palette",
+      "ref": "003-lens-glass"
+    },
+    {
+      "id": "--ds-text-warn",
+      "axis": "palette",
+      "ref": "003-lens-glass"
+    },
+    {
+      "id": "--ds-bg-warn-soft",
+      "axis": "palette",
+      "ref": "003-lens-glass"
+    },
+    {
+      "id": "--ds-weight-light",
+      "axis": "base",
+      "ref": "004-quiet-glass",
+      "note": "300, for large figures; in tokens/base.css"
+    },
+    {
+      "id": "--ds-font-mono",
+      "axis": "type",
+      "ref": "008-carbon-status",
+      "note": "mono face for names the code uses; default in tokens/base.css, set by the plex type facet"
+    }
   ],
   "components": [
-    { "name": "Icon", "file": "ui/components/primitives/Icon.tsx", "layer": "primitive", "ref": "001-planify-dashboard" },
-    { "name": "Button", "file": "ui/components/primitives/Button.tsx", "layer": "primitive", "ref": "001-planify-dashboard", "variants": ["primary", "inverse", "soft", "surface", "ghost", "dashed", "danger", "danger-soft"], "variantRefs": { "danger": "003-lens-glass", "danger-soft": "003-lens-glass", "surface": "004-quiet-glass" } },
-    { "name": "IconButton", "file": "ui/components/primitives/Button.tsx", "layer": "primitive", "ref": "001-planify-dashboard", "variants": ["ghost", "soft", "surface", "accent"] },
-    { "name": "Badge", "file": "ui/components/primitives/Badge.tsx", "layer": "primitive", "ref": "001-planify-dashboard", "variants": ["accent", "success", "danger", "warn", "neutral"], "variantRefs": { "warn": "003-lens-glass" } },
-    { "name": "StatusDot", "file": "ui/components/primitives/Badge.tsx", "layer": "primitive", "ref": "001-planify-dashboard" },
-    { "name": "Avatar", "file": "ui/components/primitives/Avatar.tsx", "layer": "primitive", "ref": "001-planify-dashboard", "variants": ["xs", "sm", "md", "lg"], "variantRefs": { "lg": "003-lens-glass" } },
-    { "name": "AvatarGroup", "file": "ui/components/primitives/Avatar.tsx", "layer": "primitive", "ref": "001-planify-dashboard" },
-    { "name": "SegmentedControl", "file": "ui/components/primitives/SegmentedControl.tsx", "layer": "primitive", "ref": "001-planify-dashboard", "variants": ["filled", "plain"] },
-    { "name": "SearchInput", "file": "ui/components/primitives/Inputs.tsx", "layer": "primitive", "ref": "001-planify-dashboard" },
-    { "name": "TextField", "file": "ui/components/primitives/Inputs.tsx", "layer": "primitive", "ref": "001-planify-dashboard" },
-    { "name": "MetaItem", "file": "ui/components/primitives/Inputs.tsx", "layer": "primitive", "ref": "001-planify-dashboard" },
-    { "name": "DottedRule", "file": "ui/components/primitives/Inputs.tsx", "layer": "primitive", "ref": "001-planify-dashboard" },
-    { "name": "Card", "file": "ui/components/primitives/Card.tsx", "layer": "primitive", "ref": "001-planify-dashboard", "variants": ["surface", "accent", "sunken"] },
-    { "name": "CardHeader", "file": "ui/components/primitives/Card.tsx", "layer": "primitive", "ref": "001-planify-dashboard" },
-    { "name": "ProgressBar", "file": "ui/components/primitives/Progress.tsx", "layer": "primitive", "ref": "001-planify-dashboard" },
-    { "name": "ProgressRing", "file": "ui/components/primitives/Progress.tsx", "layer": "primitive", "ref": "001-planify-dashboard" },
-    { "name": "AppShell", "file": "ui/components/navigation/Navigation.tsx", "layer": "layout", "ref": "001-planify-dashboard" },
-    { "name": "TopBar", "file": "ui/components/navigation/Navigation.tsx", "layer": "layout", "ref": "001-planify-dashboard", "variants": ["plain", "capsule"], "variantRefs": { "capsule": "003-lens-glass" } },
-    { "name": "NavTabs", "file": "ui/components/navigation/Navigation.tsx", "layer": "navigation", "ref": "001-planify-dashboard", "variants": ["underline", "capsule"], "variantRefs": { "capsule": "003-lens-glass" } },
-    { "name": "SideRail", "file": "ui/components/navigation/Navigation.tsx", "layer": "navigation", "ref": "001-planify-dashboard" },
-    { "name": "Greeting", "file": "ui/components/widgets/Hero.tsx", "layer": "widget", "ref": "001-planify-dashboard" },
-    { "name": "FeatureCard", "file": "ui/components/widgets/Hero.tsx", "layer": "widget", "ref": "001-planify-dashboard" },
-    { "name": "CreateTile", "file": "ui/components/widgets/Hero.tsx", "layer": "widget", "ref": "001-planify-dashboard", "variants": ["square", "row"] },
-    { "name": "NotificationItem", "file": "ui/components/widgets/Notifications.tsx", "layer": "widget", "ref": "001-planify-dashboard", "variants": ["resting", "raised", "leading"], "variantRefs": { "leading": "003-lens-glass" } },
-    { "name": "SwipeActions", "file": "ui/components/widgets/Notifications.tsx", "layer": "widget", "ref": "001-planify-dashboard" },
-    { "name": "AssignmentCard", "file": "ui/components/widgets/Assignment.tsx", "layer": "widget", "ref": "001-planify-dashboard" },
-    { "name": "CalendarCard", "file": "ui/components/widgets/Calendar.tsx", "layer": "widget", "ref": "001-planify-dashboard" },
-    { "name": "WeekStrip", "file": "ui/components/widgets/Calendar.tsx", "layer": "widget", "ref": "001-planify-dashboard" },
-    { "name": "TaskList", "file": "ui/components/widgets/Tasks.tsx", "layer": "widget", "ref": "001-planify-dashboard" },
-    { "name": "PromoCard", "file": "ui/components/widgets/Cards.tsx", "layer": "widget", "ref": "001-planify-dashboard" },
-    { "name": "StatCard", "file": "ui/components/widgets/Cards.tsx", "layer": "widget", "ref": "001-planify-dashboard" },
-    { "name": "MeetingCard", "file": "ui/components/widgets/Cards.tsx", "layer": "widget", "ref": "001-planify-dashboard" },
-    { "name": "DigitalClock", "file": "ui/components/widgets/Clocks.tsx", "layer": "widget", "ref": "002-soft-widgets" },
-    { "name": "AnalogClock", "file": "ui/components/widgets/Clocks.tsx", "layer": "widget", "ref": "002-soft-widgets" },
-    { "name": "DayChips", "file": "ui/components/widgets/Readouts.tsx", "layer": "widget", "ref": "002-soft-widgets" },
-    { "name": "WeatherCard", "file": "ui/components/widgets/Readouts.tsx", "layer": "widget", "ref": "002-soft-widgets" },
-    { "name": "TimeChip", "file": "ui/components/widgets/Readouts.tsx", "layer": "widget", "ref": "002-soft-widgets" },
-    { "name": "CountdownCard", "file": "ui/components/widgets/Readouts.tsx", "layer": "widget", "ref": "002-soft-widgets" },
-    { "name": "AppTile", "file": "ui/components/widgets/Controls.tsx", "layer": "widget", "ref": "002-soft-widgets" },
-    { "name": "AppGrid", "file": "ui/components/widgets/Controls.tsx", "layer": "widget", "ref": "002-soft-widgets" },
-    { "name": "KnobSwitch", "file": "ui/components/widgets/Controls.tsx", "layer": "widget", "ref": "002-soft-widgets" },
-    { "name": "IntakeStepper", "file": "ui/components/widgets/Controls.tsx", "layer": "widget", "ref": "002-soft-widgets" },
-    { "name": "Waveform", "file": "ui/components/widgets/Media.tsx", "layer": "widget", "ref": "002-soft-widgets" },
-    { "name": "TransportControls", "file": "ui/components/widgets/Media.tsx", "layer": "widget", "ref": "002-soft-widgets" },
-    { "name": "MusicPlayer", "file": "ui/components/widgets/Media.tsx", "layer": "widget", "ref": "002-soft-widgets" },
-    { "name": "VerticalMeter", "file": "ui/components/widgets/Meters.tsx", "layer": "widget", "ref": "002-soft-widgets" },
-    { "name": "MeterGroup", "file": "ui/components/widgets/Meters.tsx", "layer": "widget", "ref": "002-soft-widgets" },
-    { "name": "StatusBanner", "file": "ui/components/widgets/Status.tsx", "layer": "widget", "ref": "003-lens-glass", "variants": ["success", "danger", "warn", "accent", "neutral"] },
-    { "name": "ReadoutGroup", "file": "ui/components/widgets/Status.tsx", "layer": "widget", "ref": "003-lens-glass", "variants": ["bold", "light"], "variantRefs": { "light": "004-quiet-glass" } },
-    { "name": "Readout", "file": "ui/components/widgets/Status.tsx", "layer": "widget", "ref": "003-lens-glass" },
-    { "name": "KeyValueList", "file": "ui/components/widgets/Status.tsx", "layer": "widget", "ref": "003-lens-glass" },
-    { "name": "Illustrations", "file": "ui/components/illustrations/Illustrations.tsx", "layer": "illustration", "ref": "001-planify-dashboard" }
+    {
+      "name": "Icon",
+      "file": "ui/components/primitives/Icon.tsx",
+      "layer": "primitive",
+      "ref": "001-planify-dashboard"
+    },
+    {
+      "name": "Button",
+      "file": "ui/components/primitives/Button.tsx",
+      "layer": "primitive",
+      "ref": "001-planify-dashboard",
+      "variants": [
+        "primary",
+        "inverse",
+        "soft",
+        "surface",
+        "ghost",
+        "dashed",
+        "danger",
+        "danger-soft"
+      ],
+      "variantRefs": {
+        "danger": "003-lens-glass",
+        "danger-soft": "003-lens-glass",
+        "surface": "004-quiet-glass"
+      }
+    },
+    {
+      "name": "IconButton",
+      "file": "ui/components/primitives/Button.tsx",
+      "layer": "primitive",
+      "ref": "001-planify-dashboard",
+      "variants": [
+        "ghost",
+        "soft",
+        "surface",
+        "accent"
+      ]
+    },
+    {
+      "name": "Badge",
+      "file": "ui/components/primitives/Badge.tsx",
+      "layer": "primitive",
+      "ref": "001-planify-dashboard",
+      "variants": [
+        "accent",
+        "success",
+        "danger",
+        "warn",
+        "neutral"
+      ],
+      "variantRefs": {
+        "warn": "003-lens-glass"
+      }
+    },
+    {
+      "name": "StatusDot",
+      "file": "ui/components/primitives/Badge.tsx",
+      "layer": "primitive",
+      "ref": "001-planify-dashboard"
+    },
+    {
+      "name": "Avatar",
+      "file": "ui/components/primitives/Avatar.tsx",
+      "layer": "primitive",
+      "ref": "001-planify-dashboard",
+      "variants": [
+        "xs",
+        "sm",
+        "md",
+        "lg"
+      ],
+      "variantRefs": {
+        "lg": "003-lens-glass"
+      }
+    },
+    {
+      "name": "AvatarGroup",
+      "file": "ui/components/primitives/Avatar.tsx",
+      "layer": "primitive",
+      "ref": "001-planify-dashboard"
+    },
+    {
+      "name": "SegmentedControl",
+      "file": "ui/components/primitives/SegmentedControl.tsx",
+      "layer": "primitive",
+      "ref": "001-planify-dashboard",
+      "variants": [
+        "filled",
+        "plain"
+      ]
+    },
+    {
+      "name": "SearchInput",
+      "file": "ui/components/primitives/Inputs.tsx",
+      "layer": "primitive",
+      "ref": "001-planify-dashboard"
+    },
+    {
+      "name": "TextField",
+      "file": "ui/components/primitives/Inputs.tsx",
+      "layer": "primitive",
+      "ref": "001-planify-dashboard"
+    },
+    {
+      "name": "MetaItem",
+      "file": "ui/components/primitives/Inputs.tsx",
+      "layer": "primitive",
+      "ref": "001-planify-dashboard"
+    },
+    {
+      "name": "DottedRule",
+      "file": "ui/components/primitives/Inputs.tsx",
+      "layer": "primitive",
+      "ref": "001-planify-dashboard"
+    },
+    {
+      "name": "Card",
+      "file": "ui/components/primitives/Card.tsx",
+      "layer": "primitive",
+      "ref": "001-planify-dashboard",
+      "variants": [
+        "surface",
+        "accent",
+        "sunken"
+      ]
+    },
+    {
+      "name": "CardHeader",
+      "file": "ui/components/primitives/Card.tsx",
+      "layer": "primitive",
+      "ref": "001-planify-dashboard"
+    },
+    {
+      "name": "ProgressBar",
+      "file": "ui/components/primitives/Progress.tsx",
+      "layer": "primitive",
+      "ref": "001-planify-dashboard"
+    },
+    {
+      "name": "ProgressRing",
+      "file": "ui/components/primitives/Progress.tsx",
+      "layer": "primitive",
+      "ref": "001-planify-dashboard"
+    },
+    {
+      "name": "AppShell",
+      "file": "ui/components/navigation/Navigation.tsx",
+      "layer": "layout",
+      "ref": "001-planify-dashboard"
+    },
+    {
+      "name": "TopBar",
+      "file": "ui/components/navigation/Navigation.tsx",
+      "layer": "layout",
+      "ref": "001-planify-dashboard",
+      "variants": [
+        "plain",
+        "capsule"
+      ],
+      "variantRefs": {
+        "capsule": "003-lens-glass"
+      }
+    },
+    {
+      "name": "NavTabs",
+      "file": "ui/components/navigation/Navigation.tsx",
+      "layer": "navigation",
+      "ref": "001-planify-dashboard",
+      "variants": [
+        "underline",
+        "capsule"
+      ],
+      "variantRefs": {
+        "capsule": "003-lens-glass"
+      }
+    },
+    {
+      "name": "SideRail",
+      "file": "ui/components/navigation/Navigation.tsx",
+      "layer": "navigation",
+      "ref": "001-planify-dashboard"
+    },
+    {
+      "name": "Greeting",
+      "file": "ui/components/widgets/Hero.tsx",
+      "layer": "widget",
+      "ref": "001-planify-dashboard"
+    },
+    {
+      "name": "FeatureCard",
+      "file": "ui/components/widgets/Hero.tsx",
+      "layer": "widget",
+      "ref": "001-planify-dashboard"
+    },
+    {
+      "name": "CreateTile",
+      "file": "ui/components/widgets/Hero.tsx",
+      "layer": "widget",
+      "ref": "001-planify-dashboard",
+      "variants": [
+        "square",
+        "row"
+      ]
+    },
+    {
+      "name": "NotificationItem",
+      "file": "ui/components/widgets/Notifications.tsx",
+      "layer": "widget",
+      "ref": "001-planify-dashboard",
+      "variants": [
+        "resting",
+        "raised",
+        "leading"
+      ],
+      "variantRefs": {
+        "leading": "003-lens-glass"
+      }
+    },
+    {
+      "name": "SwipeActions",
+      "file": "ui/components/widgets/Notifications.tsx",
+      "layer": "widget",
+      "ref": "001-planify-dashboard"
+    },
+    {
+      "name": "AssignmentCard",
+      "file": "ui/components/widgets/Assignment.tsx",
+      "layer": "widget",
+      "ref": "001-planify-dashboard"
+    },
+    {
+      "name": "CalendarCard",
+      "file": "ui/components/widgets/Calendar.tsx",
+      "layer": "widget",
+      "ref": "001-planify-dashboard"
+    },
+    {
+      "name": "WeekStrip",
+      "file": "ui/components/widgets/Calendar.tsx",
+      "layer": "widget",
+      "ref": "001-planify-dashboard"
+    },
+    {
+      "name": "TaskList",
+      "file": "ui/components/widgets/Tasks.tsx",
+      "layer": "widget",
+      "ref": "001-planify-dashboard"
+    },
+    {
+      "name": "PromoCard",
+      "file": "ui/components/widgets/Cards.tsx",
+      "layer": "widget",
+      "ref": "001-planify-dashboard"
+    },
+    {
+      "name": "StatCard",
+      "file": "ui/components/widgets/Cards.tsx",
+      "layer": "widget",
+      "ref": "001-planify-dashboard"
+    },
+    {
+      "name": "MeetingCard",
+      "file": "ui/components/widgets/Cards.tsx",
+      "layer": "widget",
+      "ref": "001-planify-dashboard"
+    },
+    {
+      "name": "DigitalClock",
+      "file": "ui/components/widgets/Clocks.tsx",
+      "layer": "widget",
+      "ref": "002-soft-widgets"
+    },
+    {
+      "name": "AnalogClock",
+      "file": "ui/components/widgets/Clocks.tsx",
+      "layer": "widget",
+      "ref": "002-soft-widgets"
+    },
+    {
+      "name": "DayChips",
+      "file": "ui/components/widgets/Readouts.tsx",
+      "layer": "widget",
+      "ref": "002-soft-widgets"
+    },
+    {
+      "name": "WeatherCard",
+      "file": "ui/components/widgets/Readouts.tsx",
+      "layer": "widget",
+      "ref": "002-soft-widgets"
+    },
+    {
+      "name": "TimeChip",
+      "file": "ui/components/widgets/Readouts.tsx",
+      "layer": "widget",
+      "ref": "002-soft-widgets"
+    },
+    {
+      "name": "CountdownCard",
+      "file": "ui/components/widgets/Readouts.tsx",
+      "layer": "widget",
+      "ref": "002-soft-widgets"
+    },
+    {
+      "name": "AppTile",
+      "file": "ui/components/widgets/Controls.tsx",
+      "layer": "widget",
+      "ref": "002-soft-widgets"
+    },
+    {
+      "name": "AppGrid",
+      "file": "ui/components/widgets/Controls.tsx",
+      "layer": "widget",
+      "ref": "002-soft-widgets"
+    },
+    {
+      "name": "KnobSwitch",
+      "file": "ui/components/widgets/Controls.tsx",
+      "layer": "widget",
+      "ref": "002-soft-widgets"
+    },
+    {
+      "name": "IntakeStepper",
+      "file": "ui/components/widgets/Controls.tsx",
+      "layer": "widget",
+      "ref": "002-soft-widgets"
+    },
+    {
+      "name": "Waveform",
+      "file": "ui/components/widgets/Media.tsx",
+      "layer": "widget",
+      "ref": "002-soft-widgets"
+    },
+    {
+      "name": "TransportControls",
+      "file": "ui/components/widgets/Media.tsx",
+      "layer": "widget",
+      "ref": "002-soft-widgets"
+    },
+    {
+      "name": "MusicPlayer",
+      "file": "ui/components/widgets/Media.tsx",
+      "layer": "widget",
+      "ref": "002-soft-widgets"
+    },
+    {
+      "name": "VerticalMeter",
+      "file": "ui/components/widgets/Meters.tsx",
+      "layer": "widget",
+      "ref": "002-soft-widgets"
+    },
+    {
+      "name": "MeterGroup",
+      "file": "ui/components/widgets/Meters.tsx",
+      "layer": "widget",
+      "ref": "002-soft-widgets"
+    },
+    {
+      "name": "StatusBanner",
+      "file": "ui/components/widgets/Status.tsx",
+      "layer": "widget",
+      "ref": "003-lens-glass",
+      "variants": [
+        "success",
+        "danger",
+        "warn",
+        "accent",
+        "neutral"
+      ]
+    },
+    {
+      "name": "ReadoutGroup",
+      "file": "ui/components/widgets/Status.tsx",
+      "layer": "widget",
+      "ref": "003-lens-glass",
+      "variants": [
+        "bold",
+        "light"
+      ],
+      "variantRefs": {
+        "light": "004-quiet-glass"
+      }
+    },
+    {
+      "name": "Readout",
+      "file": "ui/components/widgets/Status.tsx",
+      "layer": "widget",
+      "ref": "003-lens-glass"
+    },
+    {
+      "name": "KeyValueList",
+      "file": "ui/components/widgets/Status.tsx",
+      "layer": "widget",
+      "ref": "003-lens-glass"
+    },
+    {
+      "name": "Illustrations",
+      "file": "ui/components/illustrations/Illustrations.tsx",
+      "layer": "illustration",
+      "ref": "001-planify-dashboard"
+    }
+  ],
+  "kits": [
+    {
+      "id": "schematic-reference",
+      "dir": "kits/schematic-reference",
+      "recipe": "schematic",
+      "note": "Plain HTML and SVG kit for pages that cannot import the farm: tokens, components, build-time diagram generators, layer-stack picture, specimen. Blended from nine references; the three the owner supplied (013 to 015) set the node-card look.",
+      "refs": [
+        "006-system-map",
+        "007-nightshift-system-diagram",
+        "008-carbon-status",
+        "009-d2-sequence",
+        "010-c4-container",
+        "012-stripe-api-reference",
+        "013-workflow-node-cards",
+        "014-isometric-workflow",
+        "015-whimsical-architecture-templates"
+      ]
+    },
+    {
+      "id": "map-lens",
+      "dir": "kits/map-lens",
+      "recipe": "map-lens",
+      "note": "Design language 2 of the Outreach Engine Map (\"Lens ledger\"), plain HTML and SVG for pages that cannot import the farm: tokens (light and night), components, build-time diagram generators, the isometric wiring picture, specimen. Palette from 013 and Nightshift, depth from the router glass (003; plates for long reading), shape from 001/013, type from Nightshift, diagram marks from 013, 014 and 015. blend-b/ holds the alternative that was rendered and not picked (recipe map-still).",
+      "refs": [
+        "003-lens-glass",
+        "004-quiet-glass",
+        "006-system-map",
+        "007-nightshift-system-diagram",
+        "008-carbon-status",
+        "009-d2-sequence",
+        "010-c4-container",
+        "012-stripe-api-reference",
+        "013-workflow-node-cards",
+        "014-isometric-workflow",
+        "015-whimsical-architecture-templates",
+        "016-nightshift-app"
+      ]
+    }
   ]
 }

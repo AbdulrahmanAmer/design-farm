@@ -1,0 +1,55 @@
+/* Palette · map-still — the alternative blend that was not picked for the map (kept as an option), light.
+   Two greys and no tint (ref 008), one blueprint blue for every diagram line (ref 009, measured #0c30b0). */
+[data-palette="map-still"] {
+  color-scheme: light;
+
+  --ds-bg-canvas: #f4f4f4;
+  --ds-bg-app: #f4f4f4;
+  --ds-bg-surface: #ffffff;
+  --ds-bg-sunken: #ebebeb;
+  --ds-bg-hover: #ebebeb;
+  --ds-bg-inverse: #161616;
+  --ds-bg-accent: #161616;
+  --ds-bg-accent-hover: #373737;
+  --ds-bg-accent-soft: #e0e0e0;
+  --ds-bg-accent-subtle: #ebebeb;
+  --ds-bg-success: #2f7016;
+  --ds-bg-success-soft: #e4ece1;
+  --ds-bg-danger: #c02a1c;
+  --ds-bg-danger-soft: #f7e3e1;
+  --ds-bg-warn-soft: #eeebde;
+
+  --ds-text-primary: #161616;
+  --ds-text-secondary: #343434;
+  --ds-text-muted: #525252;
+  --ds-text-inverse: #ffffff;
+  --ds-text-on-accent: #ffffff;
+  --ds-text-accent: #161616;
+  --ds-text-success: #2f7016;
+  --ds-text-danger: #c02a1c;
+  --ds-text-on-danger: #ffffff;
+  --ds-text-warn: #7a6400;
+
+  --ds-border-subtle: #e0e0e0;
+  --ds-border-default: #c6c6c6;
+  --ds-border-dashed: #8d8d8d;
+  --ds-border-focus: #161616;
+
+  --ds-status-online: #2f7016;
+  --ds-status-new: #2f7016;
+  --ds-status-attention: #7a6400;
+  --ds-chart-track: #ebebeb;
+
+  --ds-bg-selected: var(--ds-bg-accent);
+  --ds-text-on-selected: var(--ds-text-on-accent);
+  --ds-bg-highlight: #7a6400;
+  --ds-text-on-highlight: #ffffff;
+  --ds-ink: #161616;
+  --ds-promo-cta-bg: #161616;
+  --ds-promo-cta-fg: #ffffff;
+
+  --ds-light: rgba(255, 255, 255, 0.95);
+  --ds-shade: rgba(22, 22, 22, 0.45);
+  --ds-glass: #ffffff;
+  --ds-wall: radial-gradient(1100px 760px at 100% -8%, #dfe9f6, transparent 64%), radial-gradient(1200px 900px at -6% 104%, #f4f4f4, transparent 62%);
+}

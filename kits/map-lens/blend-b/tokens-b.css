@@ -1,0 +1,72 @@
+/* Blend B, "Still slab" (the alternative that was not picked). Farm recipe "map-still":
+   palette map-still / map-still-night, depth glass-still (hairline panes that cast nothing), shape crisp, type barlow, density compact. */
+:root{
+  --bg:#f4f4f4; --wall-a:#dfe9f6; --wall-b:#f4f4f4; --wall-line:rgba(12,48,176,.13);
+  --surface:#ffffff; --surface-2:#ebebeb;
+  --pane:rgba(255,255,255,.70); --pane-bar:rgba(255,255,255,.97);
+  --pane-hi:rgba(255,255,255,0); --pane-edge:rgba(22,22,22,.24);
+  --shade-a:rgba(0,0,0,0); --shade-b:rgba(0,0,0,0); --shade-c:rgba(22,22,22,.18);
+  --canvas:rgba(255,255,255,.45);
+  --node:#edf0fb; --node-edge:#0c30b0; --node-shade:rgba(0,0,0,0); --lane:rgba(12,48,176,.055);
+  --ink:#161616; --muted:#525252;
+  --line-soft:#e0e0e0; --line:#c6c6c6; --line-strong:#8d8d8d;
+  --wire:#0c30b0;
+  --focus:#161616; --on-mark:#ffffff;
+  --bead:#161616; --on-bead:#ffffff;
+  --rail:#ffffff; --rail-2:#ffffff; --on-rail:#161616; --on-rail-muted:#525252; --rail-tile:#161616; --on-rail-tile:#ffffff;
+  --bus:#0c30b0; --on-bus:#ffffff;
+  --code-bg:#161616; --code-ink:#f4f4f4; --code-muted:#b5b5b5;
+  --e0:#4b5c6b; --e1:#0a7d72; --e2:#3d4fe0; --e3:#b45309; --e4:#b02a86;
+  --ok:#2f7016; --warn:#7a6400; --gap:#c02a1c;
+  --display:"Barlow Semi Condensed","Bahnschrift","Arial Narrow",system-ui,sans-serif;
+  --body:"Barlow","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --fs-1:11px; --fs-2:12px; --fs-3:13px; --fs-4:14px; --fs-5:16px; --fs-6:20px; --fs-7:26px; --fs-8:40px;
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px; --sp-7:48px;
+  --r-0:0; --r-1:2px; --r-2:3px; --r-3:4px; --r-4:6px; --r-pill:4px;
+  --sw-hair:1px; --sw:1.75px; --sw-mark:3px;
+  --measure:68ch; --measure-cell:56ch;
+  --navh:64px; --railw:150px;
+  --rim:inset 0 0 0 1px var(--pane-edge);
+  --shadow-1:0 0 0 0 var(--shade-a);
+  --shadow-2:0 0 0 0 var(--shade-a);
+  --shadow-3:0 18px 40px -18px var(--shade-c);
+  --wall:radial-gradient(1200px 800px at 100% 0%,var(--wall-a),transparent 66%);
+  --swirl:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 1080' preserveAspectRatio='xMidYMid slice' fill='none' stroke='%23000' stroke-width='1'%3E%3Ccircle cx='1180' cy='120' r='150'/%3E%3Ccircle cx='1180' cy='120' r='260'/%3E%3Ccircle cx='1180' cy='120' r='390'/%3E%3Ccircle cx='1180' cy='120' r='540'/%3E%3Ccircle cx='1180' cy='120' r='710'/%3E%3Ccircle cx='1180' cy='120' r='900'/%3E%3Ccircle cx='1180' cy='120' r='1110'/%3E%3Ccircle cx='1180' cy='120' r='1340'/%3E%3C/svg%3E");
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#000000; --wall-a:#0e2b30; --wall-b:#000000; --wall-line:rgba(255,255,255,.11);
+  --surface:#141414; --surface-2:#1f1f1f;
+  --pane:rgba(255,255,255,.07); --pane-bar:rgba(18,18,18,.97);
+  --pane-hi:rgba(255,255,255,0); --pane-edge:rgba(255,255,255,.30);
+  --shade-a:rgba(0,0,0,0); --shade-b:rgba(0,0,0,0); --shade-c:rgba(0,0,0,.6);
+  --canvas:rgba(255,255,255,.035);
+  --node:rgba(255,255,255,.10); --node-edge:rgba(255,255,255,.86); --node-shade:rgba(0,0,0,0); --lane:rgba(255,255,255,.09);
+  --ink:#f4f4f4; --muted:#bcbcbc;
+  --line-soft:#262626; --line:#393939; --line-strong:#8d8d8d;
+  --wire:#ffffff;
+  --focus:#f4f4f4; --on-mark:#000000;
+  --bead:#f4f4f4; --on-bead:#161616;
+  --rail:#141414; --rail-2:#141414; --on-rail:#f4f4f4; --on-rail-muted:#b5b5b5; --rail-tile:#f4f4f4; --on-rail-tile:#161616;
+  --bus:#3d5255; --on-bus:#ffffff;
+  --code-bg:#0c0c0c; --code-ink:#f4f4f4; --code-muted:#b5b5b5;
+  --e0:#a9b8c8; --e1:#3fcfbd; --e2:#97a4ff; --e3:#f2a54a; --e4:#f07fc6;
+  --ok:#8fd45a; --warn:#e2cf4e; --gap:#ff8f7a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#000000; --wall-a:#0e2b30; --wall-b:#000000; --wall-line:rgba(255,255,255,.11);
+  --surface:#141414; --surface-2:#1f1f1f;
+  --pane:rgba(255,255,255,.07); --pane-bar:rgba(18,18,18,.97);
+  --pane-hi:rgba(255,255,255,0); --pane-edge:rgba(255,255,255,.30);
+  --shade-a:rgba(0,0,0,0); --shade-b:rgba(0,0,0,0); --shade-c:rgba(0,0,0,.6);
+  --canvas:rgba(255,255,255,.035);
+  --node:rgba(255,255,255,.10); --node-edge:rgba(255,255,255,.86); --node-shade:rgba(0,0,0,0); --lane:rgba(255,255,255,.09);
+  --ink:#f4f4f4; --muted:#bcbcbc;
+  --line-soft:#262626; --line:#393939; --line-strong:#8d8d8d;
+  --wire:#ffffff;
+  --focus:#f4f4f4; --on-mark:#000000;
+  --bead:#f4f4f4; --on-bead:#161616;
+  --rail:#141414; --rail-2:#141414; --on-rail:#f4f4f4; --on-rail-muted:#b5b5b5; --rail-tile:#f4f4f4; --on-rail-tile:#161616;
+  --bus:#3d5255; --on-bus:#ffffff;
+  --code-bg:#0c0c0c; --code-ink:#f4f4f4; --code-muted:#b5b5b5;
+  --e0:#a9b8c8; --e1:#3fcfbd; --e2:#97a4ff; --e3:#f2a54a; --e4:#f07fc6;
+  --ok:#8fd45a; --warn:#e2cf4e; --gap:#ff8f7a; color-scheme:dark}
