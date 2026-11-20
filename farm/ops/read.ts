@@ -148,6 +148,14 @@ export const get = defineOp({
     const reg = loadRegistry(root);
     const missing = (known: string[]) => new FarmError(`No ${kind} "${id}".`, `Known: ${known.slice(0, 40).join(", ")}${known.length > 40 ? ", …" : ""}. Or call farm_search.`);
     const read = (path: string, max = 8000) => (existsSync(join(root, path)) ? readFileSync(join(root, path), "utf8").slice(0, max) : null);
+    /** A notes file whole; past 40,000 characters it stops at the end of a line and says how much was left out. */
+    const doc = (path: string): { text: string | null; cut: number } => {
+      const text = read(path, Infinity);
+      if (text === null || text.length <= 40000) return { text, cut: 0 };
+      const kept = text.slice(0, text.lastIndexOf("\n", 40000) + 1);
+      return { text: kept, cut: text.length - kept.length };
+    };
+    const cutNote = (cut: number, path: string) => (cut ? ` The text stops ${cut} characters before its end; the rest is in ${path}.` : "");
     if (kind === "reference") {
       const ref = reg.refs.find((r) => r.id === id) ?? reg.refs.find((r) => r.id.startsWith(id));
       if (!ref) throw missing(reg.refs.map((r) => r.id));
@@ -157,7 +165,8 @@ export const get = defineOp({
         components: reg.components.filter((c) => c.ref === ref.id).map((c) => c.name),
         languages: reg.kits.filter((k) => k.refs?.includes(ref.id)).map((k) => k.id),
       };
-      return { summary: `Reference ${ref.id}: ${ref.title}.`, data: { ...ref, notes_path: `refs/${ref.id}/notes.md`, notes: read(`refs/${ref.id}/notes.md`), gave: uses } };
+      const notes = doc(`refs/${ref.id}/notes.md`);
+      return { summary: `Reference ${ref.id}: ${ref.title}.` + cutNote(notes.cut, `refs/${ref.id}/notes.md`), data: { ...ref, notes_path: `refs/${ref.id}/notes.md`, notes: notes.text, notes_cut: notes.cut, gave: uses } };
     }
     if (kind === "facet") {
       const [axis, name] = id.split("/");
@@ -185,7 +194,8 @@ export const get = defineOp({
     if (kind === "language") {
       const k = reg.kits.find((x) => x.id === id);
       if (!k) throw missing(reg.kits.map((x) => x.id));
-      return { summary: `Language ${k.id}, recipe ${k.recipe}, in ${k.dir}.`, data: { ...k, language_path: `${k.dir}/LANGUAGE.md`, language: read(`${k.dir}/LANGUAGE.md`), specimen: `${k.dir}/specimen.html` } };
+      const language = doc(`${k.dir}/LANGUAGE.md`);
+      return { summary: `Language ${k.id}, recipe ${k.recipe}, in ${k.dir}.` + cutNote(language.cut, `${k.dir}/LANGUAGE.md`), data: { ...k, language_path: `${k.dir}/LANGUAGE.md`, language: language.text, language_cut: language.cut, specimen: `${k.dir}/specimen.html` } };
     }
     if (kind === "principle") {
       const [run, keepId] = id.split("/");

@@ -15,7 +15,24 @@ import { FarmError } from "../ops.ts";
 
 export type Shot = { url: string; width: number; height: number; out: string; fullPage?: boolean; scale?: number; waitFor?: string };
 /** A finished shot: the PNG's own pixel size (width and height times the scale) and its bytes. */
-export type ShotResult = { out: string; width: number; height: number; bytes: number };
+/** A box that scrolls inside the page (or a frame taller inside than outside): the PNG does not show `hidden` px of it. */
+export type Clipped = { what: string; hidden: number };
+export type ShotResult = { out: string; width: number; height: number; bytes: number; clipped: Clipped[] };
+
+/** Run in the page: every visible box whose content is taller than the box and scrolls, and every same-origin frame like it. */
+const CLIPPED = `(() => {
+  const out = [];
+  const name = (el) => el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") + (el.classList[0] ? "." + el.classList[0] : "");
+  for (const el of document.querySelectorAll("*")) {
+    if (el === document.documentElement || el === document.body || !el.clientHeight) continue;
+    let hidden = 0;
+    if (el.tagName === "IFRAME") {
+      try { hidden = el.contentDocument.documentElement.scrollHeight - el.contentWindow.innerHeight; } catch { continue; }
+    } else if (/auto|scroll/.test(getComputedStyle(el).overflowY)) hidden = el.scrollHeight - el.clientHeight;
+    if (hidden > 1) out.push({ what: name(el), hidden: Math.round(hidden) });
+  }
+  return out.slice(0, 20);
+})()`;
 export type ShootOptions = { root: string; /** false runs in this process, without the lock wrapper (the worker does). */ lock?: boolean };
 
 const LIMITS = { launchMs: 20000, sendMs: 30000, loadMs: 45000, waitForMs: 15000, fontsMs: 8000, idleMs: 8000, workerMs: 600000 };
@@ -210,11 +227,12 @@ async function shootOne(cdp: Cdp, shot: Shot): Promise<ShotResult> {
         const height = Math.min(16000, Math.max(shot.height, Math.ceil(m.cssContentSize.height)));
         Object.assign(params, { captureBeyondViewport: true, clip: { x: 0, y: 0, width: shot.width, height, scale: 1 } });
       }
+      const clipped = await run<Clipped[]>(CLIPPED);
       const { data } = await page<{ data: string }>("Page.captureScreenshot", params);
       const png = Buffer.from(data, "base64");
       mkdirSync(dirname(resolve(shot.out)), { recursive: true });
       writeFileSync(shot.out, png);
-      return { out: shot.out, ...pngSize(png), bytes: png.length };
+      return { out: shot.out, ...pngSize(png), bytes: png.length, clipped };
     } finally {
       off();
     }

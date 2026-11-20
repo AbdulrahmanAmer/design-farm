@@ -60,7 +60,7 @@ export const render = defineOp({
   name: "render",
   title: "Render a PNG",
   description:
-    "A PNG of anything the farm can show, at the widths asked, one browser for all of them. Give exactly one of target (an http://127.0.0.1 or http://localhost URL, or an HTML file such as a remix direction's page.html; any other host is refused) or show (component:<Name>, page:<name>, sheet:<folder> or all: the stage, in the look given by recipe or mix). Writes shots/<slug>/<slug>-<width>.png, or shot-<width>.png in out_dir (the remix step 4: widths 1360 and 390 beside the page). Returns each file's path, pixel size and bytes. Use farm_compare to measure two renders; look at the PNG yourself to judge it.",
+    "A PNG of anything the farm can show, at the widths asked, one browser for all of them. Give exactly one of target (an http://127.0.0.1 or http://localhost URL, or an HTML file such as a remix direction's page.html; any other host is refused) or show (component:<Name>, page:<name>, sheet:<folder> or all: the stage, in the look given by recipe or mix). Writes shots/<slug>/<slug>-<width>.png, or shot-<width>.png in out_dir (the remix step 4: widths 1360 and 390 beside the page). Returns each file's path, pixel size and bytes, and clipped: the boxes and frames that scroll inside the page, with the pixels of each the picture does not show. Use farm_compare to measure two renders; look at the PNG yourself to judge it.",
   kind: "write",
   jobs: [1, 2, 3, 4, 5],
   input: z.strictObject({
@@ -114,13 +114,18 @@ export const render = defineOp({
         out: join(base, dir ? `shot-${width}.png` : `${slug}-${width}.png`),
       }));
       const done = await shoot(shots, { root: absRoot });
-      const files = done.map((f) => ({ path: rel(absRoot, f.out), width: f.width, height: f.height, bytes: f.bytes }));
+      const files = done.map((f) => ({ path: rel(absRoot, f.out), width: f.width, height: f.height, bytes: f.bytes, clipped: f.clipped }));
+      const hides = files.filter((f) => f.clipped.length);
+      const capped = full_page ? files.filter((f) => f.height >= 16000 * scale) : [];
       const ms = Date.now() - t0;
       return {
-        summary: `${files.length} PNG${files.length === 1 ? "" : "s"} of ${target ?? show} in ${ms} ms: ${files.map((f) => `${f.path} (${f.width}x${f.height})`).join(", ")}.`,
+        summary:
+          `${files.length} PNG${files.length === 1 ? "" : "s"} of ${target ?? show} in ${ms} ms: ${files.map((f) => `${f.path} (${f.width}x${f.height})`).join(", ")}.` +
+          (hides.length ? ` Not all of it is in the picture: ${hides[0].clipped.slice(0, 4).map((c) => `${c.what} scrolls and hides ${c.hidden} px`).join("; ")}${hides[0].clipped.length > 4 ? "; …" : ""}.` : "") +
+          (capped.length ? " The page is taller than 16000 px; the picture stops there." : ""),
         data: { files, ms },
         changed: files.map((f) => f.path),
-        next: ["Look at the PNG, then farm_slop_audit or farm_compare as the job needs"],
+        next: [hides.length ? "Each file's clipped lists the boxes that scroll: photograph their content alone (a frame's own URL), or make them fit" : "", "Look at the PNG, then farm_slop_audit or farm_compare as the job needs"].filter(Boolean),
       };
     } finally {
       await stage?.close();

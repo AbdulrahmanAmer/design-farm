@@ -536,3 +536,24 @@ test("get and list name the reference of a remix run, whichever way the contract
   const all = await call(list, { kind: "remix" }, { root: repo });
   assert.equal(all.ok && (all.data as { items: { reference: string }[] }).items[0].reference, "001-planify-dashboard");
 });
+
+test("get returns a notes file whole, and says so when it has to stop", async () => {
+  const lang = await call(get, { kind: "language", id: "ledger" }, { root: repo });
+  assert.ok(lang.ok);
+  const d = lang.data as { language: string; language_cut: number };
+  assert.equal(d.language, readFileSync(join(repo, "kits/ledger/LANGUAGE.md"), "utf8"));
+  assert.equal(d.language_cut, 0);
+  const s = makeSandbox("longnotes");
+  try {
+    const path = join(s.root, "refs/004-quiet-glass/notes.md");
+    writeFileSync(path, readFileSync(path, "utf8") + "\n" + "A line of measured values that goes on.\n".repeat(1200));
+    const ref = await call(get, { kind: "reference", id: "004-quiet-glass" }, { root: s.root });
+    assert.ok(ref.ok);
+    const r = ref.data as { notes: string; notes_cut: number };
+    assert.ok(r.notes.length <= 40000 && r.notes.endsWith("\n"), "stops at the end of a line");
+    assert.equal(r.notes.length + r.notes_cut, readFileSync(path, "utf8").length);
+    assert.match(ref.summary, /stops \d+ characters before its end; the rest is in refs\/004-quiet-glass\/notes\.md/);
+  } finally {
+    s.dispose();
+  }
+});

@@ -81,7 +81,7 @@ const FULL = 1440;
  * scaled down to fit (with zoom, not a transform: a transformed frame is its own layer, and a browser leaves
  * that layer unpainted in a screenshot); a component takes the width there is.
  */
-export function Stage({ show, height = 640, bar = true }: { show: string; height?: number; bar?: boolean }) {
+export function Stage({ show, height = 480, bar = true }: { show: string; height?: number; bar?: boolean }) {
   const { mix } = useMix();
   const [width, setWidth] = useState<number | null>(null);
   // The box as state, not a ref: it mounts only once the mix is known, and the observer must start then.
@@ -97,20 +97,33 @@ export function Stage({ show, height = 640, bar = true }: { show: string; height
     ro.observe(box);
     return () => ro.disconnect();
   }, [box]);
-  if (!mix.palette) return null;
-  const src = `/stage.html?show=${encodeURIComponent(show)}&${mixQuery(mix)}`;
+  const src = mix.palette ? `/stage.html?show=${encodeURIComponent(show)}&${mixQuery(mix)}` : "";
   const laid = width ?? (show.startsWith("page:") ? FULL : room); // the width the frame is laid out at
   const fit = room && laid > room ? room / laid : 1;
+  // As tall as what it shows, so the Studio has one scroll and a screenshot shows all of it. Measured again for
+  // every new frame (a look, a width); `height` is where it starts.
+  const frame = src + "@" + laid;
+  const [tall, setTall] = useState<{ frame: string; px: number }>();
+  const inner = tall?.frame === frame ? tall.px : height / fit;
+  if (!src) return null;
   return (
     <>
       {bar && <MixBar width={width} onWidth={setWidth} />}
-      <div className="ds-stage" ref={setBox} style={{ height }}>
+      <div className="ds-stage" ref={setBox} style={{ height: inner * fit }}>
         {room > 0 && (
           <iframe
+            key={frame}
             className={"ds-stage__frame" + (laid * fit < room ? " is-narrow" : "")}
             title={`Preview of ${show}`}
             src={src}
-            style={{ width: laid, height: height / fit, zoom: fit === 1 ? undefined : fit, marginLeft: Math.max(0, (room - laid * fit) / 2) / fit }}
+            style={{ width: laid, height: inner, zoom: fit === 1 ? undefined : fit, marginLeft: Math.max(0, (room - laid * fit) / 2) / fit }}
+            onLoad={(e) => {
+              const doc = e.currentTarget.contentDocument;
+              if (!doc) return;
+              const measure = () => setTall({ frame, px: Math.max(height / fit, doc.documentElement.scrollHeight) });
+              measure();
+              new ResizeObserver(measure).observe(doc.body); // the examples arrive after load
+            }}
           />
         )}
       </div>
@@ -119,6 +132,26 @@ export function Stage({ show, height = 640, bar = true }: { show: string; height
         {fit < 1 && <> · shown at {Math.round(fit * 100)}% of {laid}px</>}
       </p>
     </>
+  );
+}
+
+/** A page of the farm in a frame as tall as its content, so the Studio has one scroll and not two. */
+export function FileFrame({ src, title }: { src: string; title: string }) {
+  const [height, setHeight] = useState(640);
+  return (
+    <iframe
+      className="ds-stage__file"
+      title={title}
+      src={src}
+      style={{ height }}
+      onLoad={(e) => {
+        const doc = e.currentTarget.contentDocument;
+        if (!doc) return;
+        const fit = () => setHeight(doc.documentElement.scrollHeight);
+        fit();
+        new ResizeObserver(fit).observe(doc.body); // fonts and images arrive after load
+      }}
+    />
   );
 }
 
@@ -143,7 +176,7 @@ function Body({ text }: { text: string }) {
       const head = rows.length > 1 && RULE.test(rows[1]) ? cells(rows[0]) : null;
       const body = rows.slice(head ? 2 : 0).filter((r) => !RULE.test(r)).map(cells);
       out.push(
-        <div className="ds-prose__table" key={i} tabIndex={0}>
+        <div className="ds-prose__table" key={i}>
           <table>
             {head && <thead><tr>{head.map((c, j) => <th key={j} scope="col">{inline(c)}</th>)}</tr></thead>}
             <tbody>{body.map((r, j) => <tr key={j}>{r.map((c, k) => <td key={k}>{inline(c)}</td>)}</tr>)}</tbody>

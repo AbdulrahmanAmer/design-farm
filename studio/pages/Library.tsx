@@ -50,7 +50,7 @@ export function Styles() {
           </Section>
         );
       })}
-      <Section label="The mix" note={AXES.map((a) => mix[a]).join(" · ")}><Stage show="page:dashboard" height={720} /></Section>
+      <Section label="The mix" note={AXES.map((a) => mix[a]).join(" · ")}><Stage show="page:dashboard" /></Section>
     </>
   );
 }
@@ -73,39 +73,36 @@ export function Components({ name }: { name?: string }) {
         <p className="ds-lede">Each reads the look's roles and nothing else, so it works in every mix. Choose one, change the mix, copy the code.</p>
         <Problem text={all.error} />
       </Section>
-      <section className="ds-ledger__section">
-        <div className="ds-ledger__margin ds-split__list">
+      <Section label="Index" note={`${items.length} components, by layer.`}>
+        <dl className="ds-index">
           {layers.map((layer) => (
-            <div key={layer}>
-              <h2 className="ds-ledger__label">{layer}</h2>
-              <div className="ds-rows" style={{ ["--cols" as string]: "minmax(0, 1fr)" }}>
+            <div className="ds-index__row" key={layer}>
+              <dt>{layer}</dt>
+              <dd>
                 {items.filter((c) => c.layer === layer).map((c) => (
-                  <a key={c.id} className={"ds-row" + (c.id === current ? " is-current" : "")} href={"#/components/" + c.id} aria-current={c.id === current ? "page" : undefined}>
-                    <span className="ds-row__title">{c.id}{c.status === "draft" && <span className="ds-accent"> draft</span>}</span>
+                  <a key={c.id} className={"ds-index__item" + (c.id === current ? " is-current" : "")} href={"#/components/" + c.id} aria-current={c.id === current ? "page" : undefined}>
+                    {c.id}{c.status === "draft" && <span className="ds-accent"> draft</span>}
                   </a>
                 ))}
-              </div>
+              </dd>
             </div>
           ))}
-        </div>
-        <div className="ds-ledger__body">
-          {current && (
-            <>
-              <h2 className="ds-title">{current}</h2>
-              <Stage show={"component:" + current} height={420} />
-              <Facts rows={[["Layer", String(entry?.layer ?? "")], ["Variants", list(entry?.variants as string[])], ["From", String(entry?.ref ?? "")], ["Notes", entry?.note ? String(entry.note).replace(/`/g, "") : null], ["File", <span className="ds-mono">{String(entry?.file ?? "")}</span>]]} />
-              <div className="ds-tabs" role="tablist" aria-label="Source">
-                {["tsx", "css", "example"].filter((t) => code.data?.files[t]).map((t) => (
-                  <button key={t} type="button" role="tab" aria-selected={t === tab} className={"ds-pick" + (t === tab ? " is-on" : "")} onClick={() => setTab(t)}>{code.data?.files[t]?.path.split("/").pop()}</button>
-                ))}
-                {text && <button type="button" className="ds-pick" onClick={() => void navigator.clipboard.writeText(text)}>Copy</button>}
-              </div>
-              <Problem text={code.error} />
-              {text && <pre className="ds-code" tabIndex={0}>{text}</pre>}
-            </>
-          )}
-        </div>
-      </section>
+        </dl>
+      </Section>
+      {current && (
+        <Section label={current} note={String(entry?.layer ?? "")}>
+          <Stage show={"component:" + current} height={240} />
+          <Facts rows={[["Variants", list(entry?.variants as string[])], ["From", String(entry?.ref ?? "")], ["Notes", entry?.note ? String(entry.note).replace(/`/g, "") : null], ["File", <span className="ds-mono">{String(entry?.file ?? "")}</span>]]} />
+          <div className="ds-tabs" role="tablist" aria-label="Source">
+            {["tsx", "css", "example"].filter((t) => code.data?.files[t]).map((t) => (
+              <button key={t} type="button" role="tab" aria-selected={t === tab} className={"ds-pick" + (t === tab ? " is-on" : "")} onClick={() => setTab(t)}>{code.data?.files[t]?.path.split("/").pop()}</button>
+            ))}
+            {text && <button type="button" className="ds-pick" onClick={() => void navigator.clipboard.writeText(text)}>Copy</button>}
+          </div>
+          <Problem text={code.error} />
+          {text && <pre className="ds-code" tabIndex={0}>{text}</pre>}
+        </Section>
+      )}
     </>
   );
 }

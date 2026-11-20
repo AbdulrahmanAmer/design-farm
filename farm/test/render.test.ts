@@ -3,7 +3,7 @@
  * the lock wrapper when it exists). FARM_TEST_NO_BROWSER=1 skips the shots and says why.
  */
 import { strict as assert } from "node:assert";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { call } from "../ops.ts";
@@ -89,4 +89,19 @@ test("an unreachable local URL is an error that says so, not a hang", { skip }, 
   const r = await refused({ target: "http://127.0.0.1:9/", widths: [400] });
   assert.match(r.error, /did not load|did not finish|failed/i);
   assert.ok(!existsSync(join(sandbox.root, "shots", "127-0-0-1-9")), "no PNG for a page that did not load");
+});
+
+test("a box that scrolls inside the page is named, with what the picture does not show", { skip }, async () => {
+  mkdirSync(join(sandbox.root, "shots-in"), { recursive: true });
+  const page = (box: string) => `<!doctype html><html><body style="margin:0"><h1>Page</h1><div id="list" class="rows" style="${box}"><div style="height:500px">rows</div></div></body></html>`;
+  writeFileSync(join(sandbox.root, "shots-in/scrolls.html"), page("height:100px;overflow:auto"));
+  writeFileSync(join(sandbox.root, "shots-in/whole.html"), page(""));
+  const cut = await call(render, { target: "shots-in/scrolls.html", widths: [400], height: 300, full_page: true }, { root: sandbox.root });
+  assert.ok(cut.ok, JSON.stringify(cut));
+  assert.deepEqual((cut.data as { files: { clipped: unknown[] }[] }).files[0].clipped, [{ what: "div#list.rows", hidden: 400 }]);
+  assert.match(cut.summary, /Not all of it is in the picture: div#list\.rows scrolls and hides 400 px/);
+  const whole = await call(render, { target: "shots-in/whole.html", widths: [400], height: 300, full_page: true }, { root: sandbox.root });
+  assert.ok(whole.ok, JSON.stringify(whole));
+  assert.deepEqual((whole.data as { files: { clipped: unknown[] }[] }).files[0].clipped, []);
+  assert.doesNotMatch(whole.summary, /Not all of it/);
 });

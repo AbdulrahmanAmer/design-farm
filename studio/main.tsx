@@ -12,7 +12,7 @@ import { Languages, Recipes, References, Remix } from "./pages/Lists";
 const PAGES: [string, string][] = [["", "Home"], ["references", "References"], ["styles", "Styles"], ["components", "Components"], ["recipes", "Recipes"], ["languages", "Languages"], ["remix", "Remix runs"], ["tools", "Tools"]];
 
 /** "#/references/004-quiet-glass" -> ["references", "004-quiet-glass"] */
-function useRoute(): [string, string | undefined] {
+function useRoute(): [string, string | undefined, string | undefined] {
   const read = () => decodeURIComponent(location.hash.replace(/^#\/?/, "")).split("/");
   const [route, setRoute] = useState(read);
   useEffect(() => {
@@ -20,14 +20,14 @@ function useRoute(): [string, string | undefined] {
     addEventListener("hashchange", on);
     return () => removeEventListener("hashchange", on);
   }, []);
-  return [route[0] ?? "", route[1] || undefined];
+  return [route[0] ?? "", route[1] || undefined, route[2] || undefined];
 }
 
 const stored = (key: string) => { try { return localStorage.getItem(key); } catch { return null; } };
 const store = (key: string, value: string) => { try { localStorage.setItem(key, value); } catch { /* private mode */ } };
 
 function App() {
-  const [page, id] = useRoute();
+  const [page, id, view] = useRoute();
   const recipes = useOp<Page<Row & Mix>>("list", { kind: "recipe", limit: 200 }).data?.items;
   const [fallback, setFallback] = useState<string>();
   const [look, setLook] = useState(() => new URLSearchParams(location.search).get("look") ?? stored("farm.look") ?? undefined);
@@ -70,7 +70,7 @@ function App() {
           {page === "styles" && <Styles />}
           {page === "components" && <Components name={id} />}
           {page === "recipes" && <Recipes />}
-          {page === "languages" && <Languages id={id} />}
+          {page === "languages" && <Languages id={id} view={view} />}
           {page === "remix" && <Remix id={id} />}
           {page === "tools" && <Tools job={id} />}
         </main>

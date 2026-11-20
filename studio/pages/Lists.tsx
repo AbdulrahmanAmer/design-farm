@@ -1,7 +1,7 @@
 /** References, Recipes, Languages and Remix runs: a ruled list, and one entry in full. */
 import { useEffect, useState } from "react";
 import { AXES, farmFile, getJson, type Mix, type Page, type Row, useOp } from "../api";
-import { day, Facts, list, Problem, Prose, Section, Stage, useMix } from "../parts";
+import { day, Facts, FileFrame, list, Problem, Prose, Section, Stage, useMix } from "../parts";
 
 const IMAGE = /\.(png|jpe?g|webp|gif)$/i;
 
@@ -83,17 +83,18 @@ export function Recipes() {
           })}
         </div>
       </Section>
-      <Section label="On the stage" note="A page built from the library, in this look."><Stage show="page:dashboard" height={720} /></Section>
+      <Section label="On the stage" note="A page built from the library, in this look."><Stage show="page:dashboard" /></Section>
     </>
   );
 }
 
 type Kit = Row & { recipe: string; dir: string; note?: string; refs?: string[]; language: string | null; specimen: string };
 
-export function Languages({ id }: { id?: string }) {
+export function Languages({ id, view }: { id?: string; view?: string }) {
   const kits = useOp<Page>("list", { kind: "language" });
   const one = useOp<Kit>(id ? "get" : null, { kind: "language", id });
   const [dark, setDark] = useState(false);
+  const doc = view === "language";
   if (id) {
     const k = one.data;
     return (
@@ -106,15 +107,23 @@ export function Languages({ id }: { id?: string }) {
         </Section>
         {k && (
           <>
-            <Section label="Specimen" note="The language on real content.">
-              <div className="ds-tabs">
-                <button type="button" className={"ds-pick" + (dark ? "" : " is-on")} aria-pressed={!dark} onClick={() => setDark(false)}>Light</button>
-                <button type="button" className={"ds-pick" + (dark ? " is-on" : "")} aria-pressed={dark} onClick={() => setDark(true)}>Dark</button>
-              </div>
-              <div className="ds-stage"><iframe className="ds-stage__file" title={`Specimen of ${id}`} src={farmFile(k.specimen) + "?theme=" + (dark ? "dark" : "light")} /></div>
-            </Section>
             <Section label="Made from"><Facts rows={[["Recipe", k.recipe], ["References", list(k.refs)], ["Folder", <span className="ds-mono">{k.dir}</span>]]} /></Section>
-            <Section label="The language" note="LANGUAGE.md"><Prose text={k.language} /></Section>
+            <Section label={doc ? "The language" : "Specimen"} note={doc ? "LANGUAGE.md: facets, roles, components, rules." : "Every component of the language on real content."}>
+              <div className="ds-tabs">
+                <a className={"ds-pick" + (doc ? "" : " is-on")} aria-current={doc ? undefined : "page"} href={"#/languages/" + id}>Specimen</a>
+                <a className={"ds-pick" + (doc ? " is-on" : "")} aria-current={doc ? "page" : undefined} href={"#/languages/" + id + "/language"}>LANGUAGE.md</a>
+                {!doc && (
+                  <>
+                    <span className="ds-tabs__group" role="group" aria-label="Theme">
+                      <button type="button" className={"ds-pick" + (dark ? "" : " is-on")} aria-pressed={!dark} onClick={() => setDark(false)}>Light</button>
+                      <button type="button" className={"ds-pick" + (dark ? " is-on" : "")} aria-pressed={dark} onClick={() => setDark(true)}>Dark</button>
+                    </span>
+                    <a className="ds-action" href={farmFile(k.specimen) + "?theme=" + (dark ? "dark" : "light")} target="_blank" rel="noreferrer">Open the specimen alone</a>
+                  </>
+                )}
+              </div>
+              {doc ? <Prose text={k.language} /> : <div className="ds-stage"><FileFrame title={`Specimen of ${id}`} src={farmFile(k.specimen) + "?theme=" + (dark ? "dark" : "light")} /></div>}
+            </Section>
           </>
         )}
       </>
