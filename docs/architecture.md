@@ -25,20 +25,28 @@ done". Five jobs must each be a clear path:
    registry.json · tokens/ · ui/ · refs/ · kits/ · remix/ · guides/      measure/*.py (pixels, Pillow)
 ```
 
-- **One operation table.** An operation is written once: a name, a description an agent can choose from, a zod
-  input schema, the jobs it serves and a `run` function. The CLI, the MCP server and the Studio's `/api` are
+- **One operation table.** An operation is written once: a name, a description an agent can choose from, an
+  input schema, the jobs it serves and a `run` function. The schema is written with the farm's own small checker
+  (`farm/lib/schema.ts`, zod's names for the dozen shapes the inputs use): loading zod cost 100 ms on every
+  command-line call. A test holds the checker against zod on every operation; the MCP face, which has zod through
+  its SDK, reads the JSON Schema back into it. The CLI, the MCP server and the Studio's `/api` are
   generated from that table, so no face has logic of its own and none can drift from another. The Studio's
   `/api` offers the read operations only: the Studio is a window, the hands are the MCP and the command line.
 - **Every operation answers the same way**: `{ ok, summary, data, changed, next }`. `changed` lists every file it
   wrote, `next` names the operations that usually follow. A failure says what to do, not only what went wrong.
+- **Nothing derived is kept.** A built language (`kits/<id>/`) is build output: the registry entry says what it
+  is built from, `RULES.md` holds the part written by hand, and its CSS, specimen and `LANGUAGE.md` are written
+  by `farm_language_build` and again by `farm sync` or `farm serve` wherever they are missing or stale. They are
+  not committed, so they cannot drift from `tokens/` and `ui/` (one did, within an hour, while they were).
 - **registry.json stays the only list.** What used to be written by hand in three more places (the `@import`
   list in `tokens/index.css`, the font links of the Studio pages, the README tables) is generated from it by
   `farm sync`, and `farm status` reports any drift between the registry and the files.
 - **The method is written once**, in `guides/<job>.md`. `farm guide <job>`, the MCP prompts and the Studio read
   the same file; the skills in `.claude/skills/` and in `hl-design` become a few lines that route there.
 - **TypeScript that Node runs directly** (Node 22.18 or newer strips types; no build step, no `dist/`).
-  Measured here on Node 24.19: the MCP server answers its first call 265 ms after start and holds 73 MB
-  (a bare Node process holds 31 MB).
+  Measured here on Node 24.22: the MCP server lists its tools 298 ms after start and answers its first call at
+  348 ms; it held 73 MB when first measured (a bare Node process holds 31 MB). The command line loads only the
+  file of the operation it runs (`farm/ops/where.ts`).
 
 ## Layout
 
@@ -161,36 +169,40 @@ The first draft (main session): one core, two faces, Studio pages, MCP tools "gr
 ## Measured before (tag `farm-v2-baseline`) and after (2026-11-20)
 
 **Duplication**, `node scripts/dupes.mjs` (window 5 lines, at least 100 characters, tracked `ts tsx mjs js css py md
-html`, without `vendor node_modules dist shots refs remix`), the same settings both times:
+html`, without `vendor node_modules dist shots refs remix`), the same settings each time:
 
 | | duplicated lines | of | share |
 |---|---|---|---|
-| before | 2,814 | 12,890 | 21.83 % |
-| after, everything | 7,098 | 25,057 | 28.33 % |
-| after, without the three languages the tool generated (`--skip "^kits/(ledger\|dispatch\|manual)/"`) | 1,049 | 20,188 | 5.2 % |
+| before the refactor | 2,814 | 12,890 | 21.83 % |
+| while built languages were committed (at the review) | 9,738 | 29,785 | 32.69 % |
+| after | 954 | 22,991 | 4.15 % |
 
-The plain figure went **up**: `farm_language_build` writes a language as plain files (`kits/<id>/`), which are
-copies of `ui/` and `tokens/` by design, like a `dist/`, and three were built and committed today. In what people
-and agents write, duplication fell from 21.83 % to 5.2 %. What is left: `kits/map-lens/diagrams.next.mjs` and
-`kits/schematic-reference/diagrams.mjs` (107 blocks; two hand-made kits carried from another session's open work,
-not merged here), and the kept records of failed end-to-end runs under `docs/proof/e2e/`.
+The middle row is why built languages are no longer committed. What is left: `kits/map-lens/diagrams.next.mjs`
+against `kits/schematic-reference/diagrams.mjs` (107 blocks) and the two kits' `components.css` (43): both kits
+were made by hand in another project and each is meant to be copied whole into a page that cannot import the
+farm, so they share no module; their specimens are cut from that project's pages and cannot be built here. Then
+one earlier run record under `docs/proof/e2e/` (35 blocks; the other three are kept as their difference to the
+final record), and small pairs under 12 blocks.
 
-**Speed**, three runs each, median. From the command line (`node scripts/timings.mjs scripts/timings.spec.json`),
-where every call pays the start of Node (about 250 ms, of which zod is 100 ms):
+**Speed**, three runs each, median (`node scripts/timings.mjs scripts/timings.spec.json`, `node scripts/startup.mjs`):
 
 | path | before | after | |
 |---|---|---|---|
-| build | 5,102 ms | 8,662 ms | slower: it now typechecks two projects and builds the Studio |
-| typecheck | 3,104 ms | 3,598 ms (+ 3,113 ms for `farm/`) | slower: more code |
-| test | 12,364 ms | 84,829 ms | not like for like: 30 Python tests then; 170 Node tests now, most with a real browser, plus the 30 |
-| measure an image | 2,575 ms | 1,512 ms | faster |
-| remix check | 977 ms | 1,386 ms | slower: Node starts Python |
-| export tokens | 98 ms | 257 ms | slower: the start of Node |
-| render one page | 2,672 ms | 3,952 ms | slower: it waits for the page's requests to end, reports what the picture hides, runs behind the browser lock and confirms the browser is gone |
+| export tokens | 98 ms | 91 ms | |
+| render one page | 2,672 ms | 1,550 ms | it also waits for the page's requests and says what the picture hides |
+| measure an image | 2,575 ms | 1,134 ms | |
+| remix check | 977 ms | 929 ms | and it now writes the sheet in the same run |
+| typecheck | 3,104 ms | 697 ms | incremental; both projects in one `tsc -b` |
+| build | 5,102 ms | 3,443 ms | the first build of a fresh copy takes about 7.5 s: twice the code, nothing cached yet |
+| test, the 30 Python tests | 12,364 ms | 8,348 ms | like for like |
+| test, everything | 12,364 ms | 70,420 ms | not like for like: 182 Node tests were added, most with a real browser |
+| status / search (new) | | 121 ms / 132 ms | from the command line |
 
-Through the MCP server an agent keeps open (`node scripts/startup.mjs`), which is the path the refactor was for:
-the server lists its 26 tools 357 ms after start and gives a first answer at 408 ms; then `farm_status` 11 ms ·
-`farm_get` 2 ms · `farm_tokens` 6 ms · `farm_search` 20 ms · `farm_lint` (one folder) 149 ms ·
-`farm_measure_image` 1,035 ms · `farm_render` 3,719 ms. The Studio answers 589 ms after `farm serve`.
-So: reading the farm is some hundred times faster than opening files and running a script each time; measuring an
-image is faster; a render is one second **slower** than the bare screenshot it replaced, and the build is slower.
+Through the MCP server an agent keeps open: tools listed 298 ms after start, first answer at 348 ms; then
+`farm_get` 2 ms · `farm_tokens` 6 ms · `farm_status` 12 ms · `farm_search` 25 ms · `farm_lint` (one folder) 150 ms ·
+`farm_measure_image` 1,042 ms · `farm_render` 1,446 ms. The Studio answers 506 ms after `farm serve`.
+
+The first after-measure was slower than before on export (257 ms), render (3,952 ms) and build (8,662 ms). What
+it was, found by timing the parts: zod loading on every command-line call (100 ms) and the whole table (50 ms);
+a timer left running beside the browser's close, which held every render's worker open for 2 s; two full
+typechecks one after the other.
