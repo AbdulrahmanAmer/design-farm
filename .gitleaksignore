@@ -1,0 +1,3 @@
+# Checked false positives: localStorage key names in a theme script, not secrets (2026-12-14).
+58dfe2d9c2d71f80dc80b4b2aad744a69365bc08:refs/003-lens-glass/source/theme.js:generic-api-key:10
+58dfe2d9c2d71f80dc80b4b2aad744a69365bc08:refs/003-lens-glass/source/theme.js:generic-api-key:55
