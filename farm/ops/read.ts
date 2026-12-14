@@ -60,6 +60,7 @@ export const JOBS: Record<string, { job: Job; title: string }> = {
   harvest: { job: 3, title: "Turn a reference image into a full design language" },
   remix: { job: 4, title: "Produce a new design language from farmed designs" },
   knowledge: { job: 5, title: "Use what the farm knows to create a new component" },
+  "style-sheet": { job: 6, title: "References in, a design system and style sheet for an app out" },
 };
 
 export const guide = (ops: () => Op[]) =>
@@ -67,15 +68,16 @@ export const guide = (ops: () => Op[]) =>
     name: "guide",
     title: "Method for a job",
     description:
-      "The farm's method for one of its five jobs, as numbered steps with the tool to call at each step, plus the list of tools that serve the job. Jobs: unslop (fix an AI-looking screen), component (new component), harvest (reference image to design language), remix (something new from farmed designs), knowledge (new component from what the farm knows). Read it before starting a job; it replaces the harvest, remix and unslop skill texts.",
+      "The farm's method for one of its jobs, as numbered steps with the tool to call at each step, plus the list of tools that serve the job. Jobs: unslop (fix an AI-looking screen), component (new component), harvest (reference image to design language), remix (something new from farmed designs), knowledge (new component from what the farm knows), style-sheet (references in, an app's design system out: harvest every reference first, then blend or remix, then build the language). Read it before starting a job; it replaces the harvest, remix and unslop skill texts.",
     kind: "read",
-    jobs: [1, 2, 3, 4, 5],
-    input: z.strictObject({ job: z.enum(["unslop", "component", "harvest", "remix", "knowledge"]).describe("Which job") }),
+    jobs: [1, 2, 3, 4, 5, 6],
+    input: z.strictObject({ job: z.enum(["unslop", "component", "harvest", "remix", "knowledge", "style-sheet"]).describe("Which job") }),
     example: { job: "remix" },
     run({ job }, { root }) {
       const path = `guides/${job}.md`;
       if (!existsSync(join(root, path))) throw new FarmError(`${path} is missing.`, "Restore the guides/ folder from git.");
-      const tools = ops().filter((op) => op.jobs.includes(JOBS[job].job) && (op.faces ?? ["mcp"]).includes("mcp"))
+      const serves = JOBS[job].job === 6 ? [3, 4] : [JOBS[job].job];
+      const tools = ops().filter((op) => op.jobs.some((j) => serves.includes(j)) && (op.faces ?? ["mcp"]).includes("mcp"))
         .map((op) => ({ tool: "farm_" + op.name, kind: op.kind, purpose: op.title }));
       return { summary: `${JOBS[job].title}: ${path}.`, data: { job, title: JOBS[job].title, path, guide: readFileSync(join(root, path), "utf8"), tools } };
     },

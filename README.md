@@ -5,7 +5,7 @@ independent **facets** (palette, depth, shape, type, density), and keeps the com
 **role-only React components** that work under any combination of facets. Each new reference adds options to
 the axes, so the number of looks multiplies, including ones no reference ever had.
 
-Version 0.2.0. Today it holds 16 references, 21 palettes, 5 depths, 5 shapes, 7 types and 3 densities
+Version 0.2.1. Today it holds 16 references, 21 palettes, 5 depths, 5 shapes, 7 types and 3 densities
 (11,025 looks), 21 recipes, 57 components and 5 languages. `node bin/farm.mjs status` gives the current figures.
 
 ## Install
@@ -38,9 +38,10 @@ what usually follows. A refusal says what to do instead.
 comma list or a repeated flag (`--widths 1360,390`), an object is JSON (`--mix '{"palette":"ink"}'`); or pass everything at once with `--input '{...}'`.
 Below, `farm` stands for `node bin/farm.mjs` (or `npm run farm --`).
 
-## The five jobs
+## The jobs
 
-Each job is a path through the operations. `farm guide --job <name>` prints its numbered steps.
+Each job is a path through the operations. `farm guide --job <name>` prints its numbered steps. Agents start with
+[`.claude/skills/design-farm/SKILL.md`](.claude/skills/design-farm/SKILL.md): every capability and the order that makes it work.
 
 | Job | Use it to | Starts with |
 |---|---|---|
@@ -49,6 +50,10 @@ Each job is a path through the operations. `farm guide --job <name>` prints its 
 | `harvest` | turn a reference image into a design language | `farm ref_add`, then `farm measure_image` |
 | `remix` | make a new language from farmed designs: new, measured, never a copy | `farm remix_start` |
 | `knowledge` | create a component from what the farm already knows | `farm search`, `farm get` |
+| `style-sheet` | turn references (and the app as it is) into a design system and style sheet for an app | `farm guide --job style-sheet`: harvest each reference first, then blend or remix |
+
+Order matters: a reference must be **harvested** (image-to-code rebuild, then facets) before it can be blended or
+remixed; `remix_start` refuses one that is not.
 
 The server has no model of its own: the agent's model makes the design decisions, and the farm gives it facts,
 scaffolds, measured gates and the write into the registry. [docs/architecture.md](docs/architecture.md) says why.
@@ -106,7 +111,7 @@ farm language_build --id my-blend --recipe <recipe> --dark <night-recipe>   # a 
 | `component_variant` | record a variant you added to an existing component | `farm component_variant --name Button --variant link` |
 | `component_done` | take a component off draft once its example and lint pass | `farm component_done --name LedgerSlip` |
 | `ref_add` | take a reference image in (the image stays local, notes are committed) | `farm ref_add --image ~/shot.png --slug acme-board --title "Acme board" --origin "<url>"` |
-| `facet_add` | add a facet you wrote to an axis (checks roles and contrast) | `farm facet_add --axis palette --id dusk --file dusk.css --ref 018-acme-board` |
+| `facet_add` | add a facet you wrote to an axis (checks roles and contrast); `--blend` names every reference a mixed facet draws on | `farm facet_add --axis palette --id dusk --file dusk.css --ref 018-acme-board` |
 | `recipe_add` | name a mix of five facets | `farm recipe_add --name dusk-soft --palette dusk --depth flat --shape soft --type manrope --density comfortable` |
 | `remix_start` | open a remix run from a reference | `farm remix_start --ref 001-planify-dashboard --slug farm-home` |
 | `remix_check` | measure every direction of a run against its reference | `farm remix_check --run 001-farm-home --reference refs/001-planify-dashboard/reference.png` |

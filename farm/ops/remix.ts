@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { join } from "node:path";
 import * as z from "../lib/schema.ts";
 import { defineOp, FarmError, type Op } from "../ops.ts";
-import { abs, addBaseRoles, addRecipe, existingBlock, ID, knownRoles, needRef, rawBlocks, sameRoles, type GrowRegistry } from "../lib/grow.ts";
+import { abs, addBaseRoles, addRecipe, existingBlock, harvestedFrom, ID, knownRoles, needRef, rawBlocks, sameRoles, type GrowRegistry } from "../lib/grow.ts";
 import { py } from "../lib/py.ts";
 import { AXES, checkRegistry, loadRegistry, saveRegistry, type Axis } from "../lib/registry.ts";
 import { syncFiles } from "../lib/sync.ts";
@@ -30,7 +30,7 @@ export const remixStart = defineOp({
   name: "remix_start",
   title: "Open a remix run",
   description:
-    "Opens a remix run from a registered reference: creates remix/<NNN>-<slug>/contract.json as a skeleton (NNN is the reference's number) and returns the run id, the contract path and, when the reference image is on this machine, its numbers (tone, accent share, accent hue). The same ref and slug again changes nothing. Next: write the contract (subject, keep, drop, directions), then one clean-room builder per seat; farm_guide with job remix has the steps. Use farm_remix_check to measure a run that is built.",
+    "Opens a remix run from a registered, harvested reference (one that a facet, recipe, component or language came from; an unharvested one is refused: harvest it first with job harvest): creates remix/<NNN>-<slug>/contract.json as a skeleton (NNN is the reference's number) and returns the run id, the contract path and, when the reference image is on this machine, its numbers (tone, accent share, accent hue). The same ref and slug again changes nothing. Next: write the contract (subject, keep, drop, directions), then one clean-room builder per seat; farm_guide with job remix has the steps. Use farm_remix_check to measure a run that is built.",
   kind: "write",
   jobs: [4],
   input: z.strictObject({
@@ -47,7 +47,11 @@ export const remixStart = defineOp({
       if (readJson(join(root, contract)).reference?.ref === ref) return { summary: `Remix run ${id} is already open; nothing changed.`, data: { run: id, contract, reference: null }, changed: [], next: ["Write the contract, then one clean-room builder per seat"] };
       throw new FarmError(`Remix run ${id} exists for another reference.`, "Use another slug: a run is never overwritten.");
     }
-    needRef(loadRegistry(root), ref);
+    const reg = loadRegistry(root);
+    needRef(reg, ref);
+    if (!harvestedFrom(reg, ref).length)
+      throw new FarmError(`Reference ${ref} is not harvested: no facet, recipe, component or language in the registry comes from it, so a remix has nothing of it to draw on.`,
+        `Harvest it first: farm_guide with job harvest (image to code, measure, facet_add and recipe_add with ref ${ref}); for several references, farm_guide with job style-sheet.`);
     const r = py(root, "remix.py", ["init", ref, slug, ...(image ? ["--image", abs(root, image)] : [])]);
     if (r.code !== 0) throw new FarmError(`remix init failed: ${lastLine(r.stderr) || lastLine(r.stdout)}`, "The reference must be registered (farm_ref_add), or pass image.");
     const metrics = /reference metrics: (\{.*\})/.exec(r.stdout);

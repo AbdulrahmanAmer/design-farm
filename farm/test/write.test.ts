@@ -250,6 +250,12 @@ describe("remix_start, remix_check, remix_bank", () => {
     assert.deepEqual(good(await run(remixStart, { ref: "001-planify-dashboard", slug: "again" }, s)).changed, []);
     refused(await run(remixStart, { ref: "001-nope", slug: "again" }, s), /exists for another reference/, /another slug/);
   });
+  test("remix_start refuses a reference nothing was harvested from, and names the harvest", async () => {
+    const added = good(await run(refAdd, { image: STAND_IN, slug: "not-harvested", title: "Not harvested", origin: "test" }, s));
+    const id = (added.data as { id: string }).id;
+    refused(await run(remixStart, { ref: id, slug: "too-early", image: STAND_IN }, s), /not harvested/, /job harvest/);
+    assert.ok(!existsSync(join(s.root, `remix/${id.split("-")[0]}-too-early`)), "a refused run left a folder");
+  });
   test("remix_check without the reference image is a refusal that names reference and DESIGN_FARM_REFS", async () => {
     refused(await run(remixCheck, { run: "001-farm-home" }, s), /reference image is not on this machine/, /reference.*DESIGN_FARM_REFS/);
     refused(await run(remixCheck, { run: "009-none" }, s), /No remix run "009-none"/, /Runs: .*001-farm-home/);

@@ -4,12 +4,16 @@ A farm of design languages. References go in; independent **facets** (palette, d
 **role-only components** come out. Any facet combines with any other, so the farm holds looks that no single
 reference had. This file is the entry for every agent (OpenCode and Codex read it; Claude Code through `CLAUDE.md`).
 
+**Read `.claude/skills/design-farm/SKILL.md` before the first farm call**: every capability, and the order of steps
+that makes each one work. The one rule most often broken: **harvest a reference (image to code, then facets) before
+anything blends or remixes it**; `farm_remix_start` refuses an unharvested reference.
+
 ## Start here
 
 ```bash
 node bin/farm.mjs status          # what the farm holds, and whether registry.json and the files agree
 node bin/farm.mjs help            # every operation, by kind, with the jobs it serves
-node bin/farm.mjs guide --job harvest     # the method for a job: unslop | component | harvest | remix | knowledge
+node bin/farm.mjs guide --job harvest     # the method for a job: unslop | component | harvest | remix | knowledge | style-sheet
 ```
 
 Every operation exists three times from one table (`farm/ops/`): as a command (`farm <name>`), as an MCP tool
@@ -19,7 +23,7 @@ wrote, `next` what usually follows; a refusal says what to do instead.
 
 First run: `npm install`, `pip install -r requirements.txt`, `npm run doctor`.
 
-## The five jobs
+## The jobs
 
 | Job | Start with |
 |---|---|
@@ -28,6 +32,7 @@ First run: `npm install`, `pip install -r requirements.txt`, `npm run doctor`.
 | 3 Turn a reference image into a design language | `farm_guide` job `harvest`, then `farm_ref_add` and `farm_measure_image` |
 | 4 Produce a new design language from farmed designs | `farm_guide` job `remix`, then `farm_remix_start` |
 | 5 Use what the farm knows to create a component | `farm_guide` job `knowledge`, then `farm_search` |
+| 6 References in, a design system / style sheet for an app out | `farm_guide` job `style-sheet`: harvest every reference (3), then blend or remix (4), then `farm_language_build` |
 
 Before writing any front-end from scratch, ask the farm first (`farm_search`, `farm_list`, `farm_get`,
 `farm_component_code`, `farm_tokens`). To see anything, `farm_render`.

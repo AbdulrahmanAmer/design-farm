@@ -58,7 +58,7 @@ for (const op of offered) {
 }
 
 test("each job is a prompt and a resource; the registry is a resource", async () => {
-  const jobs = ["unslop", "component", "harvest", "remix", "knowledge"];
+  const jobs = ["unslop", "component", "harvest", "remix", "knowledge", "style-sheet"];
   const { prompts } = await client.listPrompts();
   assert.deepEqual(prompts.map((p) => p.name).sort(), jobs.map((j) => "farm_" + j).sort());
   const prompt = await client.getPrompt({ name: "farm_remix" });

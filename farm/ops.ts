@@ -4,8 +4,8 @@
  */
 import * as z from "./lib/schema.ts";
 
-/** The five jobs of docs/architecture.md. */
-export type Job = 1 | 2 | 3 | 4 | 5;
+/** The five jobs of docs/architecture.md, and job 6 that strings 3 and 4 together (guides/style-sheet.md). */
+export type Job = 1 | 2 | 3 | 4 | 5 | 6;
 export type Kind = "read" | "check" | "write";
 export type Face = "cli" | "mcp" | "api";
 

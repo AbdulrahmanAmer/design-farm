@@ -6,6 +6,8 @@ reasoning is in `docs/remix.md`. Three roles that never merge: the **reader** se
 
 ## Steps
 
+0. **Harvested first.** Every reference the run draws on is harvested (job 3: image to code, facets, recipe).
+   `farm_remix_start` refuses a reference nothing was harvested from. Several references: `farm_guide` job `style-sheet`.
 1. **Start.** `farm_remix_start` with the reference id and a slug: it opens `remix/NNN-slug/` with a contract
    skeleton and the reference's numbers. (`farm_measure_image` gives the same numbers for any image.)
 2. **Reader: write `contract.json`.**

@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { after, test } from "node:test";
 import { call } from "../ops.ts";
 import { render } from "../ops/render.ts";
+import { findLockWrapper } from "../lib/browser.ts";
 import { makeSandbox } from "./sandbox.ts";
 
 const sandbox = makeSandbox("render");
@@ -25,6 +26,15 @@ const refused = async (input: object) => {
   assert.equal(r.ok, false, JSON.stringify(input));
   return r as { ok: false; error: string; hint: string };
 };
+
+test("under the browser lock already (HL_BROWSER_PROFILE set by the wrapper), render does not take the lock again", () => {
+  const dir = makeSandbox("lockwrap").root;
+  writeFileSync(join(dir, "browser.mjs"), "// stand-in for the lock wrapper\n");
+  writeFileSync(join(dir, "browser.cmd"), "@echo off\n");
+  writeFileSync(join(dir, "browser"), "#!/bin/sh\n");
+  assert.equal(findLockWrapper({ PATH: dir }), join(dir, "browser.mjs"), "a wrapper on PATH is found");
+  assert.equal(findLockWrapper({ PATH: dir, HL_BROWSER_PROFILE: join(dir, "profile") }), undefined, "inside the wrapper it would wait for its own lock");
+});
 
 test("a host that is not local is refused, with the hint", async () => {
   const r = await refused({ target: "https://example.com" });

@@ -93,9 +93,10 @@ export const facetAdd = defineOp({
     derived: z.boolean().optional().describe("True when it was not measured from a reference"),
     remix: z.string().optional(), note: z.string().optional(), status,
     fonts: z.string().optional().describe('Type facets: the Google Fonts css2 query, e.g. "family=Manrope:wght@400;500;600;700"'),
+    blend: z.array(z.string()).optional().describe("Reference ids this facet blends, when it was drawn from several (each must be registered)"),
   }),
   example: { axis: "shape", id: "crisp", file: "tokens/facets/shape/crisp.css" },
-  run({ axis, id, file, ref, derived, remix, note, status, fonts }, { root }) {
+  run({ axis, id, file, ref, derived, remix, note, status, fonts, blend }, { root }) {
     const reg = loadRegistry(root) as GrowRegistry;
     const src = abs(root, file);
     if (!existsSync(src)) throw new FarmError(`${file} does not exist.`, "Write the facet CSS to a file first, then pass its path (absolute, or relative to the farm root).");
@@ -121,6 +122,7 @@ export const facetAdd = defineOp({
       throw new FarmError(`${dest} already exists but is not registered.`, "Pick another id, or remove the stray file after checking it with farm_status.");
     }
     needRef(reg, ref);
+    for (const b of blend ?? []) needRef(reg, b);
     const model = axis === "palette" ? "violet" : axis === "depth" ? "lifted" : null;
     if (model) {
       const have = existingBlock(root, axis, model);
@@ -140,6 +142,7 @@ export const facetAdd = defineOp({
       if (bad.length) throw new FarmError(`palette "${id}" fails ${bad.length} contrast pair(s) that must hold: ${bad.map(pairText).join("; ")}.`, "Darken or lighten the roles named, then call again. Nothing was written.");
       const entry: Facet = { id };
       if (ref) entry.ref = ref;
+      if (blend?.length) entry.blend = blend;
       if (derived) entry.derived = true;
       if (remix) entry.remix = remix;
       if (status) entry.status = status;

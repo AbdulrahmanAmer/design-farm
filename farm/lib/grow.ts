@@ -134,6 +134,16 @@ export function addBaseRoles(root: string, run: string, defaults: Record<string,
 }
 
 /** A reference id that must exist, or a FarmError that lists the ones that do. */
+/** What the farm took from a reference: facets (by ref or blend), recipes, components and languages. Empty means not harvested. */
+export function harvestedFrom(reg: Registry, ref: string): string[] {
+  const out: string[] = [];
+  for (const axis of AXES) for (const f of reg.facets[axis] ?? []) if (f.ref === ref || (Array.isArray(f.blend) && f.blend.includes(ref))) out.push(`${axis}/${f.id}`);
+  for (const [name, r] of Object.entries(reg.recipeRefs ?? {})) if (r === ref) out.push(`recipe ${name}`);
+  for (const c of reg.components ?? []) if ((c as { ref?: string }).ref === ref) out.push(`component ${c.name}`);
+  for (const k of reg.kits ?? []) if (k.refs?.includes(ref)) out.push(`language ${k.id}`);
+  return out;
+}
+
 export function needRef(reg: Registry, ref: string | undefined): void {
   if (ref && !reg.refs.some((r) => r.id === ref)) throw new FarmError(`No reference "${ref}".`, `Known: ${list(reg.refs.map((r) => r.id))}. A new one comes in with farm_ref_add.`);
 }

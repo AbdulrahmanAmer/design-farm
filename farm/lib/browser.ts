@@ -278,9 +278,11 @@ export async function shootHere(shots: Shot[], root: string): Promise<ShotResult
   }
 }
 
-/** The `browser.mjs` of the lock wrapper when a `browser` launcher is on PATH. */
-export function findLockWrapper(): string | undefined {
-  for (const dir of (process.env.PATH ?? process.env.Path ?? "").split(delimiter).filter(Boolean)) {
+/** The `browser.mjs` of the lock wrapper when a `browser` launcher is on PATH; none when this process already runs under
+ * the lock (the wrapper gives its command HL_BROWSER_PROFILE): taking it again from inside would wait for itself. */
+export function findLockWrapper(env: NodeJS.ProcessEnv = process.env): string | undefined {
+  if (env.HL_BROWSER_PROFILE) return undefined;
+  for (const dir of (env.PATH ?? env.Path ?? "").split(delimiter).filter(Boolean)) {
     const mjs = join(dir, "browser.mjs");
     if (existsSync(mjs) && (existsSync(join(dir, "browser")) || existsSync(join(dir, "browser.cmd")))) return mjs;
   }
