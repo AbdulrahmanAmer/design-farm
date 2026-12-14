@@ -15,3 +15,6 @@ refs/*/*.gif
 # Remix: a sheet that shows the reference beside our directions stays local for the same reason.
 remix/*/proof/*.local.png
 remix/*/reference.*
+
+# A saved copy of someone else's web page is their work too: kept locally, never committed.
+refs/*/page.html
