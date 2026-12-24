@@ -1,0 +1,11 @@
+{
+  "shape": 1,
+  "name": "Example shop",
+  "house": "house",
+  "parts": ["house/parts"],
+  "tokens": ["styles/app.css"],
+  "pages": ["src"],
+  "take": { "@house/*": "house/*" },
+  "themes": ["light", "dark"],
+  "classes": "styles/finished"
+}

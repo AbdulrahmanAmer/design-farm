@@ -10,7 +10,8 @@ owns the project.
   stage and two pages, green from the start.
 - **An app that already stands:** write `house.json` beside its `package.json` (`docs/house.md`), naming the folders where
   its parts, tokens and pages lie today. `farm_house_report` then says what is there: how many looks its keys, fields
-  and sheets have, which are nearly the same, which pages style themselves.
+  and sheets have, which are nearly the same, which pages style themselves. Its look is class lists (Tailwind): build it once
+  and name the finished style sheet as `classes`, or the report can only say how many lists it could not read.
 - **One more component of the farm:** `farm_house_part`. From then on it belongs to the house.
 - **What has moved apart:** `farm_house_sync` with `check`. Without it, only files the house left alone are renewed. A new
   look of the farm never arrives by sync: it is a candidate in a round.

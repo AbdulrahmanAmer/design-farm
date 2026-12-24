@@ -14,8 +14,7 @@ const shownIn = (root: string, files: readonly string[]): string[] => { const ba
 const STUDIO = "http://127.0.0.1:5178/#/rounds";
 
 const LAST_LONG_AGO = 60;
-export function picks(root: string, placed: Placed) {
-  const { parts, alike } = facts(root, placed);
+export function picks(root: string, placed: Placed, { parts, alike }: Pick<ReturnType<typeof facts>, "parts" | "alike"> = facts(root, placed)) {
   return parts.map((part) => {
     const days = part.changed ? Math.floor((Date.now() - Date.parse(part.changed)) / 864e5) : null;
     const versions = historyOf(placed, part.name).versions;
@@ -85,7 +84,7 @@ export const roundTry = defineOp({
   },
 });
 
-const brief = ({ id, by, says, shown }: Round["candidates"][number]) => ({ id, by, says, ok: shown?.ok ?? null, why: shown?.why ?? [], numbers: shown?.numbers ?? {} });
+const brief = ({ id, by, says, shown }: Round["candidates"][number]) => ({ id, by, says, ok: shown?.ok ?? null, why: shown?.why ?? [], numbers: shown?.numbers ?? {}, ...(shown?.unchecked ? { unchecked: shown.unchecked } : {}) });
 
 export const roundCheck = defineOp({
   name: "round_check",

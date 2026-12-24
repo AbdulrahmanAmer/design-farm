@@ -6,7 +6,7 @@ import { dirname, extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { FarmError } from "../ops.ts";
 import { FILE, type Placed } from "../../houses/react-vite/house/maker/config.ts";
-import { treeOf } from "../../houses/react-vite/house/maker/tree.ts";
+import { finishedFiles, treeOf } from "../../houses/react-vite/house/maker/tree.ts";
 import { HISTORY, ROUNDS } from "../../houses/react-vite/house/maker/versions.ts";
 
 const NEVER = /(?:^|\/)(?:node_modules|dist|\.git|\.env[^/]*|android|ios|coverage)(?:\/|$)/;
@@ -43,6 +43,7 @@ export function copyOf(placed: Placed, dir: string, folder: string, swap: Bytes 
     mkdirSync(dirname(join(dir, file)), { recursive: true });
     cpSync(join(placed.root, file), join(dir, file));
   }
+  for (const file of finishedFiles(placed)) if (!existsSync(join(dir, file))) { mkdirSync(dirname(join(dir, file)), { recursive: true }); cpSync(join(placed.root, file), join(dir, file)); }
   for (const [file, bytes] of swap ?? []) { mkdirSync(dirname(join(dir, file)), { recursive: true }); writeFileSync(join(dir, file), bytes); }
   writeFileSync(join(dir, FILE), JSON.stringify(placed.house));
   for (let at = placed.root; ; at = dirname(at)) {

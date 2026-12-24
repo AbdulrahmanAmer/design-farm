@@ -5,9 +5,9 @@ import { numbersOf, PLAIN, type Round, type Shown } from "./round.ts";
 const esc = (text: string): string => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const urlOf = (root: string, file: string): string => `file:///${posix.join(root.replaceAll("\\", "/"), file)}`;
 
-export function inWords({ numbers }: Shown): string {
+export function inWords({ numbers, unchecked = [] }: Shown): string {
   const found = Object.entries(numbers).filter(([check, count]) => count > 0 && PLAIN[check]).map(([check, count]) => `${count} ${PLAIN[check]}`);
-  return found.length ? found.join(", ") : "nothing to complain about";
+  return `${found.length ? found.join(", ") : "nothing to complain about"}${unchecked.length ? `; not checked, ${unchecked.join("; ")}` : ""}`;
 }
 
 const STYLE = `

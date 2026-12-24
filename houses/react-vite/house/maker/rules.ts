@@ -85,6 +85,12 @@ export function pageFaults(text: string, { file, house, names, words }: PageAsks
   return faults;
 }
 
+export function wordsIn(text: string): Set<string> {
+  const words = new Set<string>();
+  walk(parse(text), (node) => { if (ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddleOrTemplateTail(node)) for (const [word] of node.text.matchAll(/\S+/g)) words.add(word); });
+  return words;
+}
+
 export interface Worn { exact: Set<string>; begun: Set<string>; tags: Map<string, Set<string>> }
 
 export function wornIn(text: string): Worn {
@@ -146,7 +152,7 @@ export function sheetFaults(css: string, mine: Worn, others: readonly { name: st
   return faults;
 }
 
-export function partFaults(code: string, sheet: string, states: string): Fault[] {
+export function partFaults(code: string, sheet: string, states: string, isDressed = false): Fault[] {
   const source = parse(code);
   const faults: Fault[] = [];
   const add = (kind: Kind, at: number, says: string) => faults.push({ kind, line: source.getLineAndCharacterOfPosition(at).line + 1, says });
@@ -163,7 +169,7 @@ export function partFaults(code: string, sheet: string, states: string): Fault[]
     if (ts.isJsxAttribute(node) && nameOf(node) === "style" && node.initializer && !/^\{\s*(?:\{\s*\[?\s*["'`]--|\w+\s*\})/.test(node.initializer.getText())) add("look", node.getStart(), "style in place");
     if (ts.isStringLiteralLike(node) && COLOUR.test(node.text)) add("look", node.getStart(), `a colour in the code: ${node.text.slice(0, 40)}`);
   });
-  if (raw && !rules.size) add("naked", 0, "naked: no style");
+  if (raw && !rules.size && !isDressed) add("naked", 0, "naked: no style");
   faults.push(...mixedKinds(source).map(({ at, says }) => ({ kind: "alike" as const, line: source.getLineAndCharacterOfPosition(at).line + 1, says })));
   for (const { pos } of noteRanges(code)) add("note", pos, "a note in the code");
   return faults;

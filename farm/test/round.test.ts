@@ -233,3 +233,27 @@ test("a style goes the same way: a recipe of the farm is a candidate for every p
   assert.equal(historyOf(placed, "style-look").kept[0].losers[0].id, "ink");
   assert.equal(reds(), "");
 });
+
+test("a round looks at the class lists of a candidate through the finished sheet, and says plainly when it could not", async () => {
+  const house = read("house.json");
+  const glow = (id: string) => {
+    const file = at(`house/rounds/badge/${readdirSync(at("house/rounds/badge"))[0]}/${id}/Badge.tsx`);
+    const code = readFileSync(file, "utf8");
+    assert.ok(code.includes('"ds-badge"'));
+    writeFileSync(file, code.replace('"ds-badge"', '"ds-badge built-glow"'));
+  };
+  type Told = { data: { today: { slop: number }; candidates: { ok: boolean; why: string[]; numbers: { slop: number }; unchecked?: string[] }[] } };
+  await fine("round_try", { piece: "badge", id: "glow", by: "a test", says: "A glow." });
+  glow("glow");
+  const blind = (await fine("round_check", { piece: "badge" }) as unknown as Told).data;
+  assert.match(blind.candidates[0].unchecked!.join(), /habits of machine design: 1 class list in 1 part wears classes that no named sheet explains \(built-glow\)/);
+  try {
+    mkdirSync(at("dist"), { recursive: true });
+    writeFileSync(at("dist/app.css"), ".built-glow { box-shadow: 0 0 24px oklch(0.6 0.25 260 / 50%); }\n");
+    writeFileSync(at("house.json"), JSON.stringify({ ...JSON.parse(house) as object, classes: "dist/app.css" }));
+    const seen = (await fine("round_check", { piece: "badge" }) as unknown as Told).data;
+    assert.equal(seen.candidates[0].unchecked, undefined);
+    assert.equal(seen.candidates[0].numbers.slop, seen.today.slop + 1);
+    assert.match(seen.candidates[0].why.join(), /1 habits of machine design, today 0/);
+  } finally { writeFileSync(at("house.json"), house); rmSync(at("dist"), { recursive: true, force: true }); rmSync(at("house/rounds/badge"), { recursive: true, force: true }); }
+});

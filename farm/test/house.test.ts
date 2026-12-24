@@ -186,6 +186,9 @@ test("the report: numbers a person reads in a minute, written beside the project
   assert.ok(told.ok, JSON.stringify(told));
   const text = readFileSync(join(root, "shots", "one.md"), "utf8");
   assert.match(text, /\*\*6 parts, 0 without style, 0 without a drawn state, 0 look-alike pairs \(0 without any difference\), 0 of \d+ page files with a look of their own\.\*\* Gate by the farm's rules: green/);
+  const rows = [...text.matchAll(/^\| (keys|fields|titles|sheets|chips|text sizes|weights|corners|colours|shadows|times) \| (.*) \|$/gm)].map(([, what, numbers]) => `${what} ${numbers.replaceAll(" | ", " ")}`);
+  assert.deepEqual(rows, ["keys 1 20 0", "fields 0 0 0", "titles 1 1 0", "sheets 1 2 0", "chips 2 5 0", "text sizes 13 6 0", "weights 5 2 0", "corners 16 8 1", "colours 77 23 0", "shadows 19 9 0", "times 4 4 0"], "a plain house keeps the numbers of 0.3.0");
+  assert.doesNotMatch(text, /could not see|not readable|inside one part/);
   const count = (what: string) => Number(new RegExp(`\\| ${what} \\| \\d+ \\| (\\d+) \\| (\\d+)`).exec(text)![1]);
   const sizes = count("text sizes");
   const css = read(BUTTON);

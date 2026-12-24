@@ -5,7 +5,7 @@ import { exportsOf, wornIn, type Worn } from "./rules.ts";
 
 export interface Source { file: string; text: string }
 export interface Part { name: string; folder: string; files: string[]; codes: Source[]; sheets: Source[]; states: Source | null; exports: string[]; worn: Worn; inside: string[]; on: string[] }
-export interface Tree { parts: Part[]; pages: Source[]; loose: Source[]; tokens: Source[] }
+export interface Tree { parts: Part[]; pages: Source[]; loose: Source[]; tokens: Source[]; finished: Source[]; beside: Source[]; placed: Placed }
 
 const read = (placed: Placed, file: string): Source => ({ file, text: fs.readFileSync(path.join(placed.root, file), "utf8").replaceAll("\r\n", "\n") });
 const isCode = (file: string): boolean => /\.[jt]sx$/.test(file) && !/\.(?:test|spec|stories|example)\.[jt]sx$/.test(file);
@@ -47,6 +47,8 @@ export function partsOf(placed: Placed): Part[] {
   }).filter(({ exports }) => exports.length).sort((a, b) => (a.name < b.name ? -1 : 1));
 }
 
+export const finishedFiles = ({ root, house: { classes } }: Placed): string[] => (classes ? under(path.join(root, classes), (file) => file.endsWith(".css")).map((file) => (file ? `${classes}/${file}` : classes)) : []);
+
 export function treeOf(placed: Placed): Tree {
   const { house, root } = placed;
   const parts = partsOf(placed);
@@ -69,7 +71,8 @@ export function treeOf(placed: Placed): Tree {
     return [...(direct.get(part.name) ?? []), ...(holders.get(part.name) ?? []).flatMap((one) => reach(one, seen))];
   };
   for (const part of parts) part.on = [...new Set(reach(part, new Set()))].sort();
-  return { parts, pages, loose: sheetsAt(house.sheets), tokens: sheetsAt(house.tokens) };
+  const besides = under(path.join(root, house.house), (file) => file.endsWith(".css") && !/^(?:rounds|history)\//.test(file)).map((file) => read(placed, `${house.house}/${file}`));
+  return { parts, pages, loose: sheetsAt(house.sheets), tokens: sheetsAt(house.tokens), finished: finishedFiles(placed).map((file) => read(placed, file)), beside: besides, placed };
 }
 
 export function placedHere(from: string): Placed {

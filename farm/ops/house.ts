@@ -5,12 +5,13 @@ import { defineOp, FarmError, type Op } from "../ops.ts";
 import { configInput, driftOf, farmFiles, houseOf, lookText, partsWith, projectInput, recordFile, recordOf, slugOf, TEMPLATE, versionOf, writeAt, type Record } from "../lib/house.ts";
 import { loadRegistry } from "../lib/registry.ts";
 import { startVersions } from "../lib/witness.ts";
-import { alikeIn, countsOf, looksOf } from "../../houses/react-vite/house/maker/alike.ts";
+import { comparedIn, countsOf, differenceOf, isTwin } from "../../houses/react-vite/house/maker/alike.ts";
 import { readHouse, under, type Placed } from "../../houses/react-vite/house/maker/config.ts";
 import { gate } from "../../houses/react-vite/house/maker/gate.ts";
 import { make } from "../../houses/react-vite/house/maker/make.ts";
 import { treeOf } from "../../houses/react-vite/house/maker/tree.ts";
-import { themesIn } from "../../houses/react-vite/house/maker/values.ts";
+import { seenIn, themesOf } from "../../houses/react-vite/house/maker/seen.ts";
+import { unreadColours } from "../../houses/react-vite/house/maker/values.ts";
 import { blobOf, historyOf } from "../../houses/react-vite/house/maker/versions.ts";
 
 const FIRST = ["Page", "Card", "Button", "Badge", "Icon"];
@@ -28,13 +29,15 @@ function wrap<T>(work: () => T): T {
 
 export function facts(root: string, placed: Placed) {
   const tree = treeOf(placed);
-  const all = gate(placed);
+  const all = gate(placed, tree);
   const isOurs = recordOf(placed) !== null;
   const red = all.red.filter(({ kind }) => isOurs || kind !== "made");
   const { unseen } = all;
-  const [values] = Object.values(themesIn([...tree.tokens, ...tree.loose].map(({ text }) => text), placed.house.themes));
-  const looks = looksOf(tree, values);
-  const alike = alikeIn(looks);
+  const themes = themesOf(tree, placed.house.themes);
+  const { looks, pairs } = comparedIn(tree);
+  const alike = pairs.filter(({ isWithin }) => !isWithin);
+  const colours = unreadColours(themes);
+  const blind = { ...seenIn(tree).blind, colours, says: [...all.blind, ...(colours.length ? [`${colours.length} colour token(s) not readable, so not compared: ${colours.slice(0, 6).join(", ")}${colours.length > 6 ? ` and ${colours.length - 6} more` : ""}`] : [])] };
   const parts = tree.parts.map((part) => {
     const mine = red.filter(({ at }) => part.files.includes(at));
     const versions = historyOf(placed, part.name).versions;
@@ -47,14 +50,16 @@ export function facts(root: string, placed: Placed) {
     };
   });
   const own = tree.pages.map(({ file }) => ({ file, look: red.filter(({ at, kind }) => at === file && (kind === "look" || kind === "copy")).length, naked: red.filter(({ at, kind }) => at === file && kind === "naked").length })).filter(({ look, naked }) => look + naked > 0);
-  return { tree, red, unseen, looks, alike, counts: countsOf(looks, alike), parts, own, drift: placed.house.look || recordOf(placed) ? driftOf(root, placed) : [] };
+  return { tree, red, unseen, looks, alike, within: pairs.filter(({ isWithin }) => isWithin), blind, counts: countsOf(looks, alike), parts, own, drift: placed.house.look || recordOf(placed) ? driftOf(root, placed) : [] };
 }
+
+const notSeen = ({ says }: { says: readonly string[] }): string => (says.length ? ` Not seen: ${says.join("; ")}.` : "");
 
 export const house = defineOp({
   name: "house",
   title: "A project's house",
   description:
-    "Reads the house of a project (house.json, docs/house.md): every part with its states, the pages it stands on, its version, what is naked (no style, no drawn state) and what its gate refuses; the look-alikes by number (how many looks its keys, fields, titles, sheets and chips have, and which are nearly the same); the pages that style by themselves; and where the house and the farm have drifted. With part: that one in full. Writes nothing. Use farm_round_pick for which part to elevate first, farm_house_new when the project has no house.",
+    "Reads the house of a project (house.json, docs/house.md): every part with its states, the pages it stands on, its version, what is naked (no style, no drawn state) and what its gate refuses; the look-alikes by number (how many looks its keys, fields, titles, sheets and chips have, and which are nearly the same, with the states in which they differ); what it could not see; the pages that style by themselves; and where the house and the farm have drifted. With part: that one in full. Writes nothing. Use farm_round_pick for which part to elevate first, farm_house_new when the project has no house.",
   kind: "read",
   jobs: [2, 8],
   input: z.strictObject({ project, config, part: z.string().min(1).optional().describe("One part in full"), limit: z.number().int().min(1).max(200).default(40).describe("Rows of each list"), offset: z.number().int().min(0).default(0).describe("Rows to skip") }),
@@ -66,16 +71,17 @@ export const house = defineOp({
       if (part) {
         const one = all.parts.find(({ name, exports }) => name === part || exports.includes(part));
         if (!one) throw new FarmError(`${placed.house.name} has no part "${part}".`, `Parts: ${all.parts.map(({ name }) => name).join(", ")}.`);
-        const alike = all.alike.filter(({ one: a, two: b }) => a.part === one.name || b.part === one.name).map(({ sort, one: a, two: b, share, differ }) => ({ sort, one: `${a.of} (${a.part})`, two: `${b.of} (${b.part})`, differs: `${Math.round(share * 100)} %`, differ }));
-        return { summary: `${one.name}, version ${one.version}: ${one.states ? "has states" : "no states"}, stands on ${one.on.length} page(s), ${one.naked.length + one.faults.length} fault(s), ${alike.length} look-alike(s).`, data: { ...one, look_alikes: alike.slice(0, limit) }, next: [`farm_round_try: a candidate for ${one.name}`] };
+        const alike = [...all.alike, ...all.within].filter(({ one: a, two: b }) => a.part === one.name || b.part === one.name).map(({ sort, one: a, two: b, share, differ, states, places }) => ({ sort, one: `${a.of} (${a.part})`, two: `${b.of} (${b.part})`, differs: `${Math.round(share * 100)} %`, differ, states, places }));
+        return { summary: `${one.name}, version ${one.version}: ${one.states ? "has states" : "no states"}, stands on ${one.on.length} page(s), ${one.naked.length + one.faults.length} fault(s), ${alike.length} look-alike(s).${notSeen(all.blind)}`, data: { ...one, look_alikes: alike.slice(0, limit), not_seen: all.blind.says }, next: [`farm_round_try: a candidate for ${one.name}`] };
       }
       const naked = all.parts.filter((one) => one.naked.length || !one.states).length;
       const rows = all.parts.slice(offset, offset + limit).map(({ name, states, on, naked: bare, faults, alike, version }) => ({ name, states, pages: on.length, naked: bare.length, faults: faults.length, alike, version }));
       return {
-        summary: `${placed.house.name}: ${all.parts.length} parts, ${naked} naked, ${all.alike.length} look-alike pair(s), ${all.own.length} of ${all.tree.pages.length} page file(s) style by themselves, gate ${all.red.length ? `${all.red.length} red` : "green"}${all.drift.length ? `, ${all.drift.length} file(s) apart from the farm` : ""}.`,
+        summary: `${placed.house.name}: ${all.parts.length} parts, ${naked} naked, ${all.alike.length} look-alike pair(s), ${all.own.length} of ${all.tree.pages.length} page file(s) style by themselves, gate ${all.red.length ? `${all.red.length} red` : "green"}${all.drift.length ? `, ${all.drift.length} file(s) apart from the farm` : ""}.${notSeen(all.blind)}`,
         data: {
           root: placed.root.replaceAll("\\", "/"), parts: rows, total: all.parts.length, has_more: offset + rows.length < all.parts.length, counts: all.counts,
-          alike: all.alike.slice(0, limit).map(({ sort, one, two, share }) => ({ sort, one: `${one.of} (${one.part})`, two: `${two.of} (${two.part})`, differs: `${Math.round(share * 100)} %` })),
+          alike: all.alike.slice(0, limit).map((pair) => ({ sort: pair.sort, one: `${pair.one.of} (${pair.one.part})`, two: `${pair.two.of} (${pair.two.part})`, differs: isTwin(pair) ? "0 %" : `${Math.round(pair.share * 100)} %${pair.states.length ? ` at rest; ${pair.states.map(({ state }) => state || "beside the look").join(", ")} too` : ""}`, difference: differenceOf(pair) })),
+          alike_inside_a_part: all.within.length, not_seen: all.blind.says,
           pages: all.own.sort((a, b) => b.look - a.look).slice(0, limit), red: all.red.slice(0, limit), drift: all.drift, never_seen: all.unseen,
         },
         next: ["farm_round_pick: which part deserves a round first", ...(all.drift.length ? ["farm_house_sync: take what the farm has newer"] : [])],
@@ -205,7 +211,7 @@ export const houseReport = defineOp({
   name: "house_report",
   title: "The house in one minute",
   description:
-    "One report a person reads in a minute: parts, naked ones, look-alikes by number (how many looks the keys, fields, titles, sheets and chips have), how many different sizes, weights, corners, colours and shadows are in use and how many are no token, the pages with a look of their own, where a round pays first, and, measured on the real parts in a real browser in every theme and language at 390 and 1440, contrast, touch size, cut-off text and corners. Reads the project only; it builds a copy. measure false leaves the browser out. Writes report.md where out says.",
+    "One report a person reads in a minute: parts, naked ones, look-alikes by number (how many looks the keys, fields, titles, sheets and chips have), how many different sizes, weights, corners, colours and shadows are in use and how many are no token, the pages with a look of their own, where a round pays first, what it could not see (class lists no named sheet explains, lists put together at run time, unreadable colours), and, measured on the real parts in a real browser in every theme and language at 390 and 1440, contrast, touch size, cut-off text and corners. Reads the project only; it builds a copy. measure false leaves the browser out. Writes report.md where out says.",
   kind: "write",
   overwrites: true,
   jobs: [7, 8],
@@ -218,13 +224,13 @@ export const houseReport = defineOp({
     const all = facts(root, placed);
     const canMeasure = measure && placed.house.stage !== undefined && all.parts.some(({ states }) => states);
     const sores = canMeasure ? await soresOn(root, placed, all.tree, [390, 1440]) : null;
-    const text = reportText(placed, all, { uses: valuesInUse(all.tree, placed.house.themes[0]), slop: slopOf(all.tree), sores, first: picks(root, placed) });
+    const text = reportText(placed, all, { uses: valuesInUse(all.tree, placed.house.themes[0]), slop: slopOf(all.tree), sores, first: picks(root, placed, all) });
     const to = resolve(root, out ?? `shots/house/${slugOf(placed)}.md`);
     if (!to.endsWith(".md")) throw new FarmError(`${out} is no .md file.`, "The report is a text a person reads: end the name in .md.");
     if (to.toLowerCase().startsWith(`${placed.root}${sep}`.toLowerCase())) throw new FarmError("The report does not belong into the project.", "Give a place beside it, or leave out away.");
     mkdirSync(dirname(to), { recursive: true });
     writeFileSync(to, text);
-    return { summary: `${text.split("\n").find((line) => line.startsWith("**"))!.replaceAll("**", "")} ${sores ? `${sores.reduce((sum, { count }) => sum + count, 0)} finding(s) in the browser.` : "Not measured in a browser."}`, data: { report: shownIn(root, to), counts: all.counts, sores: sores?.slice(0, 40) ?? null, measured: sores !== null }, changed: [shownIn(root, to)], next: ["farm_round_try: a candidate for the first part it names"] };
+    return { summary: `${text.split("\n").find((line) => line.startsWith("**"))!.replaceAll("**", "")} ${sores ? `${sores.reduce((sum, { count }) => sum + count, 0)} finding(s) in the browser.` : "Not measured in a browser."}${notSeen(all.blind)}`, data: { report: shownIn(root, to), counts: all.counts, not_seen: all.blind.says, sores: sores?.slice(0, 40) ?? null, measured: sores !== null }, changed: [shownIn(root, to)], next: [...(all.blind.unexplained ? ["Build the project once and name its finished style sheet as classes in house.json (docs/house.md), then farm_house_report again"] : []), "farm_round_try: a candidate for the first part it names"] };
   },
 });
 

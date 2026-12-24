@@ -1,0 +1,19 @@
+@import "tailwindcss" source(none);
+@source "../house/**/*.{ts,tsx}";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  --color-brand: oklch(0.55 0.2 260);
+  --color-brand-strong: oklch(0.551 0.2 260);
+  --color-danger: oklch(0.58 0.22 27);
+  --color-ink: #101418;
+  --color-line: oklch(0.92 0.01 260);
+  --color-ground: oklch(0.99 0 0);
+}
+
+.dark {
+  --color-ink: #f3f4f6;
+  --color-line: oklch(1 0 0 / 10%);
+  --color-ground: oklch(0.2 0.02 260);
+}

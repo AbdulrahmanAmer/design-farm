@@ -40,7 +40,7 @@ Use when the owner sends references (and maybe the app as it is today) and wants
    A remix direction is banked first (`farm remix_bank`).
 
 ### H. One house per project (job 8: `farm guide --job house`)
-1. `farm house_new --dir <new folder> --name "<name>" --recipe <r>`; an app that stands: write its `house.json` (`docs/house.md`).
+1. `farm house_new --dir <new folder> --name "<name>" --recipe <r>`; an app that stands: write its `house.json` (`docs/house.md`); a Tailwind app also names its finished style sheet there as `classes`.
 2. `farm house_report --project <app>`: parts, look-alikes, pages that style themselves, where a round pays first.
 3. A part or a style gets better in a **round**: `round_pick` → `round_try` (a copy beside the part, change it) → `round_check`
    (red ones are never shown) → show him (`farm serve`, Rounds, or the one picture) → **he** decides (his key and PIN, or

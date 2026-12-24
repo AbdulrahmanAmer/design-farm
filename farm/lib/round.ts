@@ -12,6 +12,7 @@ import { namesChoice } from "./answer.ts";
 import { whereHeSaid } from "./owner.ts";
 import { sheetPage } from "./sheet.ts";
 import { auditText } from "./slop.ts";
+import { blindIn, classMoves, habitsWorn } from "./worn.ts";
 import { knowKeys, noStandIn, now, saveHistory, startVersion, witnessed, writeJson } from "./witness.ts";
 import { under, type Placed } from "../../houses/react-vite/house/maker/config.ts";
 import { alikeFaults, treeFaults } from "../../houses/react-vite/house/maker/gate.ts";
@@ -20,7 +21,7 @@ import { treeOf } from "../../houses/react-vite/house/maker/tree.ts";
 import { themesIn, workedOut, type Values } from "../../houses/react-vite/house/maker/values.ts";
 import { blobOf, filesOf, historyOf, isGenuine, keysOf, piecesOf, ROUNDS, sameFiles, type Approval, type Asked, type Files, type Loser, type Piece, type Version } from "../../houses/react-vite/house/maker/versions.ts";
 
-export interface Shown { ok: boolean; why: string[]; numbers: { [check: string]: number }; pictures: { [look: string]: string }; pages: { [page: string]: string }; files: Files }
+export interface Shown { ok: boolean; why: string[]; numbers: { [check: string]: number }; pictures: { [look: string]: string }; pages: { [page: string]: string }; files: Files; unchecked?: string[] }
 export interface Candidate { id: string; by: string; says: string; at: string; look?: { recipe: string; dark?: string }; shown?: Shown }
 export interface Round { piece: string; n: number; why: string; opened: string; today: Files; candidates: Candidate[]; now?: Shown; checked?: string; sheet?: string; waits: { words: string; at: string; approval: Approval }[] }
 
@@ -184,11 +185,15 @@ export async function checkRound(root: string, placed: Placed, id: string): Prom
   const work = (name: string) => join(bench, name, "work");
   try {
     let known = new Set<string>();
+    const worn = new Map<string, { habits: number; blind: string[] }>();
     for (const one of [null, ...round.candidates]) {
       const name = one?.id ?? "today";
       const swap = one ? swapOf(candidateDir(placed, round, one.id), piece) : null;
       copyOf(placed, work(name), piece.id.startsWith("style-") || piece.files.length < 2 ? "" : piece.folder, swap);
       const types = await typesOf(placed, work(name));
+      const now0 = treeOf({ ...placed, root: work(name) });
+      const own = piece.id.startsWith("style-") ? [] : parts;
+      worn.set(name, { habits: habitsWorn(now0, own).length, blind: blindIn(now0, own) });
       const why: string[] = [];
       if (!one) known = new Set(types);
       else {
@@ -211,7 +216,7 @@ export async function checkRound(root: string, placed: Placed, id: string): Prom
     const shownAs = (name: string, files: Files, sheets: Bytes): Shown => {
       const { pictures, pages, maps, onPages } = got.get(name)!;
       const local = (all: { [key: string]: string }) => Object.fromEntries(Object.entries(all).map(([key, file]) => [key, relTo(root, file)]));
-      return { ok: true, why: [], numbers: { ...measured(maps, (check) => ON_STAGE.has(check)), slop: slopIn(sheets), ...(onPages.length ? { pages: Object.values(measured(onPages, (check) => !SOFT.has(check))).reduce((sum, count) => sum + count, 0) } : {}) }, pictures: local(pictures), pages: local(pages), files };
+      return { ok: true, why: [], numbers: { ...measured(maps, (check) => ON_STAGE.has(check)), slop: slopIn(sheets) + worn.get(name)!.habits, ...(onPages.length ? { pages: Object.values(measured(onPages, (check) => !SOFT.has(check))).reduce((sum, count) => sum + count, 0) } : {}) }, pictures: local(pictures), pages: local(pages), files, ...(worn.get(name)!.blind.length ? { unchecked: worn.get(name)!.blind.map((says) => `${PLAIN.slop}: ${says}`) } : {}) };
     };
     round.now = shownAs("today", round.today, today);
     const names = got.get("today")!.names;
@@ -250,7 +255,9 @@ function looksIn(sheets: readonly string[], values: Values): Map<string, string>
 }
 
 export function unseenMoves(placed: Placed, piece: Piece, old: Bytes): string[] {
-  const { tokens } = treeOf(placed);
+  const tree = treeOf(placed);
+  const { tokens } = tree;
+  const codes = (all: Iterable<[string, Buffer]>) => [...all].filter(([file]) => /\.[jt]sx?$/.test(file) && !/\/states\.[jt]sx$/.test(file)).map(([, bytes]) => bytes.toString("utf8"));
   const texts = (all: Iterable<[string, Buffer]>) => [...all].filter(([file]) => file.endsWith(".css")).map(([, bytes]) => bytes.toString("utf8"));
   const [theme] = placed.house.themes;
   const others = tokens.filter(({ file }) => !piece.files.includes(file)).map(({ text }) => text);
@@ -261,7 +268,7 @@ export function unseenMoves(placed: Placed, piece: Piece, old: Bytes): string[] 
   const is = looksIn(after, themesIn(sheetsOf(after), [theme])[theme]);
   const known = new Set([...looksIn([...others, ...before], new Map()).keys()].map((key) => key.split(" ").at(-1)));
   const isNewToken = (key: string) => isStyle && key.split(" ").at(-1)!.startsWith("--") && !known.has(key.split(" ").at(-1));
-  return [...new Set([...was.keys(), ...is.keys()])].filter((key) => was.get(key) !== is.get(key) && !isNewToken(key)).map((key) => `${key}: ${was.get(key) ?? "nothing"} -> ${is.get(key) ?? "nothing"}`);
+  return [...[...new Set([...was.keys(), ...is.keys()])].filter((key) => was.get(key) !== is.get(key) && !isNewToken(key)).map((key) => `${key}: ${was.get(key) ?? "nothing"} -> ${is.get(key) ?? "nothing"}`), ...(isStyle ? [] : classMoves(tree, piece.id, codes(old), codes(bytesOf(placed.root, piece.files))))];
 }
 
 export async function samePictures(root: string, placed: Placed, id: string): Promise<{ pictures: number; differ: string[]; moved?: string[]; written: string[]; n: number }> {

@@ -5,7 +5,7 @@ independent **facets** (palette, depth, shape, type, density), and keeps the com
 **role-only React components** that work under any combination of facets. Each new reference adds options to
 the axes, so the number of looks multiplies, including ones no reference ever had.
 
-Version 0.3.0. Today it holds 20 references, 25 palettes, 8 depths, 7 shapes, 10 types and 3 densities
+Version 0.3.1. Today it holds 20 references, 25 palettes, 8 depths, 7 shapes, 10 types and 3 densities
 (42,000 looks), 24 recipes, 58 components and 5 languages. `node bin/farm.mjs status` gives the current figures.
 
 ## Install
@@ -19,6 +19,18 @@ npm run doctor                    # checks Node, node_modules, Python + Pillow, 
 node bin/farm.mjs sync            # builds the languages in kits/ (build output, not committed)
 node bin/farm.mjs status          # what the farm holds; "registry and files agree" means ready
 ```
+
+## New in 0.3.1
+
+- **A house may be written in Tailwind.** `house.json` takes `classes`, the project's finished style sheet, and the report reads
+  every class list through it: how many looks the keys, fields and sheets have, which are nearly the same, which values are no
+  token ([docs/house.md](docs/house.md)).
+- **No silent 0.** Class lists that no named sheet explains, lists put together at run time and colours that cannot be read are
+  counted and named, with what to do.
+- **Differences beyond rest.** Two looks that differ on hover, on focus, when pressed or off, in dark or on another screen width are named
+  with that state. Two equal looks inside one part are a finding of the report.
+- **Today's colours.** `oklch`, `oklab`, `color-mix` in oklab and every way to write transparency; tokens in `@theme`.
+- **Rounds** look at the class lists of a candidate too, and say so when they could not.
 
 ## New in 0.3.0
 

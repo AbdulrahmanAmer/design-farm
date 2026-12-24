@@ -37,6 +37,7 @@ the project's own gate read it. The house it points at is the only source of the
 | `views` | no | where a page can be seen with sample data and no sign-in: page file to address in the app, `{theme}` and `{lang}` filled in; a round shows candidates on these pages |
 | `look` | no | the recipe the house takes from the farm, its dark partner and the generated file; left out when the look is the project's own |
 | `sheets` | no, a list | style sheets of parts that still lie outside their own folder: an old app on its way into a house |
+| `classes` | no | the project's finished style sheet, for a project whose look is written as class lists (Tailwind): a `.css` file, or the folder a build puts it in, e.g. `dist/assets`. Build the project once before a report. The farm looks up in it what each class really sets; it never guesses from a name |
 | `free` | no, a list | paths the house does not own (mail templates, printed papers); the report counts them |
 | `guard` | no | `warn` (also when left out): a guard only says what it would refuse. `block`: it refuses. `farm_house_new` writes `warn`; `block` is the owner's switch, per project |
 
@@ -100,3 +101,24 @@ things by number:
 | a bare look in a part's sheet | a text size, weight, radius, colour, shadow or time that is no token |
 | a boolean beside a kind | a part that has a named kind and also a yes/no property that puts on a class; it becomes a kind. States stay yes/no: off, busy, open, current, selected, checked, disabled, active, pressed |
 | two looks of one sort | keys, fields, sheets, chips or titles whose worked-out values differ in at most a quarter of what they set |
+
+A pair that is the same at rest and differs under a finger, in dark, when switched off or on a wider screen is named with that
+state, never "no difference". Two things that are nearly the same inside one part are a finding of the report; the gate does
+not refuse them. Transparency is its own number: two colours are near only if theirs is within one of 255 steps.
+
+## A house whose look is class lists (Tailwind)
+
+With `classes` named, every element of a part that wears a class list counts as a look: its values worked out from the finished
+sheet, sorted into keys, fields, titles, sheets and chips, compared like the looks of plain sheets.
+
+- **Read:** `className="..."`, templates, `cn`, `clsx`, `twMerge` and their like, `cva` (the base with each variant), and lists
+  kept elsewhere and used by name (`looks.card`, `{...looks.card}`, `tones[kind]`), also through the `paths` of `tsconfig.json`.
+- **Two classes that set the same:** in `cn` and `twMerge` the later one counts, everywhere else the order in the sheet.
+- **One look in many places** is one look with its number of places. Taken from one list it is no look-alike.
+- **Tokens** in `@theme` count like tokens in `:root`; the `:root` of the finished sheet counts over both.
+- **Bare or token** is what the sheet says: `text-sm` reads a token, `text-[13px]` does not. A theme's own shadow stands written
+  out in the sheet, so a shadow counts as bare only when its class writes the value.
+
+What the farm could not see stands in the report, in its summary and in the gate's text: class lists no sheet explains, a
+named sheet that does not exist, lists put together at run time (with file and line), colours it cannot read. A list put together
+from a value the farm cannot follow (`bg-${name}`) is one of those. A class handed in by whoever uses a part is read where it is written.

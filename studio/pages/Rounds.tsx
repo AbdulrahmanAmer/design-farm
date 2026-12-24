@@ -3,7 +3,7 @@ import { farmFile, useOp } from "../api";
 import { decide, myKey, pair, setPin, type Mine as Owned, type Wish } from "../key";
 import { Problem, Section } from "../parts";
 
-interface Shown { ok: boolean; why: string[]; numbers: Record<string, number>; pictures: Record<string, string>; pages: Record<string, string> }
+interface Shown { ok: boolean; why: string[]; numbers: Record<string, number>; pictures: Record<string, string>; pages: Record<string, string>; unchecked?: string[] }
 interface Candidate { id: string; by: string; says: string; shown?: Shown }
 interface Open { n: number; why: string; checked?: string; now?: Shown; candidates: Candidate[]; waits: { words: string; at: string }[] }
 interface Lost { id: string; number?: number; by: string; says: string; why: string; picture: string | null }
@@ -14,7 +14,7 @@ const WORDS: Record<string, string> = {
   contrast: "hard to read", "small-target": "keys too small for a finger", "small-text": "text too small", overflow: "text cut off", "nested-radius": "corners that do not fit",
   "optical-centre": "signs off centre", "slop-stack": "cards with too many edges", slop: "habits of machine design", pages: "faults on the pages",
 };
-const inWords = ({ numbers }: Shown): string => Object.entries(numbers).filter(([check, count]) => count && WORDS[check]).map(([check, count]) => `${count} ${WORDS[check]}`).join(", ") || "Nothing to complain about";
+const inWords = ({ numbers, unchecked = [] }: Shown): string => `${Object.entries(numbers).filter(([check, count]) => count && WORDS[check]).map(([check, count]) => `${count} ${WORDS[check]}`).join(", ") || "Nothing to complain about"}${unchecked.length ? `; not checked, ${unchecked.join("; ")}` : ""}`;
 interface Seen { parts: { name: string; states: boolean; pages: number; naked: number; faults: number; alike: number; version: number }[]; counts: { sort: string; parts: number; looks: number; alike: number }[]; alike: { one: string; two: string; differs: string }[]; pages: { file: string; look: number }[]; red: { at: string; says: string }[]; drift: { file: string; says: string }[] }
 const day = (at: string): string => new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 const nameOf = (piece: string): string => piece.replace(/^style-/, "the style ");

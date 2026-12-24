@@ -140,6 +140,9 @@ an app that writes its own buttons beside it soon has hundreds of them. So a pro
 | The same machine and the same user can forge either | True, and not closed: an agent that writes into the chat records, or signs with the farm's private file, or guesses offline at the PIN's hash, gets through. It is a lock against taking a shortcut, not against a thief. Closing it needs a key on another device and a gate that trusts no other key. |
 | A sentence about something else was accepted as his yes | Words count only as an answer: typed after he was shown it, naming the number on the picture, or the part with keep or back and the version. The whole message goes into the history, under the signature. One or two words also need their session. |
 | An agent with a browser presses his key | A press needs a PIN he sets himself, right after he typed a line that made the device his. A slow salted hash lies outside every project; five wrong tries lock it for an hour. Without a PIN no key counts. |
+| The report says 0 where a look is class lists (Tailwind) | It reads the finished sheet the project names and works out what each class sets, never what its name suggests. What it cannot see is counted and named in the report, its summary and the gate. |
+| Two looks are equal because they are equal at rest | Every state either of them sets is worked out for both, dark also through the tokens. The share stays the one at rest; a difference in a state is named beside it. |
+| Newly readable colours turn green houses red | Transparency is compared within one of 255 steps, so two steps a palette sets on purpose (8 % and 9 %) stay two. |
 | Numbers choose the winner | They only sort out. What is red he never sees; what is left he decides. |
 
 ## The Studio
