@@ -30,6 +30,27 @@ export const PROBE_HELPERS = `
     return parts.join(" > ");
   };
   const visible = (el, r, s) => r.width > 0 && r.height > 0 && s.visibility !== "hidden" && s.display !== "none" && Number(s.opacity) > 0;
+  const fadedCache = new Map();
+  const faded = (el) => {
+    if (!el || el.nodeType !== 1) return false;
+    if (fadedCache.has(el)) return fadedCache.get(el);
+    const v = Number(getComputedStyle(el).opacity) === 0 || faded(el.parentElement);
+    fadedCache.set(el, v);
+    return v;
+  };
+  const away = new Map();
+  const facesAway = (el) => {
+    let a = el;
+    while (a && a.nodeType === 1 && getComputedStyle(a).backfaceVisibility !== "hidden") a = a.parentElement;
+    if (!a || a.nodeType !== 1) return false;
+    if (away.has(a)) return away.get(a);
+    let m = new DOMMatrix();
+    for (let e = a; e && e.nodeType === 1; e = e.parentElement) { const t = getComputedStyle(e).transform; if (t && t !== "none") m = new DOMMatrix(t).multiply(m); }
+    const v = m.m33 < 0;
+    away.set(a, v);
+    return v;
+  };
+  const shown = (el, r, s) => visible(el, r, s) && !(r.width <= 1 && r.height <= 1) && !faded(el) && !facesAway(el);
   const px = (v, along) => { const p = String(v).trim().split(/\\s+/)[0]; return p.endsWith("%") ? (parseFloat(p) / 100) * along : parseFloat(p) || 0; };
   const radii = (s, r) => {
     const raw = { tl: s.borderTopLeftRadius, tr: s.borderTopRightRadius, br: s.borderBottomRightRadius, bl: s.borderBottomLeftRadius };
@@ -97,7 +118,7 @@ const PROBE = `(() => {${PROBE_HELPERS}${GEOMETRY_SCAN}
   for (const el of document.body.querySelectorAll("*")) {
     const s = getComputedStyle(el);
     const r = el.getBoundingClientRect();
-    if (!visible(el, r, s)) continue;
+    if (!shown(el, r, s)) continue;
     scanGeometry(el, s, r, acc);
   }
   return acc;

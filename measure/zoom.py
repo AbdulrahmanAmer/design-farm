@@ -147,7 +147,7 @@ def run(spec):
 
 def main(argv):
     if len(argv) != 2:
-        print(json.dumps({"ok": False, "error": "usage: python -I measure/zoom.py <job.json>"}))
+        print(json.dumps({"ok": False, "error": "usage: python -E -P measure/zoom.py <job.json>"}))
         return 2
     try:
         with open(argv[1], encoding="utf-8") as f:

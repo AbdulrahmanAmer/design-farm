@@ -6,9 +6,9 @@ role each could fill (canvas, surface, ink, accent, highlight…). Output is a
 markdown table plus a ready-to-paste CSS block for a new palette facet.
 
 Usage:
-  python -I measure/palette.py refs/002-soft-widgets/reference.png
-  python -I measure/palette.py ref.png --colors 14 --crop 40,60,700,300   # x,y,w,h region
-  python -I measure/palette.py ref.png --json > palette.json
+  python -E -P measure/palette.py refs/002-soft-widgets/reference.png
+  python -E -P measure/palette.py ref.png --colors 14 --crop 40,60,700,300   # x,y,w,h region
+  python -E -P measure/palette.py ref.png --json > palette.json
 
 Requires Pillow (pip install pillow).
 """

@@ -14,10 +14,10 @@
     "build": "tsc -b tsconfig.json farm/tsconfig.json && vite build --config studio/vite.config.ts",
     "typecheck": "tsc -b tsconfig.json farm/tsconfig.json",
     "test": "npm run test:farm && npm run test:py",
-    "remix": "python -I measure/remix.py",
-    "palette": "python -I measure/palette.py",
+    "remix": "python -E -P measure/remix.py",
+    "palette": "python -E -P measure/palette.py",
     "farm": "node bin/farm.mjs",
-    "test:py": "python -I measure/remix_test.py && python -I measure/zoom_test.py",
+    "test:py": "python -E -P measure/remix_test.py && python -E -P measure/zoom_test.py",
     "test:farm": "node --test --test-concurrency=1 \"farm/test/*.test.ts\""
   },
   "peerDependencies": {

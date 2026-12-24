@@ -3,6 +3,7 @@ import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { call } from "../ops.ts";
+import { details } from "../ops/details.ts";
 import { geometry, judge } from "../ops/geometry.ts";
 import { findOp } from "../ops/index.ts";
 import { repo } from "./sandbox.ts";
@@ -93,4 +94,17 @@ test("corner-shape: a squircle is judged by the curve it draws (0.4 x its radius
   assert.ok(known);
   assert.equal(sq, 0, "a squircle 33 draws 13.2 and follows the rule");
   assert.equal(bv, 0, "a bevel is not an arc and is not judged");
+});
+
+test("geometry and details count the same small targets: not the 1 px link, not what is faded away", { skip }, async () => {
+  const target = page("speck.html", ".sr { position: absolute; width: 1px; height: 1px; overflow: hidden; } .gone { opacity: 0; } a { display: block; } button { width: 20px; height: 20px; padding: 0; }", '<a class="sr" href="#main">Skip to content</a><div class="gone"><button>x</button></div><button>y</button>');
+  const out = `details/.speck-${process.pid}`;
+  try {
+    const g = await call(geometry, { target: join(root, target), widths: [390] }, { root: repo });
+    const d = await call(details, { target: join(root, target), widths: [390], out }, { root: repo });
+    assert.equal((g.data as Data).by_check["small-target"], 1, JSON.stringify(g.data));
+    assert.equal((d.data as Data).counts["small-target"], 1, JSON.stringify(d.data));
+  } finally {
+    rmSync(join(repo, out), { recursive: true, force: true });
+  }
 });

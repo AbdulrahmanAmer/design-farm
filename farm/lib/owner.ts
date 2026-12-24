@@ -4,6 +4,7 @@ import { join } from "node:path";
 
 export interface Said { session: string; at: string; text: string }
 const TAIL = 24 * 1024 * 1024;
+const COARSE = 1000;
 const folder = (): string => process.env.FARM_TRANSCRIPTS || join(userInfo().homedir, ".claude", "projects");
 const plain = (text: string): string => text.toLowerCase().replace(/[“”«»]/g, '"').replace(/[‘’]/g, "'").replace(/\s+/g, " ").trim();
 
@@ -39,7 +40,7 @@ export function whereHeSaid(words: string, after: string, session?: string, isMe
   const root = folder();
   if (!existsSync(root)) return null;
   const files = readdirSync(root, { withFileTypes: true }).filter((one) => one.isDirectory()).flatMap(({ name }) => readdirSync(join(root, name)).filter((file) => file.endsWith(".jsonl") && (!session || file === `${session}.jsonl`)).map((file) => join(root, name, file)))
-    .filter((file) => statSync(file).mtimeMs >= since);
+    .filter((file) => statSync(file).mtimeMs >= since - COARSE);
   for (const file of files) for (const said of typedIn(file, since)) {
     const text = plain(said.text);
     if (Date.parse(said.at) <= Date.now() + 6e4 && (text === asked || ` ${text} `.includes(` ${asked} `) || (!isShort && text.includes(asked))) && isMeant(said.text)) return said;

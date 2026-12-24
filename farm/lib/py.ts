@@ -1,22 +1,21 @@
-/**
- * The Python that reads pixels (measure/*.py, Pillow). One place starts it, with a time limit.
- * FARM_PYTHON names the interpreter; the default is `python`.
- */
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { FarmError } from "../ops.ts";
 
 export type PyRun = { code: number; stdout: string; stderr: string };
 
+export const python = (): string => process.env.FARM_PYTHON || "python";
+export const PY_FLAGS = ["-E", "-P", "-X", "utf8"];
+
 export function py(root: string, script: "palette.py" | "remix.py" | "zoom.py", args: string[], timeoutMs = 120000): PyRun {
-  const r = spawnSync(process.env.FARM_PYTHON || "python", ["-I", "-X", "utf8", join(root, "measure", script), ...args], {
+  const r = spawnSync(python(), [...PY_FLAGS, join(root, "measure", script), ...args], {
     cwd: root, encoding: "utf8", timeout: timeoutMs, maxBuffer: 64 << 20, windowsHide: true,
   });
   if (r.error) {
     const missing = (r.error as NodeJS.ErrnoException).code === "ENOENT";
     throw new FarmError(
       missing ? "Python was not found." : `measure/${script} did not finish: ${r.error.message}`,
-      missing ? "Install Python 3 and Pillow (pip install -r requirements.txt), or set FARM_PYTHON to the interpreter." : "Try a smaller image or a narrower crop.",
+      missing ? "Install Python 3.11 or newer and Pillow (pip install -r requirements.txt), or set FARM_PYTHON to the interpreter." : "Try a smaller image or a narrower crop.",
     );
   }
   if (/No module named 'PIL'/.test(r.stderr)) throw new FarmError("Pillow is not installed.", "Run: pip install -r requirements.txt");

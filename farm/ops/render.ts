@@ -1,19 +1,19 @@
 /** render: a PNG of a local page, an HTML file, or anything the stage shows (a component, a page, a sheet) in any look. */
 import { existsSync, readdirSync, statSync } from "node:fs";
-import { basename, dirname, extname, join, resolve, sep } from "node:path";
+import { basename, dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import * as z from "../lib/schema.ts";
 import { defineOp, FarmError, type Op, type Outcome } from "../ops.ts";
 import { houseOf, slugOf as slugOfHouse } from "../lib/house.ts";
 import { onStage, PART, partNamed } from "../lib/stage.ts";
-import { shoot, type Shot } from "../lib/browser.ts";
+import { loopbackBrowser, shoot, type Shot } from "../lib/browser.ts";
+import { destination } from "../lib/out.ts";
 import { AXES, loadRegistry } from "../lib/registry.ts";
 import { rel } from "../lib/root.ts";
 
 const CODE = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SHOW = /^(?:component:[A-Za-z0-9]+|page:[A-Za-z0-9_-]+|sheet:[A-Za-z0-9_-]+|all|part:[A-Za-z0-9-]+|parts)$/;
 const slugOf = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80) || "page";
-const inside = (root: string, path: string) => path === root || path.startsWith(root + sep);
 const sameFolder = (a: string, b: string) => (process.platform === "win32" ? a.toLowerCase() === b.toLowerCase() : a === b);
 
 /** The page to photograph for a target: a local http URL as given, or an HTML file as a file URL. */
@@ -62,12 +62,17 @@ interface Parts { project: string; config?: string; part?: string; recipe?: stri
 async function renderParts(root: string, { project, config, part, recipe, widths, scale, out_dir }: Parts): Promise<Outcome> {
   const placed = houseOf(root, project, config);
   const name = part ? partNamed(placed, part) : undefined;
-  const dir = out_dir ? resolve(root, out_dir) : join(root, "shots", "house", slugOfHouse(placed), name ?? "parts");
-  if (!inside(root, dir)) throw new FarmError(`out_dir ${dir} is outside the farm.`, "Give a folder inside the farm root, for example shots/mine.");
-  const { themes, langs } = placed.house;
-  const files = await onStage(root, placed, { recipe }, (address) => shoot(themes.flatMap((theme) => langs.flatMap((lang) => widths.map((width) => ({ url: address({ ...(name ? { parts: [name] } : {}), theme, lang }), width, height: 300, scale, fullPage: true, out: join(dir, `${[recipe, theme, lang, width].filter(Boolean).join("-")}.png`) })))), { root }));
-  const shown = files.map((file) => ({ path: rel(root, file.out), width: file.width, height: file.height, bytes: file.bytes, clipped: file.clipped }));
-  return { summary: `${name ?? "Every part"} of ${placed.house.name}${recipe ? ` in ${recipe}` : ""}: ${shown.length} PNG(s), ${themes.join(" and ")}, ${langs.join(" and ")}: ${shown.map(({ path }) => path).join(", ")}.`, data: { files: shown }, changed: shown.map(({ path }) => path), next: [name ? `farm_details: target part:${name}, the same part measured` : "farm_house_report: all of them measured", "farm_round_try: a better candidate, beside it"] };
+  const place = destination(root, out_dir ?? join("shots", "house", slugOfHouse(placed), name ?? "parts"), "render");
+  const dir = place.work;
+  try {
+    const { themes, langs } = placed.house;
+    const files = await onStage(root, placed, { recipe }, (address) => shoot(themes.flatMap((theme) => langs.flatMap((lang) => widths.map((width) => ({ url: address({ ...(name ? { parts: [name] } : {}), theme, lang }), width, height: 300, scale, fullPage: true, out: join(dir, `${[recipe, theme, lang, width].filter(Boolean).join("-")}.png`) })))), { root }));
+    place.publish();
+    const shown = files.map((file) => ({ path: rel(root, place.shown(file.out)), width: file.width, height: file.height, bytes: file.bytes, clipped: file.clipped }));
+    return { summary: `${name ?? "Every part"} of ${placed.house.name}${recipe ? ` in ${recipe}` : ""}: ${shown.length} PNG(s), ${themes.join(" and ")}, ${langs.join(" and ")}: ${shown.map(({ path }) => path).join(", ")}.`, data: { files: shown }, changed: shown.map(({ path }) => path), next: [name ? `farm_details: target part:${name}, the same part measured` : "farm_house_report: all of them measured", "farm_round_try: a better candidate, beside it"] };
+  } finally {
+    place.dispose();
+  }
 }
 
 export const render = defineOp({
@@ -91,10 +96,15 @@ export const render = defineOp({
     height: z.number().int().min(100).max(4000).default(900).describe("Viewport height in CSS pixels"),
     full_page: z.boolean().default(false).describe("The whole scrolling page instead of one viewport"),
     scale: z.number().min(1).max(3).default(1).describe("Device pixel ratio: 2 doubles the PNG's pixels"),
-    out_dir: z.string().optional().describe("Where to write (inside the farm root); files are then named shot-<width>.png"),
+    out_dir: z.string().optional().describe("Where to write: inside the farm root, or the full path of a folder outside it that is new, empty or written by an earlier render; files are then named shot-<width>.png"),
+    browser: z.string().optional().describe("With target: the DevTools address of a browser that is already running (http://127.0.0.1:9555, loopback only): attach to it instead of starting one, so signed-in pages can be photographed; target may then be an https URL"),
   }),
   example: { target: "remix/001-farm-home/directions/ledger/page.html", widths: [1360] },
-  async run({ target, show, recipe, mix, widths, height, full_page, scale, out_dir, project, config }, { root }) {
+  async run({ target, show, recipe, mix, widths, height, full_page, scale, out_dir, project, config, browser }, { root }) {
+    if (browser !== undefined) {
+      if (!target || show || project) throw new FarmError("browser goes with target only.", "Give the address of the page the signed-in browser can open as target, without show or project.");
+      loopbackBrowser(browser);
+    }
     if (project !== undefined || /^parts?(?::|$)/.test(show ?? "")) {
       if (!project || !show || !/^parts?(?::|$)/.test(show) || target || mix) throw new FarmError("A part of a house needs project and show part:<name> or parts.", 'For example { "project": "../app", "show": "part:button" }; recipe tries another look of the farm on it.');
       return renderParts(resolve(root), { project, config, part: PART.exec(show)?.[1], recipe, widths, scale, out_dir });
@@ -108,8 +118,8 @@ export const render = defineOp({
       if (id && !reg.facets[axis].some((f) => f.id === id)) throw new FarmError(`No ${axis} facet "${id}".`, `Known ${axis} facets: ${reg.facets[axis].map((f) => f.id).join(", ")}.`);
     }
     const absRoot = resolve(root);
-    const dir = out_dir ? resolve(absRoot, out_dir) : undefined;
-    if (dir && !inside(absRoot, dir)) throw new FarmError(`out_dir ${dir} is outside the farm.`, "Give a folder inside the farm root, for example shots/mine or a remix direction's folder.");
+    const place = out_dir ? destination(absRoot, out_dir, "render") : undefined;
+    const dir = place?.work;
 
     const t0 = Date.now();
     let url: string;
@@ -117,7 +127,7 @@ export const render = defineOp({
     let waitFor: string | undefined;
     let stage: { close(): Promise<void> } | undefined;
     try {
-      if (target) ({ url, slug } = targetUrl(absRoot, target));
+      if (target) ({ url, slug } = targetUrl(absRoot, target, Boolean(browser)));
       else {
         checkShow(absRoot, show!);
         const s = await stageServer(absRoot);
@@ -134,8 +144,9 @@ export const render = defineOp({
         url, width, height, scale, fullPage: full_page, waitFor,
         out: join(base, dir ? `shot-${width}.png` : `${slug}-${width}.png`),
       }));
-      const done = await shoot(shots, { root: absRoot });
-      const files = done.map((f) => ({ path: rel(absRoot, f.out), width: f.width, height: f.height, bytes: f.bytes, clipped: f.clipped }));
+      const done = await shoot(shots, { root: absRoot, browser });
+      place?.publish();
+      const files = done.map((f) => ({ path: rel(absRoot, place?.shown(f.out) ?? f.out), width: f.width, height: f.height, bytes: f.bytes, clipped: f.clipped }));
       const hides = files.filter((f) => f.clipped.length);
       const capped = full_page ? files.filter((f) => f.height >= 16000 * scale) : [];
       const ms = Date.now() - t0;
@@ -149,6 +160,7 @@ export const render = defineOp({
         next: [hides.length ? "Each file's clipped lists the boxes that scroll: photograph their content alone (a frame's own URL), or make them fit" : "", "Look at the PNG, then farm_slop_audit or farm_compare as the job needs"].filter(Boolean),
       };
     } finally {
+      place?.dispose();
       await stage?.close();
     }
   },

@@ -4,7 +4,7 @@
  */
 import { strict as assert } from "node:assert";
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, rmdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { after, describe, test } from "node:test";
 import { call, type Op, type Result } from "../ops.ts";
@@ -219,7 +219,7 @@ describe("component_new", () => {
       const r = spawnSync(process.execPath, [join(link, "typescript", "bin", "tsc"), "--noEmit", "-p", s.root], { cwd: s.root, encoding: "utf8", timeout: 300000 });
       assert.equal(r.status, 0, r.stdout + r.stderr);
     } finally {
-      rmdirSync(link);
+      unlinkSync(link);
     }
   });
   after(() => s.dispose());

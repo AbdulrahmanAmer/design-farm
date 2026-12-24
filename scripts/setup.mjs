@@ -45,14 +45,21 @@ const [major, minor] = process.versions.node.split(".").map(Number);
 const nodeOk = major > 22 || (major === 22 && minor >= 18);
 // The farm's own lookup, when this Node can read it; an older Node is already reported as missing above it.
 let browser;
-if (nodeOk) try { browser = (await import("../farm/lib/browser.ts")).findBrowser(); } catch { /* reported as not found */ }
+let pillow = false;
+if (nodeOk) {
+  try { browser = (await import("../farm/lib/browser.ts")).findBrowser(); } catch { /* reported as not found */ }
+  try {
+    const farm = await import("../farm/lib/py.ts");
+    pillow = run(farm.python(), [...farm.PY_FLAGS, "-c", "import PIL"]).status === 0;
+  } catch { /* reported as not found */ }
+}
 const checks = [
   ["Node 22.18+", nodeOk, true, "install Node 22.18 or newer (the farm runs its TypeScript directly)"],
   ["vendor/screenshot-to-code (only the screenshot-to-code skill reads it)", existsSync(join(vendor, "backend", "prompts")), false, "git submodule update --init"],
   ["node_modules", existsSync(join(root, "node_modules", "vite")), true, "npm install"],
   ["skills (.claude/skills)", ["harvest", "screenshot-to-code", "unslop"].every((s) => existsSync(join(root, ".claude", "skills", s, "SKILL.md"))), true, "re-clone the repo"],
   [`Python 3 (measure/${python ? `, using ${python}` : ""})`, Boolean(python), false, "install Python 3"],
-  ["Pillow (measure/)", Boolean(python) && run(python, ["-c", "import PIL"]).status === 0, false, "pip install -r requirements.txt"],
+  ["Pillow (measure/)", pillow, false, "Python 3.11 or newer as `python` (or FARM_PYTHON), then pip install -r requirements.txt"],
   ["Edge or Chrome (farm_render)", Boolean(browser), false, "install Microsoft Edge or Google Chrome"],
 ];
 

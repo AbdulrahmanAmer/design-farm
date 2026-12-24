@@ -4,7 +4,7 @@
  * and that the server is gone after close().
  */
 import { strict as assert } from "node:assert";
-import { mkdirSync, readFileSync, rmdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
 import { request, type IncomingHttpHeaders } from "node:http";
 import { connect } from "node:net";
 import { join } from "node:path";
@@ -45,7 +45,7 @@ before(async () => {
 });
 after(async () => {
   if (!closed) await studio?.close();
-  rmdirSync(join(sandbox.root, "kits", "escape")); // the junction itself, never what it points at
+  unlinkSync(join(sandbox.root, "kits", "escape"));
   sandbox.dispose();
   rmSync(outside, { recursive: true, force: true });
 });

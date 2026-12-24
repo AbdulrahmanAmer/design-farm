@@ -1,13 +1,15 @@
 /** Operations that measure work against the farm's rules: slop, lint, contrast, an image's numbers, how far two renders are apart, curve geometry. */
 import { existsSync, readFileSync } from "node:fs";
-import { extname, isAbsolute, relative, resolve, sep } from "node:path";
+import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import * as z from "../lib/schema.ts";
 import { defineOp, FarmError, type Op } from "../ops.ts";
 import { firstAt, DEFAULT_CAP, railInset, round2 } from "../lib/curve.ts";
 import { collectFiles, contrastOf, lintFiles, shown, type ContrastPair } from "../lib/lint.ts";
 import { houseOf } from "../lib/house.ts";
+import { destination } from "../lib/out.ts";
 import { pyJson } from "../lib/py.ts";
 import { loadRegistry } from "../lib/registry.ts";
+import { leaves, rel } from "../lib/root.ts";
 import { paginate } from "../lib/search.ts";
 import { auditText, LIGHT_MAX, RULES, SIGNS, verdictOf } from "../lib/slop.ts";
 import { facetBlocks } from "../lib/tokens.ts";
@@ -246,15 +248,23 @@ export const compareSheet = defineOp({
   example: { a: "remix/001-farm-home/directions/ledger/shot-1360.png", b: "remix/001-farm-home/directions/marquee/shot-1360.png", out: "shots/compare/ledger-marquee.png" },
   run({ a, b, out }, { root }) {
     const file = resolve(root, out);
-    const where = relative(resolve(root), file).split(sep).join("/");
-    if (where.startsWith("..") || isAbsolute(where)) throw new FarmError(`${out} is outside the farm.`, "Give a path inside the farm root, e.g. shots/compare/name.png.");
+    const where = rel(resolve(root), file);
+    if (leaves(root, file) && !isAbsolute(out)) throw new FarmError(`${out} is outside the farm.`, "Give a path inside the farm root, e.g. shots/compare/name.png, or a full path in a new or empty folder.");
     if (!where.toLowerCase().endsWith(".png")) throw new FarmError(`${out} is not a .png.`, "The sheet is a PNG: end the name in .png.");
     // Letter case does not matter to the file system here, so it does not matter to the rule either; and the sheet
     // must sit directly in refs/<id>/, the only depth that .gitignore's refs/*/*.png keeps out of git.
     const refDir = [a, b].map((p) => /^refs\/[^/]+\//i.exec(relative(resolve(root), resolve(root, p)).split(sep).join("/"))?.[0]).find(Boolean);
     const inRefDir = (w: string, d: string) => w.toLowerCase().startsWith(d.toLowerCase()) && !w.slice(d.length).includes("/");
     if (refDir && !inRefDir(where, refDir)) throw new FarmError(`The sheet would show a reference (${refDir}) outside its folder.`, `References are other people's work and their images are never committed: write the sheet to ${refDir}<name>.png.`);
-    const d = pyJson<Distance>(root, "remix.py", ["distance", imageAt(root, a), imageAt(root, b), "--sheet", file]).value;
+    const images = [imageAt(root, a), imageAt(root, b)];
+    const place = destination(root, dirname(file), "compare_sheet");
+    let d: Distance;
+    try {
+      d = pyJson<Distance>(root, "remix.py", ["distance", ...images, "--sheet", join(place.work, basename(file))]).value;
+      place.publish();
+    } finally {
+      place.dispose();
+    }
     return {
       summary: `${where}: a and b side by side; ${d.verdict}, structure ${d.structure} (far from ${d.thresholds.structure}), accent ${d.accent}, hue gap ${d.hue_gap ?? "n/a"}, pixel difference ${d.pixel_diff}.${refDir ? " It shows a reference: it stays on this machine." : ""}`,
       data: { a, b, sheet: where, local_only: Boolean(refDir), verdict: d.verdict, structure: d.structure, palette: { accent: d.accent, hue_gap: d.hue_gap, surface: d.surface }, pixel_diff: d.pixel_diff },

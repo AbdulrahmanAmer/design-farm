@@ -9,18 +9,18 @@ on axes that do not share an answer with the designer who made the page:
   palette    which colours: weighted OKLab clusters, the accent (chromatic pixels) compared on its own
   character  accent share, accent hue families, quiet ground, tone (used by the KEEP checks)
 
-  python -I measure/remix.py init <ref-id> <slug> [--image <path>]     scaffold remix/<NNN>-<slug>/
-  python -I measure/remix.py fingerprint <image>                        numbers for one image
-  python -I measure/remix.py distance <a> <b>                           structure and palette distance, verdict
-  python -I measure/remix.py check <remix-dir> [--reference <image>]    every direction vs the reference, vs each
+  python -E -P measure/remix.py init <ref-id> <slug> [--image <path>]     scaffold remix/<NNN>-<slug>/
+  python -E -P measure/remix.py fingerprint <image>                        numbers for one image
+  python -E -P measure/remix.py distance <a> <b>                           structure and palette distance, verdict
+  python -E -P measure/remix.py check <remix-dir> [--reference <image>]    every direction vs the reference, vs each
                                                                       other, KEEP metrics, contrast, role lint
                                                                       -> proof/numbers.json, proof/report.md
-  python -I measure/remix.py sheet <remix-dir> [--reference <image>]    proof/sheet.png (our renders only); with
+  python -E -P measure/remix.py sheet <remix-dir> [--reference <image>]    proof/sheet.png (our renders only); with
                                                                       --reference also proof/compare.local.png,
                                                                       the reference beside them (never committed)
-  python -I measure/remix.py calibrate <pairs.json> [--root <farm>]     table for labelled pairs (thresholds)
-  python -I measure/remix.py lint <css>...                              raw colours and [data-*] in role-only CSS, as JSON
-  python -I measure/remix.py contrast <css>...                          WCAG ratio of the text and ground roles, as JSON
+  python -E -P measure/remix.py calibrate <pairs.json> [--root <farm>]     table for labelled pairs (thresholds)
+  python -E -P measure/remix.py lint <css>...                              raw colours and [data-*] in role-only CSS, as JSON
+  python -E -P measure/remix.py contrast <css>...                          WCAG ratio of the text and ground roles, as JSON
 
 Needs Pillow only (requirements.txt). Exit code of check: 0 all measured checks pass, 1 otherwise.
 """
@@ -684,7 +684,7 @@ def cmd_init(ref_id, slug, image=None):
         print("reference metrics:", json.dumps(fp["metrics"]))
         print("reference accent:", ", ".join(a["hex"] for a in fp["accent"][:4]) or "none", "| ground:", fp["surface"][0]["hex"])
     else:
-        print("reference image not found locally (%s): fingerprint it later with: python -I measure/remix.py fingerprint <image>" % image)
+        print("reference image not found locally (%s): fingerprint it later with: python -E -P measure/remix.py fingerprint <image>" % image)
 
 
 def variant(im, kind):
