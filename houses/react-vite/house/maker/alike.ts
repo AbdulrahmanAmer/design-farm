@@ -10,15 +10,16 @@ import { pxOf, workedOut, type Themes } from "./values.ts";
 
 export type Sort = "key" | "field" | "title" | "sheet" | "chip";
 export interface Place { part: string; of: string; file: string; line: number; source: string; families: ReadonlySet<string> }
-export interface Look { sort: Sort; part: string; of: string; file: string; line: number; values: Worn; states: readonly State[]; wornIn: (state: State | null) => Worn; places: readonly Place[]; isListed: boolean; unsure: readonly string[] }
+export interface Look { sort: Sort; part: string; of: string; file: string; line: number; values: Worn; states: readonly State[]; wornIn: (state: State | null) => Worn; places: readonly Place[]; isListed: boolean; beside: readonly string[]; unsure: readonly string[] }
 export interface Apart { state: string; differ: string[] }
 export interface Alike { sort: Sort; one: Place; two: Place; share: number; differ: string[]; states: Apart[]; places: number; isWithin: boolean }
 
 export const ALIKE = 0.25;
 const LEAST = 4;
 const NEAR = 5;
+const LONG = 72;
 const SEEN = /^(?:background(?:-color)?|color|border(?:-width|-color)?|border-radius|font-size|font-weight|line-height|letter-spacing|padding(?:-block|-inline)?|min-height|height|gap|box-shadow)$/;
-const DRAWN = /^(?:opacity|visibility|text-(?:decoration|transform|shadow|underline)[\w-]*|font-(?:style|family)|filter|backdrop-filter|outline[\w-]*|transform|scale|rotate|translate|mix-blend-mode|background-[\w-]+|fill|stroke|animation|cursor)$/;
+const DRAWN = /^(?:opacity|visibility|text-(?:decoration|transform|shadow|underline)[\w-]*|font-(?:style|family)|filter|backdrop-filter|outline[\w-]*|transform|scale|rotate|translate|mix-blend-mode|background-[\w-]+|fill|stroke|animation|transition[\w-]*|cursor)$/;
 const KEYS = new Set(["button", "a", "summary", "Link", "NavLink"]);
 const FIELDS = new Set(["input", "select", "textarea"]);
 
@@ -117,25 +118,25 @@ function sheetLooks(tree: Tree, themes: Themes): Look[] {
       const sort = sortOf(tags, worn);
       if (!sort) return [];
       const place = { part: part.name, of: `.${dress.name}`, file: dress.file, line: dress.line, source: `${part.name} ${dress.name}`, families: new Set([`${part.name} ${block}`]) };
-      return [{ sort, ...place, values: Object.fromEntries(inOrderOf(Object.fromEntries(worn))), ...wornFrom([...(base?.said ?? []), ...dress.said], themes), places: [place], isListed: false, unsure: [] }];
+      return [{ sort, ...place, values: Object.fromEntries(inOrderOf(Object.fromEntries(worn))), ...wornFrom([...(base?.said ?? []), ...dress.said], themes), places: [place], isListed: false, beside: [], unsure: [] }];
     });
   });
 }
 
 function listedLooks(tree: Tree, themes: Themes): Look[] {
   const found = new Map<string, Look & { places: Place[] }>();
-  for (const { wearer, label, key, dressed, unsure } of listedIn(tree, themes)) {
+  for (const { wearer, label, key, dressed, beside, unsure } of listedIn(tree, themes)) {
     if (wearer.isAddition) continue;
     const { values } = dressed;
     const forSort = new Map([...Object.entries(values), ...("border-width" in values ? [["border", values["border-width"]] as const] : []), ...("padding-block" in values || "padding-inline" in values ? [["padding", "set"] as const] : [])]);
     const sort = sortOf(wearer.tags, forSort);
     if (!sort) continue;
     const drawn = inOrderOf(dressed.wornIn(null)).filter(([prop]) => DRAWN.test(prop));
-    const text = JSON.stringify([sort, values, drawn, movesOf(dressed), unsure]);
+    const text = JSON.stringify([sort, values, drawn, movesOf(dressed), beside, unsure]);
     const place = { part: wearer.part, of: `${wearer.of}${label ? ` ${label}` : ""}`, file: wearer.file, line: wearer.line, source: key, families: wearer.families };
     const old = found.get(text);
     if (old) old.places.push(place);
-    else found.set(text, { sort, ...place, values, states: dressed.states, wornIn: dressed.wornIn, places: [place], isListed: true, unsure });
+    else found.set(text, { sort, ...place, values, states: dressed.states, wornIn: dressed.wornIn, places: [place], isListed: true, beside, unsure });
   }
   return [...found.values()];
 }
@@ -155,10 +156,13 @@ function apartInStates(one: Look, two: Look): Apart[] {
   const states = new Map<string, State>();
   for (const state of [...one.states, ...two.states]) if (!states.has(state.label) || !state.isTheme) states.set(state.label, state);
   const out: (Apart & { parts: readonly string[] })[] = [];
-  const say = (prop: string, a: Worn, b: Worn) => `${prop} ${a[prop] ?? "none"} / ${b[prop] ?? "none"}`;
+  const short = (value = "none") => (value.length > LONG ? `${value.slice(0, LONG - 1)}…` : value);
+  const say = (prop: string, a: Worn, b: Worn) => `${prop} ${short(a[prop])} / ${short(b[prop])}`;
   if (one.isListed && two.isListed) {
     const differ = [...new Set([...Object.keys(first), ...Object.keys(second)])].filter((prop) => DRAWN.test(prop) && !(prop in one.values) && !(prop in two.values) && first[prop] !== second[prop]).map((prop) => say(prop, first, second));
     if (differ.length) out.push({ state: "", differ, parts: [] });
+    const [mine, theirs] = [one.beside.filter((name) => !two.beside.includes(name)), two.beside.filter((name) => !one.beside.includes(name))];
+    if (mine.length || theirs.length) out.push({ state: "inside or beside it", differ: [`${mine.join(" ") || "none"} / ${theirs.join(" ") || "none"}`], parts: [] });
   }
   for (const { label, parts, isTheme } of [...states.values()].sort((a, b) => a.parts.length - b.parts.length)) {
     const state = { label, parts, isTheme };

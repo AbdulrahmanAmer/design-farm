@@ -54,7 +54,7 @@ export function blindTexts({ unexplained, parts, names, unread, missing }: Blind
 const isFromFinished = ({ rules, own }: Book, name: string): boolean => rules.has(name) && !own.has(name);
 export const isDressed = (tree: Tree, { name }: Part): boolean => tree.finished.length > 0 && seenIn(tree).wearers.some((wearer) => wearer.part === name && [...wearer.names].some((one) => isFromFinished(seenIn(tree).book, one)));
 
-export interface Listed { wearer: Wearer; label: string; key: string; dressed: Dressed; unsure: string[] }
+export interface Listed { wearer: Wearer; label: string; key: string; dressed: Dressed; beside: string[]; unsure: string[] }
 export function listedIn(tree: Tree, themes: Themes): Listed[] {
   if (!tree.finished.length) return [];
   const { book, wearers, isStrange } = seenIn(tree);
@@ -67,7 +67,7 @@ export function listedIn(tree: Tree, themes: Themes): Listed[] {
       const dressed = known.get(text) ?? dressOf(placings, book, themes);
       known.set(text, dressed);
       const strangers = placings.filter(({ name }) => isStrange(name)).map(({ name }) => `.${name} is in no sheet`);
-      return { wearer, label, key: placings.map(({ key }) => key).sort().join("|"), dressed, unsure: [...new Set([...wearer.unread.map(({ says }) => says), ...strangers])] };
+      return { wearer, label, key: placings.map(({ key }) => key).sort().join("|"), dressed, beside: [...new Set(placings.map(({ name }) => name).filter((name) => book.rules.get(name)?.some(({ isOwn }) => !isOwn)))].sort(), unsure: [...new Set([...wearer.unread.map(({ says }) => says), ...strangers])] };
     });
   });
 }

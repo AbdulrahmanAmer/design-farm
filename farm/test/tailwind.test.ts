@@ -212,6 +212,13 @@ for (const [state, more, says] of [
   assert.deepEqual(pairOf(`${KEY} bg-ink`, `${KEY} bg-ink ${more}`), [`One <button> | Two <button> | ${says}`]);
 });
 
+test("what a class draws beside or inside an element, and how fast it moves, is a difference too", () => {
+  const more = " .before\\:bg-red::before { background-color: #b91c1c; } .\\[\\&_svg\\]\\:h-4 svg { height: 16px; } .duration-200 { transition-duration: 200ms; }";
+  const pair = (classes: string) => said(read(project({ "app.css": SHEET + more, ...Object.fromEntries([button("One", `"${KEY} bg-ink"`), button("Two", `"${KEY} bg-ink ${classes}"`)]) })).alike)[0];
+  assert.match(pair("before:bg-red [&_svg]:h-4"), /inside or beside it: none \/ \[&_svg\]:h-4 before:bg-red$/);
+  assert.match(pair("duration-200"), /transition-duration none \/ 200ms$/);
+});
+
 test("two colours that are one in light and two in dark differ in dark", () => {
   assert.deepEqual(pairOf(`${KEY} bg-ink`, `${KEY} bg-night`), ["One <button> | Two <button> | dark: background #f3f4f6 / #101418"]);
 });

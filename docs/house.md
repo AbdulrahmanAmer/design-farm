@@ -114,6 +114,7 @@ sheet, sorted into keys, fields, titles, sheets and chips, compared like the loo
 - **Read:** `className="..."`, templates, `cn`, `clsx`, `twMerge` and their like, `cva` (the base with each variant), and lists
   kept elsewhere and used by name (`looks.card`, `{...looks.card}`, `tones[kind]`), also through the `paths` of `tsconfig.json`.
 - **Two classes that set the same:** in `cn` and `twMerge` the later one counts, everywhere else the order in the sheet.
+- **Not a look:** width, margin and place. Two buttons that differ only there are the same look.
 - **One look in many places** is one look with its number of places. Taken from one list it is no look-alike.
 - **Tokens** in `@theme` count like tokens in `:root`; the `:root` of the finished sheet counts over both.
 - **Bare or token** is what the sheet says: `text-sm` reads a token, `text-[13px]` does not. A theme's own shadow stands written
