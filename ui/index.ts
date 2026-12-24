@@ -17,6 +17,7 @@ export * from "./components/primitives/Sparkline";
 /* Navigation & layout */
 export * from "./components/navigation/Navigation";
 export * from "./components/navigation/SectionNav";
+export * from "./components/navigation/Page";
 
 /* Widgets */
 export * from "./components/widgets/Hero";

@@ -13,7 +13,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   trailingIcon?: IconName;
   /** Slot rendered after the label, e.g. a Badge ("xls"). */
   trailing?: ReactNode;
-  fullWidth?: boolean;
+  width?: "own" | "full";
 }
 
 export function Button({
@@ -22,7 +22,7 @@ export function Button({
   leadingIcon,
   trailingIcon,
   trailing,
-  fullWidth,
+  width = "own",
   className,
   children,
   type = "button",
@@ -32,11 +32,11 @@ export function Button({
   return (
     <button
       type={type}
-      className={cx("ds-btn", `ds-btn--${variant}`, `ds-btn--${size}`, fullWidth && "ds-btn--full", className)}
+      className={cx("ds-btn", `ds-btn--${variant}`, `ds-btn--${size}`, `ds-btn--${width}`, className)}
       {...rest}
     >
       {leadingIcon && <Icon name={leadingIcon} size={iconSize} />}
-      {children && <span className="ds-btn__label">{children}</span>}
+      {children && <span>{children}</span>}
       {trailingIcon && <Icon name={trailingIcon} size={iconSize} />}
       {trailing}
     </button>

@@ -1,4 +1,3 @@
-/** language_build: a whole design language (a kit) as plain files that need neither the farm nor a build step. */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -100,7 +99,7 @@ function languageMd(title: string, reg: Registry, recipe: string, dark: string |
   const differing = darkRoles ? Object.entries(darkRoles).filter(([k, v]) => roles[k] !== v) : [];
   return [
     `# ${title}`, "",
-    `Recipe \`${recipe}\`${dark ? `, dark partner \`${dark}\`` : ""}. Built by farm_language_build from the farm's tokens and components; \`tokens.css\`, \`components.css\` and \`specimen.html\` sit beside this file and need no build step. These four files are build output; the rules below are kept in \`RULES.md\`.`, "",
+    `Recipe \`${recipe}\`${dark ? `, dark partner \`${dark}\`` : ""}. Built by farm_language_build from the farm's tokens and components; \`tokens.css\`, \`components.css\` and \`specimen.html\` sit beside this file, for looking at it: an app takes the look into its house, never these files. These four files are build output; the rules below are kept in \`RULES.md\`.`, "",
     "## Facets", "", "| Axis | Facet | From (reference) | Remix run | Status |", "|---|---|---|---|---|", ...rows, "",
     "## Roles", "", "| Role | Value |", "|---|---|", ...Object.entries(roles).map(([k, v]) => `| \`${k}\` | \`${v}\` |`), "",
     ...(dark ? ["## Dark roles", "", `Where \`${dark}\` differs (${differing.length} roles), under \`:root[data-theme="dark"]\` and the system dark setting.`, "", "| Role | Value |", "|---|---|", ...differing.map(([k, v]) => `| \`${k}\` | \`${v}\` |`), ""] : []),
@@ -187,7 +186,7 @@ export const languageBuild = defineOp({
   name: "language_build",
   title: "Build a design language",
   description:
-    "Builds a whole design language (a kit) from a recipe as plain files in kits/<id>/: tokens.css (the recipe's roles as one :root block, plus the dark partner's roles under data-theme dark and the system dark setting), components.css (ui base plus every chosen component's CSS, once each), specimen.html (static, links the two CSS files, shows each component's examples; ?theme=dark switches) and LANGUAGE.md (facets with where each came from, roles, components, rules). Those four are build output: not committed, written again by farm_sync, so they never drift from the farm. What is kept is the registry entry and kits/<id>/RULES.md, which you write: what the language is for and what never to do with it. The same call again builds only what is missing or stale (after you wrote RULES.md, or a facet changed). Never overwrites another language: an id with another recipe, or a kit made by hand, is refused; refresh true changes the dark partner, title or components of a language built from the same recipe. Use it last in job 3 or 4, after farm_render shows the look is right.",
+    "Builds a whole design language (a kit) from a recipe in kits/<id>/, to look at and to keep its rules; an app never copies it, it takes the look into its house (farm_house_new, or farm_round_try with recipe). Files: tokens.css (the recipe's roles as one :root block, plus the dark partner's roles under data-theme dark and the system dark setting), components.css (ui base plus every chosen component's CSS, once each), specimen.html (static, links the two CSS files, shows each component's examples; ?theme=dark switches) and LANGUAGE.md (facets with where each came from, roles, components, rules). Those four are build output: not committed, written again by farm_sync, so they never drift from the farm. What is kept is the registry entry and kits/<id>/RULES.md, which you write: what the language is for and what never to do with it. The same call again builds only what is missing or stale (after you wrote RULES.md, or a facet changed). Never overwrites another language: an id with another recipe, or a kit made by hand, is refused; refresh true changes the dark partner, title or components of a language built from the same recipe. Use it last in job 3 or 4, after farm_render shows the look is right.",
   kind: "write",
   overwrites: true,
   jobs: [3, 4],
@@ -221,7 +220,7 @@ export const languageBuild = defineOp({
       summary: `${old ? "Rebuilt" : "Built"} language ${id} from recipe ${recipe}${spec.dark ? ` and dark ${spec.dark}` : ""}: ${p.picked.length} components, ${done.examples} example files rendered, in ${p.dir}. Its rules are ${p.dir}/${RULES}; the other four files are build output and are not committed.`,
       data: { id, dir: p.dir, recipe, dark: spec.dark ?? null, refs: p.entry.refs, components: p.picked.map((c) => c.name), no_example: done.no_example, example_failed: done.example_failed, rules: `${p.dir}/${RULES}`, built: BUILT.map((f) => `${p.dir}/${f}`) },
       changed: [...done.changed, ...(entryChanged ? ["registry.json"] : [])],
-      next: [`Open the specimen with farm_render (target: ${p.dir}/specimen.html)`, `Write ${p.dir}/${RULES}, then call farm_language_build again: LANGUAGE.md takes the rules in`],
+      next: [`Open the specimen with farm_render (target: ${p.dir}/specimen.html)`, `Write ${p.dir}/${RULES}, then call farm_language_build again: LANGUAGE.md takes the rules in`, `Into the house now: farm_round_try with the project, piece style-look and recipe ${recipe}; farm_house_new for a new project`],
     };
   },
 });

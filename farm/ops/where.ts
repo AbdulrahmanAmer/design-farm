@@ -7,13 +7,15 @@ import type { Op } from "../ops.ts";
 
 export const WHERE: Record<string, string> = {
   status: "read", guide: "index", list: "read", get: "read",
-  search: "find", component_code: "find", tokens: "tokens", tokens_export: "tokens",
-  slop_audit: "check", lint: "check", contrast: "check", measure_image: "check", compare: "check", curve: "check", compare_sheet: "check",
+  search: "find", component_code: "find", tokens: "tokens",
+  slop_audit: "check", lint: "check", contrast: "check", measure_image: "check", compare: "check", curve: "check", compare_sheet: "check", geometry: "geometry", details: "details",
   render: "render",
   component_new: "component", component_variant: "component", component_done: "component",
   ref_add: "write", facet_add: "write", recipe_add: "write", sync: "write",
   remix_start: "remix", remix_check: "remix", remix_bank: "remix",
   registry_merge: "merge", language_build: "language",
+  house: "house", house_new: "house", house_part: "house", house_sync: "house", house_report: "house",
+  round_pick: "round", round_try: "round", round_check: "round", round_decide: "round", round_same: "round", round_history: "round",
 };
 
 export const opName = (name: string): string => name.replace(/^farm_/, "").replace(/-/g, "_");

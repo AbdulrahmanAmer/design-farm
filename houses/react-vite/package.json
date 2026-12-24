@@ -1,0 +1,27 @@
+{
+  "name": "new-project",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "house": "node --experimental-strip-types house/maker/make.ts",
+    "gate": "node --experimental-strip-types house/maker/gate.ts",
+    "stage": "vite build --config house/stage/vite.config.ts",
+    "build": "vite build",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "lucide-react": "0.468.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "@types/react": "18.3.12",
+    "@types/react-dom": "18.3.1",
+    "@vitejs/plugin-react": "4.3.4",
+    "postcss": "8.5.32",
+    "typescript": "5.6.3",
+    "vite": "6.4.6"
+  }
+}

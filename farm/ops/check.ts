@@ -5,11 +5,14 @@ import * as z from "../lib/schema.ts";
 import { defineOp, FarmError, type Op } from "../ops.ts";
 import { firstAt, DEFAULT_CAP, railInset, round2 } from "../lib/curve.ts";
 import { collectFiles, contrastOf, lintFiles, shown, type ContrastPair } from "../lib/lint.ts";
+import { houseOf } from "../lib/house.ts";
 import { pyJson } from "../lib/py.ts";
 import { loadRegistry } from "../lib/registry.ts";
 import { paginate } from "../lib/search.ts";
 import { auditText, LIGHT_MAX, RULES, SIGNS, verdictOf } from "../lib/slop.ts";
 import { facetBlocks } from "../lib/tokens.ts";
+import { FILE } from "../../houses/react-vite/house/maker/config.ts";
+import { treeOf } from "../../houses/react-vite/house/maker/tree.ts";
 
 const absOf = (root: string, p: string) => (isAbsolute(p) ? p : resolve(root, p));
 const page = { limit: z.number().int().min(1).max(200).default(100).describe("Findings per page"), offset: z.number().int().min(0).default(0).describe("Findings to skip, from next_offset of the last page") };
@@ -18,15 +21,21 @@ const page = { limit: z.number().int().min(1).max(200).default(100).describe("Fi
 
 const SLOP_EXTS = [".html", ".css", ".tsx", ".jsx", ".ts", ".js", ".vue", ".svelte"];
 
+function houseFiles(root: string, path: string): string[] {
+  const placed = houseOf(root, path);
+  const { parts, pages, loose } = treeOf(placed);
+  return [...parts.flatMap(({ files }) => files), ...pages.map(({ file }) => file), ...loose.map(({ file }) => file)].filter((file) => SLOP_EXTS.includes(extname(file))).map((file) => resolve(placed.root, file));
+}
+
 export const slopAudit = defineOp({
   name: "slop_audit",
   title: "Audit a screen for AI slop",
   description:
-    `The signs of AI slop in a file or folder (.html .css .tsx .jsx .ts .js .vue .svelte; node_modules, dist and vendor are skipped): ${RULES.length} rules over nine signs (colour, icons, copy, type, spacing, layout, details, visuals, motion), each finding with rule, sign, file, line, the text and the fix. Also files_scanned, total, by_sign and a verdict: none (0 findings), light (1 to ${LIGHT_MAX}), heavy (more than ${LIGHT_MAX}). It reports signs; it does not judge taste, so a sign the owner approved on purpose is skipped with allow (for example glass). Use farm_lint for the farm's own CSS and TSX rules.`,
+    `The signs of AI slop in a file or folder (.html .css .tsx .jsx .ts .js .vue .svelte; node_modules, dist and vendor are skipped): ${RULES.length} rules over ten signs (colour, icons, copy, type, spacing, layout, details, visuals, motion), each finding with rule, sign, file, line, the text and the fix. Also files_scanned, total, by_sign and a verdict: none (0 findings), light (1 to ${LIGHT_MAX}), heavy (more than ${LIGHT_MAX}). It reports signs; it does not judge taste, so a sign the owner approved on purpose is skipped with allow (for example glass). Use farm_lint for the farm's own CSS and TSX rules.`,
   kind: "check",
   jobs: [1],
   input: z.strictObject({
-    path: z.string().min(1).describe("A file or a folder, absolute or relative to the farm root"),
+    path: z.string().min(1).describe("A file or a folder, absolute or relative to the farm root; a project's folder with a house.json: its parts and pages"),
     allow: z.array(z.string()).optional().describe('Rule ids to skip, e.g. ["glass"]'),
     ...page,
   }),
@@ -34,7 +43,8 @@ export const slopAudit = defineOp({
   run({ path, allow, limit, offset }, { root }) {
     const unknown = (allow ?? []).filter((id) => !RULES.some((r) => r.id === id));
     if (unknown.length) throw new FarmError(`Unknown rule id(s): ${unknown.join(", ")}.`, `Rule ids: ${RULES.map((r) => r.id).join(", ")}.`);
-    const files = collectFiles(root, [path], SLOP_EXTS);
+    const own = existsSync(resolve(absOf(root, path), FILE)) ? houseFiles(root, path) : null;
+    const files = own ?? collectFiles(root, [path], SLOP_EXTS);
     const wrong = files.find((f) => !SLOP_EXTS.includes(extname(f).toLowerCase()));
     if (wrong) throw new FarmError(`${path} is not a file type the audit reads.`, `Give a ${SLOP_EXTS.join(" ")} file or a folder.`);
     if (!files.length) throw new FarmError(`No ${SLOP_EXTS.join(" ")} files under ${path}.`, "Give the page or source folder of the screen.");
@@ -75,6 +85,12 @@ export const lint = defineOp({
 
 // ---- contrast -------------------------------------------------------------------------------------------------
 
+function lookOf(root: string, project: string): string {
+  const { root: at, house } = houseOf(root, project);
+  if (!house.look) throw new FarmError(`${house.name} has a look of its own, without the farm's roles.`, "Its contrast is measured on the drawn parts: farm_details with project and target part:<name>, or farm_house_report.");
+  return resolve(at, house.look.file);
+}
+
 export const contrast = defineOp({
   name: "contrast",
   title: "Contrast of a palette or look",
@@ -86,11 +102,13 @@ export const contrast = defineOp({
     facet: z.string().optional().describe('A facet as axis/id, e.g. "palette/ink"'),
     recipe: z.string().optional().describe("A recipe name"),
     file: z.string().optional().describe("A CSS file that sets the roles, absolute or relative to the farm root"),
+    project: z.string().optional().describe("A project whose house takes its look from the farm: that look, as it lies there"),
   }),
   example: { facet: "palette/ink" },
-  run({ facet, recipe, file }, { root }) {
+  run({ facet, recipe, file: asked, project }, { root }) {
+    const file = project ? lookOf(root, project) : asked;
     const given = [facet, recipe, file].filter((v) => v !== undefined);
-    if (given.length !== 1) throw new FarmError("Give exactly one of facet, recipe or file.", 'For example { "facet": "palette/ink" } or { "recipe": "quiet-ink" }.');
+    if (given.length !== 1) throw new FarmError("Give exactly one of facet, recipe, file or project.", 'For example { "facet": "palette/ink" } or { "recipe": "quiet-ink" }.');
     const blocks = facetBlocks(root);
     const fileOf = (axis: string, id: string) => {
       const b = blocks.find((x) => x.axis === axis && x.id === id);

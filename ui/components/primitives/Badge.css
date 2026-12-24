@@ -7,7 +7,7 @@
   white-space: nowrap;
   border-radius: var(--ds-radius-sm);
 }
-.ds-badge--xs { height: 16px; padding: 0 5px; font-size: 9px; border-radius: var(--ds-radius-pill); letter-spacing: 0.02em; }
+.ds-badge--xs { height: 16px; padding: 0 5px; font-size: var(--ds-text-2xs); border-radius: var(--ds-radius-pill); letter-spacing: 0.02em; }
 .ds-badge--sm { height: 22px; padding: 0 var(--ds-space-2); font-size: var(--ds-text-2xs); border-radius: var(--ds-radius-xs); }
 .ds-badge--md { height: 28px; padding: 0 var(--ds-space-3); font-size: var(--ds-text-xs); }
 
@@ -33,4 +33,4 @@
 .ds-dot--attention { background: var(--ds-status-attention); }
 .ds-dot--accent { background: var(--ds-bg-accent); }
 .ds-dot--danger { background: var(--ds-text-danger); }
-.ds-dot--ring { box-shadow: 0 0 0 2px var(--ds-dot-ring, var(--ds-bg-surface)); }
+.ds-dot--halo { box-shadow: 0 0 0 2px var(--ds-dot-ring, var(--ds-bg-surface)); }

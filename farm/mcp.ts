@@ -11,9 +11,10 @@ import { call, type Op } from "./ops.ts";
 import { toJSONSchema } from "./lib/schema.ts";
 import { ops } from "./ops/index.ts";
 import { JOBS } from "./ops/read.ts";
+import { versionOf } from "./lib/house.ts";
 import { farmRoot } from "./lib/root.ts";
 
-const VERSION = "0.2.0";
+const VERSION = versionOf();
 /** The one shape every answer has, as the tools' output schema. */
 export const envelope = zod.object({
   ok: zod.boolean(),
@@ -46,7 +47,7 @@ export function createServer(): McpServer {
       },
       async (input) => {
         const result = await call(op, input, ctx);
-        if (!result.ok) return { isError: true, content: [{ type: "text", text: `${result.error}\nWhat to do: ${result.hint}` }] };
+        if (!result.ok) return { isError: true, content: [{ type: "text", text: `${result.error}\nWhat to do: ${result.hint}${result.data ? `\n${JSON.stringify(result.data).slice(0, 20000)}` : ""}` }] };
         return { content: [{ type: "text", text: JSON.stringify(result) }], structuredContent: result };
       },
     );

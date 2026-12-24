@@ -1,0 +1,11 @@
+.stage { display: grid; gap: 40px; padding: 24px 16px; }
+.stage > section > header { margin-bottom: 12px; }
+.stage > section > header > h2 { font-size: var(--ds-text-lg); }
+.stage > section > header > p, .stage figcaption { color: var(--ds-text-secondary); font-size: var(--ds-text-sm); }
+.stage__all { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 24px; }
+.stage__one { display: grid; gap: 8px; min-width: 0; margin: 0; }
+.stage__one.is-wide { flex: 1 1 100%; }
+.stage__drawn { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-width: 0; }
+.is-wide > .stage__drawn { display: block; }
+.stage.is-bare { gap: 0; }
+.stage.is-bare > section > header, .stage.is-bare figcaption { display: none; }

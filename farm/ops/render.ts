@@ -3,23 +3,25 @@ import { existsSync, readdirSync, statSync } from "node:fs";
 import { basename, dirname, extname, join, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import * as z from "../lib/schema.ts";
-import { defineOp, FarmError, type Op } from "../ops.ts";
+import { defineOp, FarmError, type Op, type Outcome } from "../ops.ts";
+import { houseOf, slugOf as slugOfHouse } from "../lib/house.ts";
+import { onStage, PART, partNamed } from "../lib/stage.ts";
 import { shoot, type Shot } from "../lib/browser.ts";
 import { AXES, loadRegistry } from "../lib/registry.ts";
 import { rel } from "../lib/root.ts";
 
 const CODE = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const SHOW = /^(?:component:[A-Za-z0-9]+|page:[A-Za-z0-9_-]+|sheet:[A-Za-z0-9_-]+|all)$/;
+const SHOW = /^(?:component:[A-Za-z0-9]+|page:[A-Za-z0-9_-]+|sheet:[A-Za-z0-9_-]+|all|part:[A-Za-z0-9-]+|parts)$/;
 const slugOf = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80) || "page";
 const inside = (root: string, path: string) => path === root || path.startsWith(root + sep);
 const sameFolder = (a: string, b: string) => (process.platform === "win32" ? a.toLowerCase() === b.toLowerCase() : a === b);
 
 /** The page to photograph for a target: a local http URL as given, or an HTML file as a file URL. */
-function targetUrl(root: string, target: string): { url: string; slug: string } {
+export function targetUrl(root: string, target: string, anyHost = false): { url: string; slug: string } {
   if (/^[a-z][a-z0-9+.-]+:\/\//i.test(target)) {
     let u: URL;
     try { u = new URL(target); } catch { throw new FarmError(`"${target}" is not a valid URL.`, "Give an http://127.0.0.1:<port>/… URL or an HTML file path."); }
-    if (!["http:", "https:"].includes(u.protocol) || !["127.0.0.1", "localhost"].includes(u.hostname))
+    if (!["http:", "https:"].includes(u.protocol) || (!anyHost && !["127.0.0.1", "localhost"].includes(u.hostname)))
       throw new FarmError(`${u.host || target} is not a local address.`, "farm_render photographs local work only: an http://127.0.0.1 or http://localhost URL, or an HTML file on this machine.");
     return { url: u.href, slug: slugOf(`${u.hostname}-${u.port}${u.pathname}`) };
   }
@@ -56,17 +58,31 @@ function checkShow(root: string, show: string): void {
   }
 }
 
+interface Parts { project: string; config?: string; part?: string; recipe?: string; widths: number[]; scale: number; out_dir?: string }
+async function renderParts(root: string, { project, config, part, recipe, widths, scale, out_dir }: Parts): Promise<Outcome> {
+  const placed = houseOf(root, project, config);
+  const name = part ? partNamed(placed, part) : undefined;
+  const dir = out_dir ? resolve(root, out_dir) : join(root, "shots", "house", slugOfHouse(placed), name ?? "parts");
+  if (!inside(root, dir)) throw new FarmError(`out_dir ${dir} is outside the farm.`, "Give a folder inside the farm root, for example shots/mine.");
+  const { themes, langs } = placed.house;
+  const files = await onStage(root, placed, { recipe }, (address) => shoot(themes.flatMap((theme) => langs.flatMap((lang) => widths.map((width) => ({ url: address({ ...(name ? { parts: [name] } : {}), theme, lang }), width, height: 300, scale, fullPage: true, out: join(dir, `${[recipe, theme, lang, width].filter(Boolean).join("-")}.png`) })))), { root }));
+  const shown = files.map((file) => ({ path: rel(root, file.out), width: file.width, height: file.height, bytes: file.bytes, clipped: file.clipped }));
+  return { summary: `${name ?? "Every part"} of ${placed.house.name}${recipe ? ` in ${recipe}` : ""}: ${shown.length} PNG(s), ${themes.join(" and ")}, ${langs.join(" and ")}: ${shown.map(({ path }) => path).join(", ")}.`, data: { files: shown }, changed: shown.map(({ path }) => path), next: [name ? `farm_details: target part:${name}, the same part measured` : "farm_house_report: all of them measured", "farm_round_try: a better candidate, beside it"] };
+}
+
 export const render = defineOp({
   name: "render",
   title: "Render a PNG",
   description:
-    "A PNG of anything the farm can show, at the widths asked, one browser for all of them. Give exactly one of target (an http://127.0.0.1 or http://localhost URL, or an HTML file such as a remix direction's page.html; any other host is refused) or show (component:<Name>, page:<name>, sheet:<folder> or all: the stage, in the look given by recipe or mix). Writes shots/<slug>/<slug>-<width>.png, or shot-<width>.png in out_dir (the remix step 4: widths 1360 and 390 beside the page). Returns each file's path, pixel size and bytes, and clipped: the boxes and frames that scroll inside the page, with the pixels of each the picture does not show. Use farm_compare to measure two renders; look at the PNG yourself to judge it.",
+    "A PNG of anything the farm can show, at the widths asked, one browser for all of them. Give exactly one of target (an http://127.0.0.1 or http://localhost URL, or an HTML file such as a remix direction's page.html; any other host is refused) or show (component:<Name>, page:<name>, sheet:<folder> or all: the stage, in the look given by recipe or mix; with project: part:<name> or parts, the real parts of that project's house in each of its themes and languages, with recipe in a look of the farm it has not taken). Writes shots/<slug>/<slug>-<width>.png, or shot-<width>.png in out_dir (the remix step 4: widths 1360 and 390 beside the page). Returns each file's path, pixel size and bytes, and clipped: the boxes and frames that scroll inside the page, with the pixels of each the picture does not show. Use farm_compare to measure two renders; look at the PNG yourself to judge it.",
   kind: "write",
   overwrites: true,
-  jobs: [1, 2, 3, 4, 5],
+  jobs: [1, 2, 3, 4, 5, 8],
   input: z.strictObject({
     target: z.string().min(1).optional().describe("A local URL (http://127.0.0.1:… or http://localhost:…) or an HTML file, absolute or relative to the farm root"),
-    show: z.string().regex(SHOW, 'component:<Name>, page:<name>, sheet:<folder> or all').optional().describe("What the stage shows, in any look: component:Button, page:dashboard, sheet:widgets, all"),
+    show: z.string().regex(SHOW, 'component:<Name>, page:<name>, sheet:<folder>, all, part:<name> or parts').optional().describe("What the stage shows, in any look: component:Button, page:dashboard, sheet:widgets, all; with project: part:<name> or parts"),
+    project: z.string().min(1).optional().describe("A project with a house (its folder or a file in it): show then names its real parts, drawn in every theme and language of the house"),
+    config: z.string().min(1).optional().describe("With project: a house.json that lies elsewhere, reading only"),
     recipe: z.string().optional().describe("With show: the recipe to wear, e.g. quiet-ink"),
     mix: z.strictObject({
       palette: z.string().optional(), depth: z.string().optional(), shape: z.string().optional(), type: z.string().optional(), density: z.string().optional(),
@@ -78,7 +94,11 @@ export const render = defineOp({
     out_dir: z.string().optional().describe("Where to write (inside the farm root); files are then named shot-<width>.png"),
   }),
   example: { target: "remix/001-farm-home/directions/ledger/page.html", widths: [1360] },
-  async run({ target, show, recipe, mix, widths, height, full_page, scale, out_dir }, { root }) {
+  async run({ target, show, recipe, mix, widths, height, full_page, scale, out_dir, project, config }, { root }) {
+    if (project !== undefined || /^parts?(?::|$)/.test(show ?? "")) {
+      if (!project || !show || !/^parts?(?::|$)/.test(show) || target || mix) throw new FarmError("A part of a house needs project and show part:<name> or parts.", 'For example { "project": "../app", "show": "part:button" }; recipe tries another look of the farm on it.');
+      return renderParts(resolve(root), { project, config, part: PART.exec(show)?.[1], recipe, widths, scale, out_dir });
+    }
     if (!target === !show) throw new FarmError(target ? "Both target and show were given." : "Neither target nor show was given.", "Give exactly one: target for a URL or an HTML file, show for a component, page or sheet on the stage.");
     if (target && (recipe || mix)) throw new FarmError("recipe and mix apply to show only.", "A target page wears its own look; to see a component in a look, use show.");
     const reg = loadRegistry(root);

@@ -61,7 +61,7 @@ export function FeatureCard({ illustration, title, description, onClick, classNa
       as={onClick ? "button" : "article"}
       elevation={2}
       padding="md"
-      interactive={!!onClick}
+      press={onClick ? "lift" : "none"}
       onClick={onClick}
       className={cx("ds-feature", className)}
     >

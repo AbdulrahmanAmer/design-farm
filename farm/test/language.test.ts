@@ -29,17 +29,19 @@ export const examples = {
 });
 
 test("a fresh copy of the farm has no built language files: status says so, sync builds them, the rules were there all along", async () => {
+  const built = loadRegistry(root).kits.filter((k) => k.generated).map((k) => k.id);
+  assert.ok(["ledger", "dispatch", "manual"].every((id) => built.includes(id)), "the three languages the checks below read are built ones");
   const before = await call(status, {}, { root });
   assert.ok(before.ok);
-  assert.match(before.summary, /registry and files agree; 3 language\(s\) not built here \(ledger, dispatch, manual\): farm_sync builds them\.$/);
+  assert.ok(before.summary.endsWith(`registry and files agree; ${built.length} language(s) not built here (${built.join(", ")}): farm_sync builds them.`), before.summary);
   assert.ok(read("kits/manual/RULES.md").startsWith("# Rules of Manual"), "RULES.md is committed");
   assert.equal(read("kits/manual/.gitignore").split("\n").filter((l) => l && !l.startsWith("#")).join(), BUILT.join());
   const would = await call(sync, { check: true }, { root });
   assert.ok(would.ok && would.changed.length === 0);
-  assert.deepEqual((would.data as { languages: string[] }).languages, ["ledger", "dispatch", "manual"]);
+  assert.deepEqual((would.data as { languages: string[] }).languages, built);
   const done = await call(sync, {}, { root });
   assert.ok(done.ok, JSON.stringify(done));
-  for (const id of ["ledger", "dispatch", "manual"]) for (const f of BUILT) assert.ok(done.changed.includes(`kits/${id}/${f}`), `${id}/${f} built`);
+  for (const id of built) for (const f of BUILT) assert.ok(done.changed.includes(`kits/${id}/${f}`), `${id}/${f} built`);
   assert.ok(read("kits/manual/LANGUAGE.md").includes(read("kits/manual/RULES.md").replace(/^# .*\n+/, "").trim()), "LANGUAGE.md carries the rules of RULES.md");
   assert.ok(read("kits/ledger/tokens.css").includes('[data-theme="dark"]'), "the dark partner comes from the registry entry");
   const after = await call(status, {}, { root });

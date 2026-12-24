@@ -60,7 +60,9 @@ export const JOBS: Record<string, { job: Job; title: string }> = {
   harvest: { job: 3, title: "Turn a reference image into a full design language" },
   remix: { job: 4, title: "Produce a new design language from farmed designs" },
   knowledge: { job: 5, title: "Use what the farm knows to create a new component" },
-  "style-sheet": { job: 6, title: "References in, a design system and style sheet for an app out" },
+  "style-sheet": { job: 6, title: "References in, the look of an app's house out" },
+  house: { job: 8, title: "One house per project: parts, words and look in one place, elevated in rounds a human decides" },
+  details: { job: 7, title: "The measured detail pass: map a page from a real browser, check twelve numbers, zoom on every finding" },
 };
 
 export const guide = (ops: () => Op[]) =>
@@ -68,10 +70,10 @@ export const guide = (ops: () => Op[]) =>
     name: "guide",
     title: "Method for a job",
     description:
-      "The farm's method for one of its jobs, as numbered steps with the tool to call at each step, plus the list of tools that serve the job. Jobs: unslop (fix an AI-looking screen), component (new component), harvest (reference image to design language), remix (something new from farmed designs), knowledge (new component from what the farm knows), style-sheet (references in, an app's design system out: harvest every reference first, then blend or remix, then build the language). Read it before starting a job; it replaces the harvest, remix and unslop skill texts.",
+      "The farm's method for one of its jobs, as numbered steps with the tool to call at each step, plus the list of tools that serve the job. Jobs: unslop (fix an AI-looking screen), component (new component), harvest (reference image to design language), remix (something new from farmed designs), knowledge (new component from what the farm knows), style-sheet (references in, the look of an app's house out: harvest every reference first, then blend or remix, then into the house), details (the measured detail pass: every element mapped from a real browser, twelve checks that are each a number, a magnified raster cut-out of every finding), house (a project's one house: how it starts, how a part is elevated in a round, what the gate refuses). Read it before starting a job; it replaces the harvest, remix and unslop skill texts.",
     kind: "read",
-    jobs: [1, 2, 3, 4, 5, 6],
-    input: z.strictObject({ job: z.enum(["unslop", "component", "harvest", "remix", "knowledge", "style-sheet"]).describe("Which job") }),
+    jobs: [1, 2, 3, 4, 5, 6, 8],
+    input: z.strictObject({ job: z.enum(["unslop", "component", "harvest", "remix", "knowledge", "style-sheet", "details", "house"]).describe("Which job") }),
     example: { job: "remix" },
     run({ job }, { root }) {
       const path = `guides/${job}.md`;
@@ -183,7 +185,7 @@ export const get = defineOp({
     if (kind === "recipe") {
       const recipe = reg.recipes[id];
       if (!recipe) throw missing(Object.keys(reg.recipes));
-      return { summary: `Recipe ${id}: ${AXES.map((a) => recipe[a]).join(" · ")}.`, data: { id, ...recipe, ref: reg.recipeRefs[id] ?? null, url: `/stage?recipe=${id}` }, next: ["farm_tokens: the recipe's tokens as CSS or JSON"] };
+      return { summary: `Recipe ${id}: ${AXES.map((a) => recipe[a]).join(" · ")}.`, data: { id, ...recipe, ref: reg.recipeRefs[id] ?? null, url: `/stage?recipe=${id}` }, next: ["farm_round_try: a candidate for a house's look, piece style-look with this recipe", "farm_tokens: its roles"] };
     }
     if (kind === "component") {
       const c = reg.components.find((x) => x.name.toLowerCase() === id.toLowerCase());
@@ -193,7 +195,7 @@ export const get = defineOp({
       return {
         summary: `Component ${c.name} (${c.layer}) in ${c.file}.`,
         data: { ...c, css: existsSync(join(root, css)) ? css : null, example: existsSync(join(root, example)) ? example : null },
-        next: ["farm_component_code: its source, to reuse or port"],
+        next: ["farm_house_part: bring it into a project's house", "farm_component_code: its source, to read"],
       };
     }
     if (kind === "language") {

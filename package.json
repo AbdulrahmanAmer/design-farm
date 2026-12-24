@@ -1,6 +1,6 @@
 {
   "name": "design-farm",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -17,7 +17,7 @@
     "remix": "python -I measure/remix.py",
     "palette": "python -I measure/palette.py",
     "farm": "node bin/farm.mjs",
-    "test:py": "python -I measure/remix_test.py",
+    "test:py": "python -I measure/remix_test.py && python -I measure/zoom_test.py",
     "test:farm": "node --test --test-concurrency=1 \"farm/test/*.test.ts\""
   },
   "peerDependencies": {
@@ -27,6 +27,7 @@
   "dependencies": {
     "@modelcontextprotocol/server": "2.4.0",
     "lucide-react": "0.468.0",
+    "postcss": "8.5.32",
     "zod": "4.6.7"
   },
   "devDependencies": {

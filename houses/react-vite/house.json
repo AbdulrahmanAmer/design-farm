@@ -1,0 +1,17 @@
+{
+  "shape": 1,
+  "name": "New project",
+  "house": "house",
+  "parts": ["house/parts"],
+  "tokens": ["house/tokens"],
+  "words": "house/words",
+  "pages": ["src"],
+  "take": { "@house": "house/made/index.ts" },
+  "stage": "house/stage",
+  "guard": "warn",
+  "gate": "npm run gate",
+  "themes": ["light", "dark"],
+  "langs": ["en"],
+  "views": { "src/places/start/Start.tsx": "/?theme={theme}&lang={lang}#start", "src/places/list/List.tsx": "/?theme={theme}&lang={lang}#list" },
+  "look": { "recipe": "quiet-ink", "file": "house/tokens/look.css" }
+}

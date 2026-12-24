@@ -1,0 +1,10 @@
+.ds-page { min-width: 0; padding: var(--ds-space-6) var(--ds-space-8) var(--ds-space-12); }
+.ds-page__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--ds-space-4); margin-bottom: var(--ds-space-6); }
+.ds-page__words { display: grid; gap: var(--ds-space-1); min-width: 0; }
+.ds-page__title { font-family: var(--ds-font-display); font-size: var(--ds-text-2xl); font-weight: var(--ds-weight-semibold); line-height: var(--ds-leading-tight); text-wrap: balance; }
+.ds-page__says { max-width: 60ch; color: var(--ds-text-secondary); }
+.ds-page__work { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--ds-space-6); }
+.ds-page__main { display: grid; flex: 999 1 60%; grid-template-columns: minmax(0, 1fr); gap: var(--ds-space-4); min-width: 0; }
+.ds-page__main > button { justify-self: start; }
+.ds-page__side { display: grid; flex: 1 1 280px; gap: var(--ds-space-4); min-width: 0; }
+@media (max-width: 699px) { .ds-page { padding: var(--ds-space-4) var(--ds-space-4) var(--ds-space-8); } }

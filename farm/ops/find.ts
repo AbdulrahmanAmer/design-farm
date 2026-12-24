@@ -59,7 +59,7 @@ export const componentCode = defineOp({
   name: "component_code",
   title: "A component's source",
   description:
-    "The source of a registered component: its TSX, CSS and example file (path and text each) and the text of its exported Props types, to reuse or port. One file can hold several components (Cards.tsx): the whole file is returned. When the answer would pass 25,000 characters the text of the largest part is left out and its path is given. Use farm_search to find a component by words, farm_get for its registry entry and provenance.",
+    "The source of a registered component: its TSX, CSS and example file (path and text each) and the text of its exported Props types, to read before you write a variant of it; a project takes a component into its house with farm_house_part, never by copying this. One file can hold several components (Cards.tsx): the whole file is returned. When the answer would pass 25,000 characters the text of the largest part is left out and its path is given. Use farm_search to find a component by words, farm_get for its registry entry and provenance.",
   kind: "read",
   jobs: [2, 5],
   input: z.strictObject({
@@ -93,7 +93,7 @@ export const componentCode = defineOp({
     return {
       summary: `Component ${c.name} (${c.layer}): ${Object.values(files).filter(Boolean).length} file(s)${data.omitted.length ? `; text left out for ${data.omitted.join(", ")}` : ""}.`,
       data,
-      next: ["farm_component_new: a new component, with from: set to this one for provenance", "farm_lint: check what you wrote against the farm's rules"],
+      next: ["farm_house_part: bring it into a project's house", "farm_component_new: a new component of the farm, with from: set to this one for provenance", "farm_lint: check what you wrote against the farm's rules"],
     };
   },
 });

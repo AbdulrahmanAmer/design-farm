@@ -13,7 +13,7 @@ export interface SearchInputProps extends Omit<InputHTMLAttributes<HTMLInputElem
 export function SearchInput({ label = "Search", shortcut, className, placeholder = "Search or type command", ...rest }: SearchInputProps) {
   return (
     <label className={cx("ds-search", className)}>
-      <Icon name="search" size={15} className="ds-search__icon" />
+      <Icon name="search" size={15} />
       <span className="ds-visually-hidden">{label}</span>
       <input type="search" placeholder={placeholder} {...rest} />
       {shortcut && <kbd className="ds-search__kbd">{shortcut}</kbd>}

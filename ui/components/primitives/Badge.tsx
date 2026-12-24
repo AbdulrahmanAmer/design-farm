@@ -18,16 +18,15 @@ export function Badge({ tone = "accent", variant = "soft", size = "sm", classNam
 
 export interface StatusDotProps {
   tone?: "online" | "attention" | "accent" | "danger";
-  /** Adds a halo in the parent background colour so the dot can overlap icons. */
-  ring?: boolean;
+  ring?: "none" | "halo";
   label?: string;
   className?: string;
 }
 
-export function StatusDot({ tone = "online", ring, label, className }: StatusDotProps) {
+export function StatusDot({ tone = "online", ring = "none", label, className }: StatusDotProps) {
   return (
     <span
-      className={cx("ds-dot", `ds-dot--${tone}`, ring && "ds-dot--ring", className)}
+      className={cx("ds-dot", `ds-dot--${tone}`, `ds-dot--${ring}`, className)}
       role={label ? "status" : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}

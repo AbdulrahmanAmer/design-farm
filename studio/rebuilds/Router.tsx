@@ -77,7 +77,7 @@ export default function Router({ look = "lens" }: { look?: "lens" | "quiet" }) {
               <Card padding="none">
                 <KeyValueList label="Router" rows={facts} />
               </Card>
-              <Button variant={quiet ? "surface" : "soft"} size="lg" fullWidth leadingIcon="refresh">
+              <Button variant={quiet ? "surface" : "soft"} size="lg" width="full" leadingIcon="refresh">
                 Refresh
               </Button>
             </section>
@@ -93,7 +93,7 @@ export default function Router({ look = "lens" }: { look?: "lens" | "quiet" }) {
                   leading={
                     <>
                       <Avatar name={d.initial} size="lg" />
-                      <StatusDot tone="online" ring label="Online" />
+                      <StatusDot tone="online" ring="halo" label="Online" />
                     </>
                   }
                   title={d.name}
@@ -103,7 +103,7 @@ export default function Router({ look = "lens" }: { look?: "lens" | "quiet" }) {
                   {d.note ? (
                     <p className="rt-note">{d.note}</p>
                   ) : (
-                    <Button variant="danger-soft" size="lg" fullWidth>
+                    <Button variant="danger-soft" size="lg" width="full">
                       Block
                     </Button>
                   )}
@@ -129,10 +129,10 @@ export default function Router({ look = "lens" }: { look?: "lens" | "quiet" }) {
                   <li>Devices join again by themselves.</li>
                 </ul>
                 <div className="rt-actions">
-                  <Button variant="danger" size="lg" fullWidth>
+                  <Button variant="danger" size="lg" width="full">
                     Restart
                   </Button>
-                  <Button variant="ghost" size="lg" fullWidth>
+                  <Button variant="ghost" size="lg" width="full">
                     Cancel
                   </Button>
                 </div>

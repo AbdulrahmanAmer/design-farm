@@ -26,8 +26,8 @@
 .ds-card--r-xl { border-radius: var(--ds-radius-xl); }
 .ds-card--r-2xl { border-radius: var(--ds-radius-2xl); }
 
-.ds-card--interactive { cursor: pointer; }
-.ds-card--interactive:hover { box-shadow: var(--ds-shadow-2); transform: translateY(-2px); }
+.ds-card--press-lift { cursor: pointer; }
+.ds-card--press-lift:hover { box-shadow: var(--ds-shadow-2); transform: translateY(-2px); }
 
 .ds-card-header {
   display: flex;

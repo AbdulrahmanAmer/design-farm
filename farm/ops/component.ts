@@ -118,7 +118,7 @@ export const componentDone = defineOp({
     }
     if (left.length) throw new FarmError(`${name} is not finished: ${left.join("; ")}.`, "Fix these (farm_lint gives each finding with its fix), look at farm_render again, then call farm_component_done again.");
     delete entry.status;
-    return { summary: `${name} is off draft: its three files exist, the example is its own, and lint is clean.`, data: { name, status: "done", files }, changed: [saveRegistry(root, reg)], next: ["farm_status: the registry and the files must agree", "farm_language_build: a language built now includes it"] };
+    return { summary: `${name} is off draft: its three files exist, the example is its own, and lint is clean.`, data: { name, status: "done", files }, changed: [saveRegistry(root, reg)], next: ["farm_status: the registry and the files must agree", "farm_house_part: bring it into a project's house"] };
   },
 });
 

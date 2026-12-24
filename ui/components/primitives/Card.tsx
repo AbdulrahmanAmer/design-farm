@@ -11,7 +11,7 @@ export interface CardProps extends HTMLAttributes<HTMLElement> {
   padding?: "none" | "sm" | "md" | "lg";
   radius?: "lg" | "xl" | "2xl";
   tone?: "surface" | "accent" | "sunken";
-  interactive?: boolean;
+  press?: "none" | "lift";
 }
 
 /** The base surface every widget sits on. */
@@ -21,7 +21,7 @@ export function Card({
   padding = "lg",
   radius = "xl",
   tone = "surface",
-  interactive,
+  press = "none",
   className,
   ...rest
 }: CardProps) {
@@ -33,7 +33,7 @@ export function Card({
         `ds-card--p-${padding}`,
         `ds-card--r-${radius}`,
         `ds-card--${tone}`,
-        interactive && "ds-card--interactive",
+        `ds-card--press-${press}`,
         className,
       )}
       {...rest}

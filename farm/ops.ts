@@ -4,8 +4,7 @@
  */
 import * as z from "./lib/schema.ts";
 
-/** The five jobs of docs/architecture.md, and job 6 that strings 3 and 4 together (guides/style-sheet.md). */
-export type Job = 1 | 2 | 3 | 4 | 5 | 6;
+export type Job = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 export type Kind = "read" | "check" | "write";
 export type Face = "cli" | "mcp" | "api";
 
@@ -23,11 +22,12 @@ export type Outcome = {
   changed?: string[];
   /** Operations that usually follow, as "farm_name: why". */
   next?: string[];
+  failed?: boolean;
 };
 
 export type Result =
   | { ok: true; summary: string; data: unknown; changed: string[]; next: string[] }
-  | { ok: false; error: string; hint: string };
+  | { ok: false; error: string; hint: string; data?: unknown; changed?: string[]; next?: string[] };
 
 export type Op<S extends z.ZodObject = z.ZodObject> = {
   /** snake_case. The CLI command is the same word; the MCP tool is farm_<name>. */
@@ -67,6 +67,7 @@ export async function call(op: Op, raw: unknown, ctx: Ctx): Promise<Result> {
   }
   try {
     const out = await op.run(parsed.data, ctx);
+    if (out.failed) return { ok: false, error: out.summary, hint: out.next?.[0] ?? "", data: out.data ?? null, changed: out.changed ?? [], next: out.next ?? [] };
     return { ok: true, summary: out.summary, data: out.data ?? null, changed: out.changed ?? [], next: out.next ?? [] };
   } catch (e) {
     if (e instanceof FarmError) return { ok: false, error: e.message, hint: e.hint };

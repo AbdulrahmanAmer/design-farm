@@ -19,12 +19,12 @@ export const examples: Record<string, () => JSX.Element> = {
     <div style={{ width: 420 }}>
       <NotificationItem
         more={false}
-        leading={<><Avatar name="Laptop" size="lg" /><StatusDot tone="online" ring label="Online" /></>}
+        leading={<><Avatar name="Laptop" size="lg" /><StatusDot tone="online" ring="halo" label="Online" /></>}
         title="laptop"
         titleAdornment={<Badge tone="accent">You</Badge>}
         subtitle="192.168.1.4 · Wi-Fi"
       >
-        <Button variant="danger-soft" fullWidth>Block</Button>
+        <Button variant="danger-soft" width="full">Block</Button>
       </NotificationItem>
     </div>
   ),

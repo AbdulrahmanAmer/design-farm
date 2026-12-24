@@ -4,6 +4,7 @@ import { join } from "node:path";
 import * as z from "../lib/schema.ts";
 import { defineOp, FarmError, type Op } from "../ops.ts";
 import { abs, addBaseRoles, addRecipe, existingBlock, harvestedFrom, ID, knownRoles, needRef, rawBlocks, sameRoles, type GrowRegistry } from "../lib/grow.ts";
+import { houseOf } from "../lib/house.ts";
 import { py } from "../lib/py.ts";
 import { AXES, checkRegistry, loadRegistry, saveRegistry, type Axis } from "../lib/registry.ts";
 import { syncFiles } from "../lib/sync.ts";
@@ -30,17 +31,19 @@ export const remixStart = defineOp({
   name: "remix_start",
   title: "Open a remix run",
   description:
-    "Opens a remix run from a registered, harvested reference (one that a facet, recipe, component or language came from; an unharvested one is refused: harvest it first with job harvest): creates remix/<NNN>-<slug>/contract.json as a skeleton (NNN is the reference's number) and returns the run id, the contract path and, when the reference image is on this machine, its numbers (tone, accent share, accent hue). The same ref and slug again changes nothing. Next: write the contract (subject, keep, drop, directions), then one clean-room builder per seat; farm_guide with job remix has the steps. Use farm_remix_check to measure a run that is built.",
+    "Opens a remix run from a registered, harvested reference (one that a facet, recipe, component or language came from; an unharvested one is refused: harvest it first with job harvest): creates remix/<NNN>-<slug>/contract.json as a skeleton (NNN is the reference's number) and returns the run id, the contract path and, when the reference image is on this machine, its numbers (tone, accent share, accent hue). The same ref and slug again changes nothing. Its pages are trials, drawn only so that a direction can be chosen; nothing is built from them. Next: write the contract (subject, keep, drop, directions), then one clean-room builder per seat; farm_guide with job remix has the steps. Use farm_remix_check to measure a run that is built.",
   kind: "write",
   jobs: [4],
   input: z.strictObject({
     ref: z.string().min(1).describe('Registered reference id, e.g. "001-planify-dashboard"'),
     slug: z.string().regex(ID).describe('Short name for the run, e.g. "farm-home"'),
     image: z.string().optional().describe("Reference image, when it is not the file the registry names"),
+    project: z.string().optional().describe("The project the choice is for, when it has a house: the picked look goes there"),
   }),
   example: { ref: "001-planify-dashboard", slug: "example-run" },
-  run({ ref, slug, image }, { root }) {
+  run({ ref, slug, image, project }, { root }) {
     if (!/^\d+-[a-z0-9-]+$/.test(ref)) throw new FarmError(`"${ref}" is not a reference id.`, 'A reference id is NNN-slug, e.g. "001-planify-dashboard"; farm_list with kind reference lists them.');
+    const home = project ? houseOf(root, project).root.replaceAll("\\", "/") : undefined;
     const id = `${ref.split("-")[0]}-${slug}`;
     const contract = `remix/${id}/contract.json`;
     if (existsSync(join(root, contract))) {
@@ -54,6 +57,8 @@ export const remixStart = defineOp({
         `Harvest it first: farm_guide with job harvest (image to code, measure, facet_add and recipe_add with ref ${ref}); for several references, farm_guide with job style-sheet.`);
     const r = py(root, "remix.py", ["init", ref, slug, ...(image ? ["--image", abs(root, image)] : [])]);
     if (r.code !== 0) throw new FarmError(`remix init failed: ${lastLine(r.stderr) || lastLine(r.stdout)}`, "The reference must be registered (farm_ref_add), or pass image.");
+    const own = readJson(join(root, contract)) as object;
+    writeFileSync(join(root, contract), `${JSON.stringify({ ...own, trial: true, ...(home ? { house: home } : {}) }, null, 2)}\n`);
     const metrics = /reference metrics: (\{.*\})/.exec(r.stdout);
     const accent = /reference accent: (.*) \| ground: (\S+)/.exec(r.stdout);
     const reference = metrics ? { metrics: JSON.parse(metrics[1]), accent: accent?.[1] ?? null, ground: accent?.[2] ?? null } : null;
@@ -61,7 +66,7 @@ export const remixStart = defineOp({
       summary: `Opened remix run ${id}${reference ? " (reference numbers read)" : "; the reference image is not on this machine, so no numbers"}.`,
       data: { run: id, contract, reference },
       changed: [contract],
-      next: ["Write the contract (subject, keep, drop, directions), then one clean-room builder per seat", "farm_guide: job remix, the steps and tools"],
+      next: ["Write the contract (subject, keep, drop, directions), then one clean-room builder per seat; every page begins with <!-- house: trial -->", "farm_guide: job remix, the steps and tools"],
     };
   },
 });
@@ -123,7 +128,7 @@ export const remixBank = defineOp({
   name: "remix_bank",
   title: "Bank a remix direction",
   description:
-    "Banks one direction of a remix run: each facet block of its facets.css whose id is not yet a facet becomes tokens/facets/<axis>/<id>.css and a registry entry (remix run, status, reference); the recipe is read from the data-* attributes of <html> in its page.html. A role no existing file sets (listed in the error) needs a value in role_defaults; it is added to tokens/base.css so every other look still resolves. Never overwrites: an existing id with other content is refused, the same content again changes nothing, except that candidate may become picked. Regenerates tokens/index.css. Run farm_remix_check first.",
+    "Banks one direction of a remix run: each facet block of its facets.css whose id is not yet a facet becomes tokens/facets/<axis>/<id>.css and a registry entry (remix run, status, reference); the recipe is read from the data-* attributes of <html> in its page.html. A role no existing file sets (listed in the error) needs a value in role_defaults; it is added to tokens/base.css so every other look still resolves. Never overwrites: an existing id with other content is refused, the same content again changes nothing, except that candidate may become picked. Regenerates tokens/index.css. Picked closes the run: its pages are not worked on any more, the look goes into the project's house. Run farm_remix_check first.",
   kind: "write",
   jobs: [4],
   input: z.strictObject({
@@ -198,11 +203,13 @@ export const remixBank = defineOp({
     }
     if (newRoles.length) { addBaseRoles(root, runId, defaults); changed.push("tokens/base.css"); }
     changed.push(saveRegistry(root, reg), ...syncFiles(root).regenerated);
+    const own = readJson(join(root, dir, "contract.json")) as { trial?: boolean; house?: string };
+    if (status === "picked" && own.trial) { writeFileSync(join(root, dir, "contract.json"), `${JSON.stringify({ ...own, banked: direction }, null, 2)}\n`); changed.push(`${dir}/contract.json`); }
     return {
       summary: `Banked ${direction} of ${runId} as ${status}: ${fresh.length} new facet(s)${fresh.length ? ` (${fresh.map((b) => `${b.axis}/${b.id}`).join(", ")})` : ""}, recipe ${name}${newRoles.length ? `, ${newRoles.length} new role(s) in tokens/base.css` : ""}.`,
       data: { facets: fresh.map((b) => `${b.axis}/${b.id}`), recipe: name, new_roles: newRoles, status },
       changed,
-      next: [status === "candidate" ? "Call farm_remix_bank again with status picked once the owner picks it" : "farm_language_build: build the language from the recipe", "farm_status: confirm registry and files agree"],
+      next: [status === "candidate" ? "Call farm_remix_bank again with status picked once the owner picks it" : `Into the house now: farm_round_try with ${own.house ? `project ${own.house}` : "the project's folder"}, piece style-look, recipe ${name}; a new project gets its house with farm_house_new and recipe ${name}`, "farm_status: confirm registry and files agree"],
     };
   },
 });

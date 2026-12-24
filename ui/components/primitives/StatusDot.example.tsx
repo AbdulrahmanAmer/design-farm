@@ -9,5 +9,5 @@ export const examples: Record<string, () => JSX.Element> = {
       <StatusDot tone="danger" />
     </>
   ),
-  "Ring and label": () => <StatusDot tone="online" ring label="Online" />,
+  "Ring and label": () => <StatusDot tone="online" ring="halo" label="Online" />,
 };
