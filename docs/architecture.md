@@ -70,9 +70,11 @@ registry. `farm_guide` returns the path for a job; the same text is an MCP promp
 |---|---|
 | 1 Fix slop | `farm_render` (look) → `farm_slop_audit` (signs, with file and line) → ✎ direction and fixes → `farm_slop_audit` again → `farm_render` (before and after) |
 | 2 New component | `farm_search` (variant before new) → `farm_component_new` (scaffold, registers a draft) → ✎ → `farm_lint` → `farm_render` under several mixes → `farm_component_done` (checks again, takes it off draft) |
-| 3 Reference → language | `farm_ref_add` → `farm_measure_image` → ✎ facet CSS → `farm_facet_add` (checks roles, contrast, lint) → `farm_recipe_add` → job 2 for what is new (`farm_component_variant` for a variant) → ✎ the reference rebuilt as a page → `farm_render` → `farm_compare` and `farm_compare_sheet` against the reference → `farm_language_build` |
-| 4 New language from farmed designs | `farm_remix_start` → ✎ contract, then ✎ one clean-room builder per seat → `farm_render` → `farm_remix_check` (NEW / RESKIN / PALETTE-LIFT / COPY) → ✎ judge → `farm_remix_bank` → `farm_language_build` |
+| 3 Reference → language | `farm_ref_add` → `farm_measure_image` → ✎ facet CSS → `farm_facet_add` (checks roles, contrast, lint) → `farm_recipe_add` → job 2 for what is new (`farm_component_variant` for a variant) → ✎ the reference rebuilt as a page → `farm_render` → `farm_compare` and `farm_compare_sheet` against the reference → job 8 |
+| 4 New language from farmed designs | `farm_remix_start` → ✎ contract, then ✎ one clean-room builder per seat → `farm_render` → `farm_remix_check` (NEW / RESKIN / PALETTE-LIFT / COPY) → ✎ judge → `farm_remix_bank` → job 8 |
 | 5 Component from knowledge | `farm_search` (principles, references, components) → `farm_get` / `farm_component_code` → `farm_component_new` with `from` (provenance, ids checked) → ✎ → `farm_lint` → `farm_render` → `farm_component_done` |
+| 7 Screen to the pixel | `farm_details` → ✎ fix at the cause → `farm_details` again until it finds nothing |
+| 8 One house per project | `farm_house_new`, or ✎ `house.json` → `farm_house_report` → `farm_round_pick` → `farm_round_try` → ✎ the candidate → `farm_round_check` → the owner decides → `farm_round_decide` or his key |
 
 | Tool | Kind | One purpose |
 |---|---|---|
@@ -81,7 +83,7 @@ registry. `farm_guide` returns the path for a job; the same text is an MCP promp
 | `farm_list` | read | every item of one kind, as short rows with ids |
 | `farm_search` | read | find references, facets, recipes, components, languages, principles, remix runs by words |
 | `farm_get` | read | one item in full, with its file paths |
-| `farm_component_code` | read | a component's TSX, CSS, props and example, to reuse or port |
+| `farm_component_code` | read | a component's TSX, CSS, props and example, to read |
 | `farm_tokens` | read | the tokens of a recipe or a facet mix, as CSS or JSON |
 | `farm_slop_audit` | check | the signs of AI slop in a file or folder, each with file, line and the fix |
 | `farm_lint` | check | farm rules on CSS and TSX: roles only, `ds-` BEM, labels and roles for controls |
@@ -89,7 +91,19 @@ registry. `farm_guide` returns the path for a job; the same text is an MCP promp
 | `farm_measure_image` | check | a reference image in numbers: palette, accent fills, accent share, tone |
 | `farm_compare` | check | how far two renders are apart in structure and palette, with the verdict |
 | `farm_render` | write | a PNG of a local URL, an HTML file, a component or a page under any mix, at the widths asked; names what the picture hides |
-| `farm_tokens_export` | write | every token flattened into one CSS file for a project that cannot import the farm |
+| `farm_house` | read | a project's house: parts, states, pages, versions, look-alikes, what the gate refuses |
+| `farm_house_new` | write | a new project with its house |
+| `farm_house_part` | write | one more component into a house |
+| `farm_house_sync` | write | where farm and house drifted; renews what the house left alone |
+| `farm_house_report` | write | the house in one minute, measured |
+| `farm_round_pick` | read | which part deserves a round, and why by number |
+| `farm_round_try` | write | a candidate beside a part or a style |
+| `farm_round_check` | write | measures the candidates, sorts out the red ones, makes the sheet |
+| `farm_round_decide` | write | what the owner decided, by the words he typed |
+| `farm_round_same` | write | a repair proven by equal pictures |
+| `farm_round_history` | read | every version, and what was not taken and why |
+| `farm_geometry` | check | nested corners, touch targets and text size, measured in a browser |
+| `farm_details` | write | every element of a page mapped, twelve number checks, a cut-out of every finding |
 | `farm_compare_sheet` | write | two renders side by side at one scale with their numbers; a sheet that shows a reference stays in its folder |
 | `farm_component_new` | write | scaffold a role-only component with its example and register it as a draft |
 | `farm_component_variant` | write | record a variant written on an existing component (variant before new) |
@@ -109,12 +123,31 @@ and `farm://registry`. A read operation writes nothing; a check measures and wri
 Command line only: `farm serve`, `farm mcp`, `farm registry_merge` (union of two registries by id; see below) and
 `farm curve` (Bézier geometry for a harvest).
 
+## The house and the round (24 December 2026)
+
+"He" is the person who owns the project.
+
+First draft: the farm hands out a style sheet and the app maps its colours to it. That is a second copy on the first day, and
+an app that writes its own buttons beside it soon has hundreds of them. So a project has one house, the farm works in it.
+
+| Attack | Settled |
+|---|---|
+| The farm keeps the parts and every app imports them | One app's wish would change another app. Look and first parts flow into the house once; the parts are its own from then on. |
+| The farm copies its judgement into every house, so the rules drift | One maker, in `houses/react-vite/house/maker`. The farm reads every house with it; `farm_house_sync` says when a house's own copy is older. |
+| An existing app cannot start over | `house.json` names the folders as they lie today, so the report has a true first number before anything moves. |
+| History as a folder of old parts is a second source | History holds a picture, his words and git's number of every file. The old file comes from git. |
+| An agent approves its own work | The gate checks a signature over the exact files. It is made by a key he pressed in the Studio, or by the farm after it found the quoted words in a message he typed. |
+| The same machine and the same user can forge either | True, and not closed: an agent that writes into the chat records, or signs with the farm's private file, or guesses offline at the PIN's hash, gets through. It is a lock against taking a shortcut, not against a thief. Closing it needs a key on another device and a gate that trusts no other key. |
+| A sentence about something else was accepted as his yes | Words count only as an answer: typed after he was shown it, naming the number on the picture, or the part with keep or back and the version. The whole message goes into the history, under the signature. One or two words also need their session. |
+| An agent with a browser presses his key | A press needs a PIN he sets himself, right after he typed a line that made the device his. A slow salted hash lies outside every project; five wrong tries lock it for an hour. Without a PIN no key counts. |
+| Numbers choose the winner | They only sort out. What is red he never sees; what is left he decides. |
+
 ## The Studio
 
 `farm serve` opens `http://127.0.0.1:5178` (bound to 127.0.0.1 only). Pages: **Home** (holdings, last in, next),
 **References** (source, measured values, principles, the rebuilt page), **Styles** (every facet as a swatch;
 switch and combine live), **Components** (each rendered live under any mix, with its code), **Recipes**,
-**Languages** (kits and their specimens), **Remix runs** (contract, sheet, scores, verdicts), **Tools** (the
+**Languages** (kits and their specimens), **Remix runs** (contract, sheet, scores, verdicts), **Rounds** (today beside the candidates, alone and on real pages; the owner's keys; every version), **Tools** (the
 operation table, as agents see it).
 
 - **Two looks on one screen.** The Studio's own chrome wears one recipe (today the remix direction `ledger`);

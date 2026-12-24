@@ -1,5 +1,7 @@
 # Job 2: make a new component on the farm's tokens
 
+For a project that has a house, the part is made there (`farm_guide` job `house`). This job is for the farm's own library.
+
 A farm component reads only roles, so it works in every look the farm holds and in every look it will hold.
 
 ## Steps

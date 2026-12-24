@@ -5,8 +5,8 @@ independent **facets** (palette, depth, shape, type, density), and keeps the com
 **role-only React components** that work under any combination of facets. Each new reference adds options to
 the axes, so the number of looks multiplies, including ones no reference ever had.
 
-Version 0.2.1. Today it holds 16 references, 21 palettes, 5 depths, 5 shapes, 7 types and 3 densities
-(11,025 looks), 21 recipes, 57 components and 5 languages. `node bin/farm.mjs status` gives the current figures.
+Version 0.3.0. Today it holds 20 references, 25 palettes, 8 depths, 7 shapes, 10 types and 3 densities
+(42,000 looks), 24 recipes, 58 components and 5 languages. `node bin/farm.mjs status` gives the current figures.
 
 ## Install
 
@@ -20,14 +20,33 @@ node bin/farm.mjs sync            # builds the languages in kits/ (build output,
 node bin/farm.mjs status          # what the farm holds; "registry and files agree" means ready
 ```
 
+## New in 0.3.0
+
+- **A house for every project.** One place for its look, its parts and its words; pages only take from it. `farm house_new`
+  makes a new project with its house, and an app that already stands gets one by writing `house.json` ([docs/house.md](docs/house.md)).
+- **Rounds that a human decides.** A candidate is laid beside the real part, measured in a real browser, and shown next to
+  today's version. The person who owns the project takes one or keeps what is there. Every version stays in the history, with
+  its picture and the reason, and any of them can come back.
+- **Details.** `farm details` maps every element of a page in a real browser, runs twelve checks that are each a number,
+  and cuts out and magnifies every finding.
+- **Geometry.** `farm geometry` checks nested corners, touch targets of 44 px and text of at least 11 px.
+- **The design guard.** A hook for Claude Code that stops a write when it brings in a design default (a decorative ring, a
+  sticker edge, a two-stop wash, a border and a shadow on every card), and that keeps a look inside its project's house.
+- Four new references with their facets (018, 019, 020 and 022), and measured component standards in
+  [guides/standards.md](guides/standards.md).
+
+`tokens_export` is gone: a project takes a look into its house instead of a flat copy of every token. In the library, `Button`
+takes `width="full"` instead of `fullWidth`, `Card` takes `press="lift"` instead of `interactive`, and `StatusDot` takes
+`ring="halo"` instead of `ring`.
+
 ## Three ways in, one table of operations
 
 Every operation exists three times from one table (`farm/ops/`):
 
 | Face | For | Start |
 |---|---|---|
-| **Studio** | looking: references, styles (every facet as a swatch, mixed live), components on a stage in any look, recipes, languages, remix runs, the tools | `node bin/farm.mjs serve` → http://127.0.0.1:5178 |
-| **MCP server** | agents: 28 tools named `farm_<operation>` | `claude mcp add design-farm -- node <path>/bin/farm.mjs mcp` |
+| **Studio** | looking: references, styles (every facet as a swatch, mixed live), components on a stage in any look, recipes, languages, remix runs, rounds, the tools | `node bin/farm.mjs serve` → http://127.0.0.1:5178 |
+| **MCP server** | agents: tools named `farm_<operation>` | `claude mcp add design-farm -- node <path>/bin/farm.mjs mcp` |
 | **Command line** | scripts, and agents without MCP | `node bin/farm.mjs <operation> --key value` |
 
 Every operation answers `{ ok, summary, data, changed, next }`: `changed` lists every file it wrote, `next`
@@ -50,13 +69,39 @@ Each job is a path through the operations. `farm guide --job <name>` prints its 
 | `harvest` | turn a reference image into a design language | `farm ref_add`, then `farm measure_image` |
 | `remix` | make a new language from farmed designs: new, measured, never a copy | `farm remix_start` |
 | `knowledge` | create a component from what the farm already knows | `farm search`, `farm get` |
-| `style-sheet` | turn references (and the app as it is) into a design system and style sheet for an app | `farm guide --job style-sheet`: harvest each reference first, then blend or remix |
+| `style-sheet` | turn references (and the app as it is) into the look of an app's house | `farm guide --job style-sheet`: harvest each reference first, then blend or remix |
+| `details` | check a screen to the pixel: every element measured in a real browser, twelve number checks, a magnified cut-out of every finding | `farm details --target <page> --widths 390,820,1440` |
+| `house` | give a project one house for its look, see and measure its real parts, and make them better in rounds a human decides | `farm house_new --dir ../app --name "App" --recipe quiet-ink`, or `farm house --project ../app` |
 
 Order matters: a reference must be **harvested** (image-to-code rebuild, then facets) before it can be blended or
 remixed; `remix_start` refuses one that is not.
 
 The server has no model of its own: the agent's model makes the design decisions, and the farm gives it facts,
 scaffolds, measured gates and the write into the registry. [docs/architecture.md](docs/architecture.md) says why.
+
+## A house, and rounds that make it better
+
+```bash
+farm house_new --dir ../app --name "App" --recipe quiet-ink                  # a new project: parts, maker, gate, stage, two pages
+(cd ../app && npm install && git init && git add -A && git commit -m start)    # rounds bring old versions back from git
+farm house_report --project ../app                                           # what is there, by number, and where a round pays first
+farm round_try --project ../app --piece button --id a --by me --says "Keys a finger hits"   # a copy beside the part; change it
+farm round_check --project ../app --piece button                             # measure it; a red candidate is never shown
+farm serve                                                                   # Rounds: today beside the candidates
+```
+
+The farm refuses an agent's approval of its own work. A decision counts in one of two ways: the person who owns the project presses a key
+in the Studio and types a PIN only they know, or they answer in a Claude Code chat ("take 2", "keep today's") and the agent
+passes on those exact words. The farm then looks for the words in the chat records Claude Code keeps on the same
+machine; it counts only what a person typed after the round was shown, and nothing leaves the machine. It is a lock
+against a shortcut, not against a thief: [docs/architecture.md](docs/architecture.md) says what it does not stop.
+
+## The design guard
+
+`.claude/settings.json` runs `scripts/design-guard.mjs` after every write Claude Code makes in this folder. In the farm it stops a
+stylesheet or page under `remix/`, `ui/`, `studio/` or `kits/` that brings in a design default. In a project with a house it says
+when a look is written outside the house; `"guard": "block"` in `house.json` makes it refuse. It judges only what the write brought
+in, and when it cannot read something it stays silent.
 
 ## Blended languages
 
@@ -72,7 +117,7 @@ under `blend`, and a language records every reference it drew on. Two are in the
 farm get --kind facet --id palette/map-lens      # its roles and the references it blends
 farm get --kind language --id map-lens           # the language, its recipe and every reference behind it
 farm render --show page:dashboard --recipe map-lens --widths 1360,390
-farm language_build --id my-blend --recipe <recipe> --dark <night-recipe>   # a blend of your own, as a kit
+farm language_build --id my-blend --recipe <recipe> --dark <night-recipe>   # a blend of your own, with its rules, to look at
 ```
 
 ## Every operation
@@ -86,18 +131,22 @@ farm language_build --id my-blend --recipe <recipe> --dark <night-recipe>   # a 
 | `list` | list one kind: reference, facet, recipe, component, language, remix | `farm list --kind facet --axis palette` |
 | `get` | read one item in full (also `principle`: a remix KEEP line) | `farm get --kind recipe --id quiet-ink` |
 | `search` | find items by words before making anything new | `farm search --query "dense table" --kinds component,recipe` |
-| `component_code` | read a component's TSX, CSS and example to reuse or port | `farm component_code --name Button` |
+| `component_code` | read a component's TSX, CSS and example | `farm component_code --name Button` |
+| `house` | read a project's house: parts, states, pages, versions, look-alikes, what its gate refuses | `farm house --project ../app` |
+| `round_pick` | see which part deserves a round, and why by number | `farm round_pick --project ../app` |
+| `round_history` | see every version of a part, who made it and what the owner said | `farm round_history --project ../app --piece button` |
 | `tokens` | get the `--ds-*` roles of one look, as JSON or a `:root` block | `farm tokens --recipe quiet-ink --mix '{"palette":"ember"}' --format css` |
 
 ### Check
 
 | Operation | Use it to | Example |
 |---|---|---|
-| `slop_audit` | find the signs of AI slop in a screen (33 rules, nine signs) | `farm slop_audit --path src/pages --allow glass` |
+| `slop_audit` | find the signs of AI slop in a screen (38 rules, ten signs) | `farm slop_audit --path src/pages --allow glass` |
 | `lint` | check CSS and TSX against the farm's rules (roles only, `ds-` BEM, labels) | `farm lint --files ui/components/widgets` |
 | `contrast` | WCAG contrast of a palette, recipe or CSS file | `farm contrast --facet palette/ink` |
 | `measure_image` | turn an image into numbers: palette, accent, tone (optionally a crop) | `farm measure_image --image refs/001-x/reference.png --crop 0,0,400,300` |
 | `compare` | measure how far a render is from a reference: NEW, RESKIN, PALETTE-LIFT, COPY | `farm compare --a ref.png --b mine.png` |
+| `geometry` | check nested corners, touch targets and text size on a page or a part of a house | `farm geometry --target page.html --widths 390` |
 | `curve` | solve SVG cubic-curve geometry instead of guessing offsets | `farm curve --command rail --width 104 --item 44` |
 
 ### Write
@@ -106,7 +155,14 @@ farm language_build --id my-blend --recipe <recipe> --dark <night-recipe>   # a 
 |---|---|---|
 | `render` | render a PNG of a local page, an HTML file, or the stage in any look | `farm render --show component:Button --recipe quiet-ink --widths 1360,390` |
 | `compare_sheet` | put a reference and your render side by side with their distance | `farm compare_sheet --a a.png --b b.png --out shots/compare/a-b.png` |
-| `tokens_export` | write every token as one CSS file for a project that cannot import the farm | `farm tokens_export --out ../site/theme.tokens.css --fonts --dark violet-night` |
+| `house_new` | make a new project with its house: parts, maker, gate, stage, two pages | `farm house_new --dir ../app --name "App" --recipe quiet-porcelain --dark quiet-ink` |
+| `house_part` | bring one more component into a project's house | `farm house_part --project ../app --component TextField` |
+| `house_sync` | see where farm and house drifted, renew what the house left alone | `farm house_sync --project ../app --check` |
+| `house_report` | the house in one minute, as one page of text | `farm house_report --project ../app` |
+| `round_try` | lay a candidate beside a part or a style | `farm round_try --project ../app --piece button --id a --by me --says "Keys a finger hits"` |
+| `round_check` | measure every candidate, sort out the red ones, make the sheet to show | `farm round_check --project ../app --piece button` |
+| `round_decide` | write down what the owner decided, by the words they typed | `farm round_decide --project ../app --piece button --does take --what 2 --words "take 2" --session <id>` |
+| `round_same` | prove that a repair changed no picture | `farm round_same --project ../app --piece button` |
 | `component_new` | scaffold a role-only component (refuses a near match: variant first) | `farm component_new --name LedgerSlip --layer widget --purpose "..."` |
 | `component_variant` | record a variant you added to an existing component | `farm component_variant --name Button --variant link` |
 | `component_done` | take a component off draft once its example and lint pass | `farm component_done --name LedgerSlip` |
@@ -117,6 +173,7 @@ farm language_build --id my-blend --recipe <recipe> --dark <night-recipe>   # a 
 | `remix_check` | measure every direction of a run against its reference | `farm remix_check --run 001-farm-home --reference refs/001-planify-dashboard/reference.png` |
 | `remix_bank` | bank the direction that was picked as facets and a recipe | `farm remix_bank --run 001-farm-home --direction ledger --status picked` |
 | `language_build` | build a whole language (kit) from a recipe: tokens, components, specimen | `farm language_build --id ledger --recipe ledger --dark ledger-night` |
+| `details` | map a page's elements from a real browser, run twelve checks (4 px grid, rhythm, near-miss, row lock, radius, contrast, type scale, line length, optical centre, overflow, colour drift, slop stack) and write the findings with zoomed raster cut-outs; exits 1 above tolerance | `farm details --target http://127.0.0.1:5173/ --widths 390,820,1440 --select ".card"` |
 | `sync` | regenerate what derives from registry.json (`--check` only reports) | `farm sync` |
 | `registry_merge` | merge another worktree's registry.json | `farm registry_merge --other ../farm-b/registry.json --prefer ours` |
 
@@ -147,8 +204,8 @@ import { applyRecipe, recipes, Card, Button } from "./ui"; // ui/index.ts also p
 applyRecipe(recipes["soft-cobalt"]);                         // or any { palette, depth, shape, type, density }
 ```
 
-A project that cannot import the farm takes a language from `kits/` (plain HTML, CSS and SVG; run
-`farm sync` once in a fresh copy, which builds them), or one flat token file with `farm tokens_export`.
+That is for the farm's own pages. A project takes a look and its first parts into its house (`farm house_new`,
+`farm house_part`); [docs/house.md](docs/house.md) says what a house is.
 
 What exists is not listed in prose, because lists go stale: `farm list --kind <kind>`, or the Studio.
 
@@ -164,9 +221,10 @@ What exists is not listed in prose, because lists go stale: `farm list --kind <k
 | `refs/NNN-name/` | `notes.md` (measured against shipped, deviations). The image stays local: it is someone else's work |
 | `remix/NNN-slug/` | one remix run: contract, directions, judgement, proof |
 | `kits/<id>/` | a whole design language as plain files. Built ones commit only `RULES.md`; the rest is build output |
+| `houses/react-vite/` | what `farm house_new` makes a project from |
 | `registry.json` | references, facets, recipes, components, languages, provenance; written only by operations |
 | `measure/`, `scripts/` | the Python that reads pixels; maintenance scripts |
-| `docs/` | [architecture](docs/architecture.md), [method](docs/method.md), [remix](docs/remix.md) |
+| `docs/` | [house](docs/house.md), [architecture](docs/architecture.md), [method](docs/method.md), [remix](docs/remix.md) |
 | `AGENTS.md` | the entry for agents (Claude Code reads it through `CLAUDE.md`) |
 | `vendor/screenshot-to-code` | upstream app, git submodule (MIT) |
 
