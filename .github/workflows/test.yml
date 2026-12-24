@@ -1,0 +1,68 @@
+name: test
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.os }} node ${{ matrix.node }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, node: '22' }
+          - { os: ubuntu-latest, node: '24' }
+          - { os: windows-latest, node: '22' }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          check-latest: true
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: mkdir -p ci-logs
+      - run: npm ci 2>&1 | tee ci-logs/npm-ci.log
+      - run: python -m pip install -r requirements.txt 2>&1 | tee ci-logs/pip.log
+      - run: npm run doctor 2>&1 | tee ci-logs/doctor.log
+      - name: typecheck
+        run: npm run typecheck 2>&1 | tee ci-logs/typecheck.log
+      - name: farm tests
+        if: success() || failure()
+        run: npm run test:farm 2>&1 | tee ci-logs/test-farm.log
+      - name: python tests
+        if: success() || failure()
+        run: npm run test:py 2>&1 | tee ci-logs/test-py.log
+      - name: build
+        if: success() || failure()
+        run: npm run build 2>&1 | tee ci-logs/build.log
+      - name: farm status without drift
+        if: success() || failure()
+        run: |
+          node bin/farm.mjs status | tee ci-logs/status.json
+          node -e 'const s = JSON.parse(require("fs").readFileSync("ci-logs/status.json", "utf8")); if (!s.ok || s.data.drift.length) process.exit(1)'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: logs-${{ matrix.os }}-node${{ matrix.node }}
+          path: |
+            ci-logs/*.log
+            ci-logs/*.json
+          retention-days: 7
