@@ -254,6 +254,6 @@ test("a round looks at the class lists of a candidate through the finished sheet
     const seen = (await fine("round_check", { piece: "badge" }) as unknown as Told).data;
     assert.equal(seen.candidates[0].unchecked, undefined);
     assert.equal(seen.candidates[0].numbers.slop, seen.today.slop + 1);
-    assert.match(seen.candidates[0].why.join(), /1 habits of machine design, today 0/);
+    assert.match(seen.candidates[0].why.join(), new RegExp(`${seen.today.slop + 1} habits of machine design, today ${seen.today.slop}`));
   } finally { writeFileSync(at("house.json"), house); rmSync(at("dist"), { recursive: true, force: true }); rmSync(at("house/rounds/badge"), { recursive: true, force: true }); }
 });

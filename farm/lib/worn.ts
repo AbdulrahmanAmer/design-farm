@@ -32,10 +32,15 @@ export function habitsWorn(tree: Tree, names: readonly string[]): Habit[] {
   return names.flatMap((name) => {
     const seen = new Set<unknown>();
     const mine = listed.filter(({ wearer, dressed }) => wearer.part === name && !seen.has(dressed) && seen.add(dressed));
-    const lines = mine.flatMap(({ wearer, dressed }, at) => [null, ...dressed.states.filter(({ isTheme, parts }) => !isTheme && !parts.some((part) => part.startsWith("focus")))].map((state) => ({ wearer, text: `.worn-${at}${state?.parts.includes("hover") ? ":hover" : ""} { ${bodyOf(dressed.wornIn(state))}; }`, isRest: state === null })));
+    const lines = mine.flatMap(({ wearer, dressed }, at) => [null, ...dressed.states.filter(({ isTheme, parts }) => !isTheme && !parts.some((part) => part.startsWith("focus")))].map((state) => ({ wearer, text: `.worn-${at}${state?.parts.includes("hover") ? ":hover" : ""} { ${bodyOf(dressed.wornIn(state))}; }` })));
     const all = auditText(lines.map(({ text }) => text).join("\n"), name);
-    const atRest = new Set(all.filter(({ line }) => lines[line - 1].isRest).map(({ rule, line }) => `${rule} ${lines[line - 1].text.split(/[ :]/, 1)[0]}`));
-    return all.filter(({ rule, line }) => lines[line - 1].isRest || !atRest.has(`${rule} ${lines[line - 1].text.split(/[ :]/, 1)[0]}`)).map(({ rule, line, found }) => ({ file: lines[line - 1].wearer.file, line: lines[line - 1].wearer.line, found, rule }));
+    const once = new Map<string, Habit>();
+    for (const { rule, line, found } of all) {
+      const { wearer } = lines[line - 1];
+      const key = `${rule} ${wearer.file}:${wearer.line}`;
+      if (!once.has(key)) once.set(key, { file: wearer.file, line: wearer.line, found, rule });
+    }
+    return [...once.values()];
   });
 }
 

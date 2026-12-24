@@ -1,8 +1,10 @@
 import { strict as assert } from "node:assert";
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { after, test } from "node:test";
 import { call, type Op } from "../ops.ts";
+import { details } from "../ops/details.ts";
+import { geometry } from "../ops/geometry.ts";
 import { houseOps } from "../ops/house.ts";
 import { classMoves, habitsWorn, blindIn } from "../lib/worn.ts";
 import { alikeIn, comparedIn, countsOf, differenceOf, looksOf, type Alike } from "../../houses/react-vite/house/maker/alike.ts";
@@ -386,6 +388,8 @@ test("a round looks at class lists through the finished sheet, and says so when 
   const files = Object.fromEntries([button("One", `"${KEY} shadow-glow"`)]);
   const seen = read(project({ "app.css": sheet, ...files })).tree;
   assert.deepEqual([habitsWorn(seen, ["one"]).map(({ rule }) => rule), blindIn(seen, ["one"])], [["coloured-glow"], []]);
+  const kinds = read(project({ "app.css": sheet, ...Object.fromEntries([button("One", `{cn("${KEY} shadow-glow", on ? "bg-ink" : "bg-red", wide && "px-9")}`)]) })).tree;
+  assert.equal(habitsWorn(kinds, ["one"]).length, 1, "one element with three looks has one habit");
   const blind = read(project(files, { classes: undefined })).tree;
   assert.deepEqual(habitsWorn(blind, ["one"]), []);
   assert.match(blindIn(blind, ["one"]).join(), /1 class list in 1 part wears classes that no named sheet explains/);
@@ -410,6 +414,30 @@ test("200 parts with long class lists are read in seconds", (t) => {
   assert.ok(looks.length <= 60 && alike.length < 60 * 60, `${looks.length} looks, ${alike.length} pairs`);
   t.diagnostic(`${looks.length} looks, ${alike.length} pairs, ${Math.round(took)} ms`);
   assert.ok(took < 10000, `took ${Math.round(took)} ms`);
+});
+
+const isWithoutBrowser = process.env.FARM_TEST_NO_BROWSER === "1" ? "FARM_TEST_NO_BROWSER=1: the browser is not started" : false;
+test("details writes its result into the project, cut-outs and all, and counts the same small targets as geometry", { skip: isWithoutBrowser }, async () => {
+  const root = copyOfFixture();
+  const target = join(root, "page.html");
+  const out = join(root, "proof", "details");
+  const seen = await call(details, { target, widths: [390], out }, { root: repo });
+  const { counts, zoom_error } = seen.data as { counts: Record<string, number>; zoom_error?: string };
+  assert.equal(zoom_error, undefined);
+  assert.ok(readdirSync(join(out, "zoom")).some((file) => file.endsWith(".png")), "the cut-outs lie in the project");
+  assert.ok(existsSync(join(out, "report.md")));
+  const measured = await call(geometry, { target, widths: [390] }, { root: repo });
+  assert.deepEqual([counts["small-target"], (measured.data as { by_check: Record<string, number> }).by_check["small-target"]], [2, 2]);
+});
+
+test("the version is one, wherever it is named, and the README and docs/house.md tell what is new", () => {
+  const text = (file: string) => readFileSync(join(repo, file), "utf8");
+  const { version } = JSON.parse(text("package.json")) as { version: string };
+  const lock = JSON.parse(text("package-lock.json")) as { version: string; packages: Record<string, { version: string }> };
+  assert.deepEqual([lock.version, lock.packages[""].version], [version, version]);
+  assert.match(text("README.md"), new RegExp(`Version ${version.replaceAll(".", "\\.")}\\. Today`));
+  assert.match(text("README.md"), new RegExp(`## New in ${version.replaceAll(".", "\\.")}\n`));
+  assert.match(text("docs/house.md"), /^\| `classes` \| no \|/m);
 });
 
 test("the example's sheets are the ones the official command makes", () => {

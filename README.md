@@ -31,6 +31,9 @@ node bin/farm.mjs status          # what the farm holds; "registry and files agr
   with that state. Two equal looks inside one part are a finding of the report.
 - **Today's colours.** `oklch`, `oklab`, `color-mix` in oklab and every way to write transparency; tokens in `@theme`.
 - **Rounds** look at the class lists of a candidate too, and say so when they could not.
+- **Results where they belong.** `farm details`, `farm render` and `farm compare_sheet` write into a full path outside the farm when the folder is
+  new, empty or holds an earlier result of the same command. `farm render` also attaches to a browser that is already signed in (`browser`).
+- **One count.** `farm geometry` and `farm details` count the same small targets, and Pillow is found when it is installed for the user only.
 
 ## New in 0.3.0
 
