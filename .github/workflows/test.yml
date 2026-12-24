@@ -66,3 +66,54 @@ jobs:
             ci-logs/*.log
             ci-logs/*.json
           retention-days: 7
+
+  pillow-user:
+    name: ${{ matrix.os }} Pillow for the user only
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          check-latest: true
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: mkdir -p ci-logs
+      - run: npm ci 2>&1 | tee ci-logs/npm-ci.log
+      - run: python -m pip install --user -r requirements.txt 2>&1 | tee ci-logs/pip.log
+      - name: the case is real
+        run: |
+          python -c "import PIL"
+          if python -I -c "import PIL" 2>/dev/null; then echo "Pillow is not for the user only"; exit 1; fi
+      - name: doctor finds Pillow
+        run: |
+          npm run doctor 2>&1 | tee ci-logs/doctor.log
+          grep -q "^ok   Pillow" ci-logs/doctor.log
+      - name: python tests
+        if: success() || failure()
+        run: npm run test:py 2>&1 | tee ci-logs/test-py.log
+      - name: details writes cut-outs into a folder outside the farm
+        if: success() || failure()
+        run: |
+          out="$(node -p 'require("path").join(require("os").tmpdir(), "farm-ci-details")')"
+          node bin/farm.mjs details --target farm/test/fixtures/details/faults.html --widths 390 --out "$out" | tee ci-logs/details.json || true
+          node -e 'const fs = require("fs"); const n = fs.readdirSync(process.argv[1] + "/zoom").filter((f) => f.endsWith(".png")).length; console.log(n + " cut-outs"); if (!n) process.exit(1)' "$out"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: logs-pillow-user-${{ matrix.os }}
+          path: |
+            ci-logs/*.log
+            ci-logs/*.json
+          retention-days: 7

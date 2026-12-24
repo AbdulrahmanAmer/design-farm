@@ -1,11 +1,12 @@
 import { strict as assert } from "node:assert";
 import { execFileSync } from "node:child_process";
 import { webcrypto } from "node:crypto";
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, beforeEach, test } from "node:test";
 import { namesChoice } from "../lib/answer.ts";
 import { DESK, pinText } from "../lib/desk.ts";
+import { whereHeSaid } from "../lib/owner.ts";
 import { mustKnowPin } from "../lib/pin.ts";
 import { filesIn, openRound, saveRound } from "../lib/round.ts";
 import { call, type Op } from "../ops.ts";
@@ -147,6 +148,14 @@ test("back: only words that name the part and the version, typed after the versi
 
 type Pair = webcrypto.CryptoKeyPair;
 const PRIVATE = join(root, ".private");
+test("a chat file the system stamped a moment before the question still counts", () => {
+  const asked = Date.now();
+  typed("take a, it is calmer", asked + 1);
+  const stamp = new Date(asked - 20);
+  utimesSync(join(CHATS, "one", `${SESSION}.jsonl`), stamp, stamp);
+  assert.ok(whereHeSaid("take a, it is calmer", new Date(asked).toISOString()));
+});
+
 const PIN = "a7-trial";
 async function ownDevice(): Promise<{ id: string; sign(text: string): Promise<string> }> {
   const { privateKey, publicKey } = await webcrypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, false, ["sign", "verify"]) as Pair;
