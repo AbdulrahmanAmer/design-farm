@@ -3,6 +3,7 @@ import type { Worn } from "../../houses/react-vite/house/maker/dress.ts";
 import { blindTexts, listedIn, seenIn, themesOf, type Blind } from "../../houses/react-vite/house/maker/seen.ts";
 import type { Tree } from "../../houses/react-vite/house/maker/tree.ts";
 import { wordsIn } from "../../houses/react-vite/house/maker/rules.ts";
+import { bookOf } from "../../houses/react-vite/house/maker/finished.ts";
 import { auditText } from "./slop.ts";
 
 const two = (channel: number): string => Math.max(0, Math.min(255, Math.round(channel))).toString(16).padStart(2, "0");
@@ -61,4 +62,16 @@ export function classMoves(tree: Tree, name: string, before: readonly string[], 
     const where = rules.length ? [...new Set(rules.map(({ states }) => states.join(" + ") || "what lies inside or beside it"))].join(", ") : is.has(word) && worn.has(word) && isStrange(word) ? "no sheet explains it" : "";
     return where ? [`class ${word}: ${was.has(word) ? "gone" : "new"} (${where})`] : [];
   });
+}
+
+const LEAST = 4;
+export interface Undrawn { lost: string[]; strange: string[] }
+export function undrawnIn(tree: Tree, names: readonly string[], drawn: readonly string[]): Undrawn {
+  const { book, wearers, isStrange } = seenIn(tree);
+  const { named } = bookOf(drawn, []);
+  const worn = new Set(wearers.filter(({ part }) => names.includes(part)).flatMap((wearer) => [...wearer.names]));
+  const bare = [...worn].filter((name) => !named.has(name));
+  const strange = bare.filter(isStrange);
+  if (tree.finished.length) return { lost: bare.filter((name) => book.rules.has(name) && !book.own.has(name)), strange };
+  return { lost: strange.length >= LEAST && strange.length * 2 > worn.size ? strange : [], strange: [] };
 }

@@ -55,18 +55,6 @@ export function blindTexts({ unexplained, parts, names, unread, missing }: Blind
 const isFromFinished = ({ rules, own }: Book, name: string): boolean => rules.has(name) && !own.has(name);
 export const isDressed = (tree: Tree, { name }: Part): boolean => tree.finished.length > 0 && seenIn(tree).wearers.some((wearer) => wearer.part === name && [...wearer.names].some((one) => isFromFinished(seenIn(tree).book, one)));
 
-const LEAST = 4;
-export interface Undrawn { lost: string[]; strange: string[] }
-export function undrawnIn(tree: Tree, names: readonly string[], drawn: readonly string[]): Undrawn {
-  const { book, wearers, isStrange } = seenIn(tree);
-  const { named } = bookOf(drawn, []);
-  const worn = new Set(wearers.filter(({ part }) => names.includes(part)).flatMap((wearer) => [...wearer.names]));
-  const bare = [...worn].filter((name) => !named.has(name));
-  const strange = bare.filter(isStrange);
-  if (tree.finished.length) return { lost: bare.filter((name) => isFromFinished(book, name)), strange };
-  return { lost: strange.length >= LEAST && strange.length * 2 > worn.size ? strange : [], strange: [] };
-}
-
 export interface Listed { wearer: Wearer; label: string; key: string; dressed: Dressed; beside: string[]; unsure: string[] }
 export function listedIn(tree: Tree, themes: Themes, isOnlyFinished = false): Listed[] {
   if (!tree.finished.length) return [];

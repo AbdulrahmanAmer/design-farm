@@ -243,7 +243,7 @@ export const compareSheet = defineOp({
   input: z.strictObject({
     a: z.string().min(1).describe("The original or reference image"),
     b: z.string().min(1).describe("The candidate image, e.g. a farm_render of the rebuilt page"),
-    out: z.string().min(1).describe("The PNG to write, relative to the farm root, e.g. \"refs/012-name/rebuild-compare.png\""),
+    out: z.string().min(1).describe("The PNG to write: inside the farm, e.g. \"refs/012-name/rebuild-compare.png\", or the full path of a file in a folder outside it that is new, empty or written by an earlier compare_sheet"),
   }),
   example: { a: "remix/001-farm-home/directions/ledger/shot-1360.png", b: "remix/001-farm-home/directions/marquee/shot-1360.png", out: "shots/compare/ledger-marquee.png" },
   run({ a, b, out }, { root }) {

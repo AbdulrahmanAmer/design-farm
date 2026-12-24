@@ -6,9 +6,9 @@ import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { FarmError } from "../ops.ts";
 import { packageAt, tailwindOf } from "./tailwind.ts";
+import { undrawnIn, type Undrawn } from "./worn.ts";
 import { FILE, under, type Placed } from "../../houses/react-vite/house/maker/config.ts";
 import { aliasesOf } from "../../houses/react-vite/house/maker/lists.ts";
-import { undrawnIn, type Undrawn } from "../../houses/react-vite/house/maker/seen.ts";
 import { finishedFiles, treeOf } from "../../houses/react-vite/house/maker/tree.ts";
 import { HISTORY, ROUNDS } from "../../houses/react-vite/house/maker/versions.ts";
 
