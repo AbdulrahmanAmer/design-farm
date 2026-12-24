@@ -165,6 +165,12 @@ function gateFaults(placed: Placed, dir: string, piece: Piece): string[] {
   return [...treeFaults(copy, tree), ...alikeFaults(copy, tree)].filter(({ at, says }) => mine(at, says)).map(({ at, line, says }) => `${at}${line ? `:${line}` : ""} ${says}`);
 }
 
+const sameFault = (fault: string): string => fault.replace(/:\d+ /, " ").replace(/( is nearly .*? \(\w+\)): .*$/s, "$1");
+function newIn(faults: readonly string[], today: readonly string[]): string[] {
+  const old = today.map(sameFault);
+  return faults.filter((fault) => { const at = old.indexOf(sameFault(fault)); if (at >= 0) old.splice(at, 1); return at < 0; });
+}
+
 const relTo = (root: string, file: string): string => posix.relative(root.replaceAll("\\", "/"), file.replaceAll("\\", "/"));
 
 export async function checkRound(root: string, placed: Placed, id: string): Promise<{ round: Round; written: string[] }> {
@@ -187,6 +193,7 @@ export async function checkRound(root: string, placed: Placed, id: string): Prom
     let known = new Set<string>();
     let strange = new Set<string>();
     const undrawn = new Map<string, string[]>();
+    let refusedToday: string[] = [];
     const worn = new Map<string, { habits: number; blind: string[] }>();
     for (const one of [null, ...round.candidates]) {
       const name = one?.id ?? "today";
@@ -209,7 +216,9 @@ export async function checkRound(root: string, placed: Placed, id: string): Prom
         const unknown = drawn.strange.filter((word) => !strange.has(word));
         undrawn.set(name, [...(drawn.lost.length ? [undrawnText(drawn)] : []), ...(unknown.length ? [`it wears classes that no sheet explains: ${unknown.join(", ")}`] : [])]);
         if (drawn.isFresh) wearDrawn(placed, work(name), join(bench, name));
-        if (one) why.push(...gateFaults(placed, work(name), piece).map((fault) => `the house refuses it: ${fault}`));
+        const faults = gateFaults(placed, work(name), piece);
+        if (one) why.push(...newIn(faults, refusedToday).map((fault) => `the house refuses it: ${fault}`));
+        else refusedToday = faults;
       }
       if (why.length) refused.set(name, why);
       else {

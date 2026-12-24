@@ -135,6 +135,12 @@ test("selectors: what a rule dresses, and when", () => {
   assert.deepEqual([mediaStates("(hover: hover)"), mediaStates("(width >= 48rem)"), mediaStates("(min-width: 768px)"), mediaStates("(prefers-color-scheme: dark)"), mediaStates("not (hover: hover)")], [[], ["from 768px"], ["from 768px"], ["dark"], null]);
 });
 
+test("a class that counts on a link only is no look of another element", () => {
+  const { rest, in: when } = wear(String.raw`.bg-ink { background-color: #101418; } .\[a\]\:hover\:bg-red:is(a):hover { background-color: #b91c1c; }`, "bg-ink [a]:hover:bg-red");
+  assert.equal(rest.background, "#101418");
+  assert.deepEqual(Object.keys(when), ["<a> + hover"]);
+});
+
 test("a nested &:hover, a media around it and a flat rule say the same", () => {
   const nested = ".hover\\:bg-a { &:hover { @media (hover: hover) { background-color: #aa0000; } } }";
   const flat = "@media (hover: hover) { .hover\\:bg-a:hover { background-color: #aa0000; } }";

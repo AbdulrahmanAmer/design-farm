@@ -47,6 +47,7 @@ function labelOf(compound: string): string {
   const { classes, states } = readCompound(compound);
   return [...classes, ...states].join(" ");
 }
+const labelIn = (compound: string): string => labelOf(compound) || (/^[a-z][\w-]*$/i.test(compound) ? `<${compound}>` : "");
 
 function readCompound(compound: string): Read {
   const read: Read = { classes: [], states: [], isBeside: false };
@@ -66,7 +67,7 @@ function readCompound(compound: string): Read {
       const [first = ""] = args === null ? [] : cutAt(args, isComma);
       if (colons === "::" || BESIDE.test(pseudo)) read.isBeside = true;
       else if (args === null) { if (!SAME_BOX.test(pseudo)) read.states.push(pseudo); }
-      else if (/^(?:is|where)$/.test(pseudo)) read.states.push(...compoundsOf(first).filter((one) => one !== "*").map(labelOf).filter(Boolean));
+      else if (/^(?:is|where)$/.test(pseudo)) read.states.push(...compoundsOf(first).filter((one) => one !== "*").map((one, _, all) => (all.length === 1 ? labelIn(one) : labelOf(one))).filter(Boolean));
       else if (pseudo === "not") read.states.push(`not ${compoundsOf(args).map(labelOf).join(" ")}`);
       else read.states.push(`${pseudo}(${unescaped(args)})`);
     }

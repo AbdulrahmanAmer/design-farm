@@ -90,7 +90,7 @@ export const roundCheck = defineOp({
   name: "round_check",
   title: "Measure a round",
   description:
-    "Builds the version of today and every candidate beside it in a copy (the project is not touched but for the round's own record), and measures each in a real browser: every state, every language, light and dark, at 390 and 1440, and the real pages of house.json's views the piece stands on. Red, and never shown to a human: a type that would break a page, a state that is gone, what the gate refuses, text that is hard to read, too small or cut off, keys too small for a finger, corners that do not fit, more of the other findings than today, or exactly what he said no to before. Writes the pictures and one sheet that can be sent to him. Takes about ten seconds per version.",
+    "Builds the version of today and every candidate beside it in a copy (the project is not touched but for the round's own record), and measures each in a real browser: every state, every language, light and dark, at 390 and 1440, and the real pages of house.json's views the piece stands on. Red, and never shown to a human: a type that would break a page, a state that is gone, a class the stage cannot draw, what the gate refuses and does not refuse today already, text that is hard to read, too small or cut off, keys too small for a finger, corners that do not fit, more of the other findings than today, or exactly what he said no to before. Writes the pictures and one sheet that can be sent to him. Takes about ten seconds per version.",
   kind: "write",
   overwrites: true,
   jobs: [8],

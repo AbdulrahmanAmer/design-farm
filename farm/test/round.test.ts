@@ -234,6 +234,53 @@ test("a style goes the same way: a recipe of the farm is a candidate for every p
   assert.equal(reds(), "");
 });
 
+test("a Tailwind part is drawn as it looks: new classes of a candidate too, paths of tsconfig.json followed, and never bare", async () => {
+  const dir = join(root, "houses/winds");
+  const put = (files: Record<string, string>, to = dir) => { for (const [file, text] of Object.entries(files)) { mkdirSync(join(to, file, ".."), { recursive: true }); writeFileSync(join(to, file), text); } };
+  const compile = `const RULES = { "bg-ink": "background-color: #101418", "bg-night": "background-color: #14324a", "text-white": "color: #fff", "min-h-11": "min-height: 44px", "min-w-11": "min-width: 44px", "px-4": "padding-inline: 16px", "text-sm": "font-size: 14px", "font-medium": "font-weight: 500", "rounded-md": "border-radius: 6px", "rounded-xl": "border-radius: 12px" };
+exports.compile = async (text) => ({ features: text.includes('"tailwindcss"') ? 1 : 0, sources: [], build: (names) => [...new Set(names)].filter((name) => RULES[name]).map((name) => "." + name + " { " + RULES[name] + "; }").join("\\n") });`;
+  put({
+    "@tailwindcss/vite/package.json": "{}", "@tailwindcss/node/package.json": '{ "main": "index.js" }', "@tailwindcss/oxide/package.json": '{ "main": "index.js" }', "@tailwindcss/node/index.js": compile,
+    "@tailwindcss/oxide/index.js": "exports.Scanner = class { scan() { return []; } scanFiles(files) { return files.flatMap(({ content }) => content.split(/[^\\w-]+/)); } };",
+  }, join(root, "houses/node_modules"));
+  const key = (name: string, more: string) => `export function ${name}({ off }: { off?: boolean }) {\n  return <button type="button" disabled={off} className="min-h-11 min-w-11 rounded-md px-4 text-sm font-medium text-white ${more}">Order</button>;\n}\n`;
+  const main = 'import { createRoot } from "react-dom/client";\nimport "@/app.css";\nimport { states } from "@/parts/save/states";\ncreateRoot(document.getElementById("stage")!).render(<main>{states.map((one) => <figure key={one.name}>{one.draw()}</figure>)}</main>);\n';
+  put({
+    "house.json": JSON.stringify({ shape: 1, name: "Winds", house: "src", parts: ["src/parts"], tokens: [], pages: ["app"], take: {}, stage: "src/stage", classes: "dist/app.css" }),
+    "tsconfig.json": '{ "files": [], "references": [{ "path": "./tsconfig.app.json" }] }',
+    "tsconfig.app.json": '{ "compilerOptions": { "target": "ES2022", "lib": ["ES2022", "DOM"], "module": "ESNext", "moduleResolution": "bundler", "jsx": "react-jsx", "strict": true, "noEmit": true, "skipLibCheck": true, "types": ["vite/client"], "paths": { "@/*": ["./src/*"] } }, "include": ["src", "app"], "exclude": ["src/rounds"] }',
+    "dist/app.css": ".bg-ink { background-color: #101418; } .text-white { color: #fff; } .min-h-11 { min-height: 44px; } .min-w-11 { min-width: 44px; } .px-4 { padding-inline: 16px; } .text-sm { font-size: 14px; } .font-medium { font-weight: 500; } .rounded-md { border-radius: 6px; }",
+    "src/app.css": '@import "tailwindcss";\n', "src/stage/index.html": '<!doctype html><html lang="en"><body><div id="stage"></div><script type="module" src="./main.tsx"></script></body></html>', "src/stage/main.tsx": main,
+    "src/parts/save/Save.tsx": key("Save", "bg-ink"), "src/parts/save/states.tsx": 'import { Save } from "./Save";\nexport const states = [{ name: "usual", draw: () => <Save /> }, { name: "other", draw: () => <Save off={false} /> }];\n',
+    "src/parts/send/Send.tsx": key("Send", "bg-ink"), "app/App.tsx": 'import { Save } from "@/parts/save/Save";\nexport const App = () => <Save off />;\n',
+  });
+  symlinkSync(join(repo, "node_modules"), join(dir, "node_modules"), "junction");
+  const inWinds = (name: string, input: object) => call(roundOps.find((one: Op) => one.name === name)!, { project: "houses/winds", piece: "save", ...input }, { root });
+  type Told = { data: { candidates: { id: string; ok: boolean; why: string[]; unchecked?: string[] }[] } };
+  try {
+    for (const [id, from, to] of [["new", "bg-ink", "bg-night rounded-xl"], ["typo", "rounded-md", "rounded-xll"], ["type", "off?: boolean", "off: string"]]) {
+      assert.ok((await inWinds("round_try", { id, by: "a test", says: "Another ground." })).ok);
+      const file = join(dir, "src/rounds/save/1", id, "Save.tsx");
+      const code = readFileSync(file, "utf8");
+      assert.ok(code.includes(from));
+      writeFileSync(file, code.replace(from, to));
+    }
+    const answer = await inWinds("round_check", {});
+    assert.ok(answer.ok, JSON.stringify(answer));
+    const [fresh, typo, type] = (answer as unknown as Told).data.candidates;
+    assert.deepEqual([fresh.ok, fresh.why, fresh.unchecked], [true, [], undefined], "a class no build has seen is drawn and judged, and what the house refuses today already is not held against it");
+    assert.match(typo.why.join(), /classes that no sheet explains: rounded-xll/);
+    assert.match(type.why.join(), /it would break a page: app\/App\.tsx:2 /);
+    const shot = join(root, "shots/rounds", readdirSync(join(root, "shots/rounds")).find((name) => name.startsWith("winds"))!, "save/1");
+    assert.notDeepEqual(readFileSync(join(shot, "new", "light-en-390.png")), readFileSync(join(shot, "today", "light-en-390.png")));
+    writeFileSync(join(dir, "src/stage/main.tsx"), main.replace('import "@/app.css";\n', ""));
+    for (const bare of [await inWinds("round_check", {}), await call(render, { project: "houses/winds", show: "part:save" }, { root })]) {
+      assert.ok(!bare.ok, "an unstyled picture was shown");
+      assert.match(bare.error, /Winds cannot be drawn as it looks: the stage draws it without 8 of its classes/);
+    }
+  } finally { rmSync(join(dir, "node_modules"), { force: true }); rmSync(dir, { recursive: true, force: true }); rmSync(join(root, "houses/node_modules"), { recursive: true, force: true }); }
+});
+
 test("a round looks at the class lists of a candidate through the finished sheet, and says plainly when it could not", async () => {
   const house = read("house.json");
   const glow = (id: string) => {

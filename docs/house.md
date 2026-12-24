@@ -69,6 +69,9 @@ be read or breaks the table above: an operation refuses and says why; a guard st
 
 `<stage>/index.html?part=<name>,<name>&at=<number>&theme=<theme>&lang=<lang>&bare`: the parts to show (all when left
 out), one state by its place in `states`, the look, and without headings. The farm renders and measures parts there.
+The stage is built from a copy of the project: imports by the `paths` of `tsconfig.json` work, a `vite.config` is not read.
+It imports the project's style sheet itself. A Tailwind 4 sheet is compiled for the files in that copy, so a candidate's new
+classes are drawn too. A stage that would draw a part without its classes is refused: no picture, no round.
 `states.tsx` exports `states`, a list of `{ name, draw, wide?, on? }`.
 
 ## What a guard refuses on a write
@@ -113,6 +116,8 @@ sheet, sorted into keys, fields, titles, sheets and chips, compared like the loo
 
 - **Read:** `className="..."`, templates, `cn`, `clsx`, `twMerge` and their like, `cva` (the base with each variant), and lists
   kept elsewhere and used by name (`looks.card`, `{...looks.card}`, `tones[kind]`), also through the `paths` of `tsconfig.json`.
+- **Parts of a library** (Base UI, Radix) count as the element that library draws: its `Button`, `Toggle`, `Tab`, `Trigger` and
+  `Close` as keys, `Input`, `Textarea` and `Select.Trigger` as fields, `Title` as a title. `group` and `peer` only mark, they set nothing.
 - **Two classes that set the same:** in `cn` and `twMerge` the later one counts, everywhere else the order in the sheet.
 - **Not a look:** width, margin and place. Two buttons that differ only there are the same look.
 - **One look in many places** is one look with its number of places. Taken from one list it is no look-alike.
