@@ -6,7 +6,7 @@
  * upstream list in .claude/skills/unslop/references/signs.md. A rule reports a sign; it never judges taste.
  */
 
-export const SIGNS = ["colour", "icons", "copy", "type", "spacing", "layout", "details", "visuals", "motion"] as const;
+export const SIGNS = ["colour", "icons", "copy", "type", "spacing", "layout", "details", "visuals", "motion", "defaults"] as const;
 export type Sign = (typeof SIGNS)[number];
 
 export type SlopRule = {
@@ -63,6 +63,23 @@ const TW_SPACING = "-?(?:m[trblxyse]?|p[trblxyse]?|gap(?:-[xy])?|space-[xy])";
 
 const PILL = /\brounded-full\b|border-radius\s*:\s*(?:9{3,}|[5-9]\d{2}|\d{4,})px|rounded-\[9{3,}px\]/g;
 const CENTRED = /text-align\s*:\s*center|\btext-center\b/g;
+
+const STOP = "Stop: this is a default, not the reference.";
+const THIN_LINE = /(?:^|[;{\s])(?:border|outline)\s*:\s*(?:0?\.\d+|[0-3](?:\.\d+)?)px\s+(?:solid|dashed|dotted)\b/;
+const FILLED = /(?:^|[;{\s])background(?:-color|-image)?\s*:\s*(?!\s*(?:none|transparent)\s*[;}]|\s*(?:none|transparent)\s*$)/;
+const STICKER = /(?:^|,)\s*0(?:px)?\s+0(?:px)?\s+0(?:px)?\s+[3-8]px\s+(?:var\(--ds-(?:bg|surface)[\w-]*\)|#fff(?:fff)?\b|white\b)/i;
+function splitTop(args: string): string[] {
+  const out: string[] = [];
+  let depth = 0;
+  let cur = "";
+  for (const ch of args) {
+    if (ch === "(") depth++;
+    else if (ch === ")") depth--;
+    if (ch === "," && depth === 0) { out.push(cur.trim()); cur = ""; } else cur += ch;
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out;
+}
 
 // ---- the rules -------------------------------------------------------------------------------------------------
 
@@ -221,6 +238,60 @@ export const RULES: SlopRule[] = [
     },
   },
   { id: "parallax", sign: "motion", fix: "Remove the parallax; the page scrolls as one surface.", test: /parallax/i },
+  {
+    id: "decorative-outline", sign: "defaults",
+    fix: `${STOP} A ::before/::after that only draws a thin ring or arch around a photo or card is ornament. Delete it; derive the frame from the reference's measured geometry (guides/standards.md): the shape itself, its radius from the shape ladder, its edge from the depth facet.`,
+    scan: (text) => blocks(text).filter((b) => /::?(?:before|after)\b/.test(b.selector) && THIN_LINE.test(b.body) && !FILLED.test(b.body)).map((b) => b.line),
+  },
+  {
+    id: "sticker-ring", sign: "defaults",
+    fix: `${STOP} A 3 to 8 px box-shadow ring in the surface colour turns a photo or avatar into a sticker. Remove it; separate the image from its ground with the depth facet's shadow or the measured gap of the reference (guides/standards.md).`,
+    test: (l) => {
+      for (const m of l.matchAll(/box-shadow\s*:\s*([^;}]*)/g)) if (STICKER.test(m[1])) return true;
+      return false;
+    },
+  },
+  {
+    id: "double-edge", sign: "defaults",
+    fix: `${STOP} Three or more rule sets give the same element both a 1 px border and a box-shadow: every card wears two edges. Pick one edge per surface from the depth facet (--ds-shadow-* or --ds-border-*), as the reference shows it (guides/standards.md).`,
+    scan: (text) => nth(blocks(text).filter((b) => /(?:^|[;{\s])border\s*:\s*[^;]*\b1px\b[^;]*\bsolid\b/.test(b.body) && /box-shadow\s*:\s*(?!\s*none\b)[^;]*\S/.test(b.body)).map((b) => b.line), 2),
+  },
+  {
+    id: "diagonal-wash", sign: "defaults",
+    fix: `${STOP} A two-stop wash (a colour fading into a color-mix of itself, or any diagonal two-stop gradient) as a card or hero ground is a default. Use one flat surface step from the palette facet; if the reference shows a gradient, measure its angle and stops (farm_measure_image --crop) and name them as roles.`,
+    test: (l) => {
+      if (/^\s*--ds-paint-[\w-]+\s*:/.test(l)) return false;
+      for (const g of l.matchAll(/linear-gradient\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)/g)) {
+        const parts = splitTop(g[1]);
+        const angle = /^\s*(-?[\d.]+)deg\s*$/.exec(parts[0] ?? "");
+        const stops = angle || /^\s*to\s/.test(parts[0] ?? "") ? parts.slice(1) : parts;
+        if (stops.length !== 2) continue;
+        const first = /var\((--[\w-]+)\)/.exec(stops[0])?.[1];
+        const mix = /color-mix\(\s*in\s+\w+\s*,\s*var\((--[\w-]+)\)[^,]*,\s*([^)]*)\)/.exec(stops[1]);
+        if (first && mix && mix[1] === first && !/transparent/.test(mix[2])) return true;
+        const deg = angle ? ((Number(angle[1]) % 360) + 360) % 360 : null;
+        if ((deg !== null && deg % 90 !== 0) || /^\s*to\s+\w+\s+\w+/.test(parts[0] ?? "")) {
+          if (!stops.some((s) => /transparent/.test(s))) return true;
+        }
+      }
+      return false;
+    },
+  },
+  {
+    id: "radius-off-ladder", sign: "defaults",
+    fix: `${STOP} A radius fudged off the shape ladder (calc(var(--ds-radius-lg) - 6px), or raw px beside --ds-radius-* roles). Take it from the ladder (--ds-radius-sm … -2xl, -pill); a nested radius is the parent's radius minus the real inset, written with the inset's own role (calc(var(--ds-radius-lg) - var(--ds-space-2))), and farm_geometry checks it on the render.`,
+    scan: (text, lines) => {
+      const onLadder = /var\(--ds-radius-/.test(text);
+      return lines.flatMap((l, i) => {
+        for (const m of l.matchAll(/(?:^|[;{\s])border(?:-(?:top|bottom|start|end)-(?:left|right|start|end))?-radius\s*:\s*([^;}]*)/g)) {
+          const v = m[1];
+          if (/calc\([^;]*var\(--ds-radius-[^;]*[+-]\s*\d*\.?\d+px/.test(v)) return [i + 1];
+          if (onLadder && !/var\(/.test(v) && [...v.matchAll(/(\d*\.?\d+)px/g)].some((px) => Number(px[1]) > 0 && Number(px[1]) < 999)) return [i + 1];
+        }
+        return [];
+      });
+    },
+  },
 ];
 
 // ---- applying them ---------------------------------------------------------------------------------------------
@@ -242,6 +313,8 @@ export function auditText(text: string, file: string, rules: SlopRule[] = RULES)
   }
   return out.sort((a, b) => a.line - b.line || a.rule.localeCompare(b.rule));
 }
+
+export const DEFAULT_RULES = RULES.filter((r) => r.sign === "defaults");
 
 /** none: nothing found. light: 1 to 8 findings (keep the brand, fix what was found). heavy: more than 8 (all nine passes). */
 export const LIGHT_MAX = 8;

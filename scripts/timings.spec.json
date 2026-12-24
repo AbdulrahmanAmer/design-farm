@@ -25,7 +25,7 @@
  },
  {
   "name": "export-tokens",
-  "cmd": "node bin/farm.mjs tokens_export --out shots/timing/export.css"
+  "cmd": "node bin/farm.mjs tokens --recipe quiet-ink --format css"
  },
  {
   "name": "render",

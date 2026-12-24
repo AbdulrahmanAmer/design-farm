@@ -13,12 +13,40 @@ import { delimiter, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { FarmError } from "../ops.ts";
 
-export type Shot = { url: string; width: number; height: number; out: string; fullPage?: boolean; scale?: number; waitFor?: string };
+export type Shot = {
+  url: string; width: number; height: number; out: string; fullPage?: boolean; scale?: number; waitFor?: string;
+  probe?: string;
+  noImage?: boolean;
+};
 /** A finished shot: the PNG's own pixel size (width and height times the scale) and its bytes. */
 /** A box that scrolls inside the page (or a frame larger inside than outside): the PNG does not show `hidden` px of its height or `across` px of its width. */
 export type Clipped = { what: string; hidden: number; across: number };
-export type ShotResult = { out: string; width: number; height: number; bytes: number; clipped: Clipped[] };
-export type ShootOptions = { root: string; /** false runs in this process, without the lock wrapper (the worker does). */ lock?: boolean };
+export type ShotResult = { out: string; width: number; height: number; bytes: number; clipped: Clipped[]; probe?: unknown };
+export type ShootOptions = { root: string; /** false runs in this process, without the lock wrapper (the worker does). */ lock?: boolean;
+  browser?: string };
+
+export function loopbackBrowser(href: string): string {
+  let u: URL;
+  try { u = new URL(href); } catch { throw new FarmError(`"${href}" is not a valid browser address.`, "Give the DevTools address of a running browser, for example http://127.0.0.1:9555."); }
+  if (!["http:", "https:", "ws:", "wss:"].includes(u.protocol) || !["127.0.0.1", "localhost", "[::1]"].includes(u.hostname))
+    throw new FarmError(`${u.host || href} is not a loopback address.`, "browser takes only the DevTools port of a browser on this machine: http://127.0.0.1:<port>, http://localhost:<port> or http://[::1]:<port>.");
+  return u.origin;
+}
+
+export async function browserSocketUrl(browser: string): Promise<string> {
+  const origin = loopbackBrowser(browser);
+  let info: { webSocketDebuggerUrl?: string };
+  try {
+    const res = await fetch(`${origin}/json/version`, { signal: AbortSignal.timeout(5000) });
+    info = (await res.json()) as { webSocketDebuggerUrl?: string };
+  } catch (e) {
+    throw new FarmError(`No browser answered at ${origin}/json/version (${(e as Error).message}).`, "Start Edge or Chrome with --remote-debugging-port=<port> and give that port.");
+  }
+  if (!info.webSocketDebuggerUrl) throw new FarmError(`${origin}/json/version gave no webSocketDebuggerUrl.`, "Give the DevTools port of a Chromium browser started with --remote-debugging-port.");
+  const ws = new URL(info.webSocketDebuggerUrl);
+  loopbackBrowser(ws.href);
+  return ws.href;
+}
 
 /** Run in the page: every visible box whose content is larger than the box and scrolls, and every same-origin frame like it. */
 const CLIPPED = `(() => {
@@ -39,7 +67,7 @@ const CLIPPED = `(() => {
   return out.slice(0, 20);
 })()`;
 
-const LIMITS = { launchMs: 20000, sendMs: 30000, loadMs: 45000, waitForMs: 15000, fontsMs: 8000, idleMs: 8000, workerMs: 600000 };
+const LIMITS = { launchMs: 20000, sendMs: 30000, loadMs: 45000, waitForMs: 15000, fontsMs: 8000, idleMs: 8000, workerMs: 600000, memoryMs: 150000 };
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 /** A page is idle when no request is on the wire and none has started or ended for this long. */
 const QUIET_MS = 250;
@@ -61,8 +89,9 @@ export function findBrowser(): string | undefined {
 
 /** A tiny DevTools client: one browser-level socket, one flat session per page. */
 class Cdp {
-  proc: ChildProcess;
+  proc?: ChildProcess;
   ws!: WebSocket;
+  attached = false;
   profile: string;
   ownsProfile: boolean;
   port = 0;
@@ -70,7 +99,7 @@ class Cdp {
   private pending = new Map<number, { ok: (v: any) => void; err: (e: Error) => void }>();
   private listeners: ((m: { method: string; params: any; sessionId?: string }) => void)[] = [];
 
-  constructor(proc: ChildProcess, profile: string, ownsProfile: boolean) {
+  constructor(proc: ChildProcess | undefined, profile: string, ownsProfile: boolean) {
     this.proc = proc;
     this.profile = profile;
     this.ownsProfile = ownsProfile;
@@ -91,7 +120,7 @@ class Cdp {
     }
     rmSync(join(profile, "DevToolsActivePort"), { force: true });
     const proc = spawn(bin, [
-      "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--headless=new", "--disable-gpu", "--no-first-run",
+      "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--headless=new", "--mute-audio", "--disable-gpu", "--no-first-run",
       "--no-default-browser-check", "--disable-extensions", "--disable-background-networking", "--disable-sync",
       "--hide-scrollbars", "--force-device-scale-factor=1", "--disable-lcd-text", "about:blank", // grey text edges: coloured ones measure as accents
     ], { stdio: "ignore", windowsHide: true });
@@ -112,6 +141,14 @@ class Cdp {
       await cdp.close();
       throw e;
     }
+  }
+
+  static async attach(browser: string): Promise<Cdp> {
+    const url = await browserSocketUrl(browser);
+    const cdp = new Cdp(undefined, "", false);
+    cdp.attached = true;
+    try { await cdp.connect(url); } catch (e) { throw new FarmError(`Could not connect to the browser at ${url}: ${(e as Error).message}`, "Check that the browser is still running and that no other tool holds its DevTools socket."); }
+    return cdp;
   }
 
   /** Does the browser's debugging port still answer? */
@@ -165,6 +202,7 @@ class Cdp {
 
   /** Ask the browser to quit, then end its process tree, then remove a profile that is ours. Safe to call twice. */
   async close(): Promise<void> {
+    if (this.attached) { try { this.ws?.close(); } catch { /* already closed */ } return; }
     if (this.ws?.readyState === 1) {
       // No second timer beside send's own: one left running held the worker open for 2 s after every shot.
       try { await this.send("Browser.close", {}, undefined, 2000); } catch { /* closed before it answered, or late: the kills follow */ }
@@ -195,7 +233,7 @@ export function isLocal(href: string): boolean {
 const pngSize = (png: Buffer) => ({ width: png.readUInt32BE(16), height: png.readUInt32BE(20) });
 
 /** Take one shot on a fresh tab of an open browser. */
-async function shootOne(cdp: Cdp, shot: Shot): Promise<ShotResult> {
+async function shootOne(cdp: Cdp, shot: Shot, attached = false): Promise<ShotResult> {
   const { targetId } = await cdp.send<{ targetId: string }>("Target.createTarget", { url: "about:blank" });
   try {
     const { sessionId } = await cdp.send<{ sessionId: string }>("Target.attachToTarget", { targetId, flatten: true });
@@ -251,13 +289,15 @@ async function shootOne(cdp: Cdp, shot: Shot): Promise<ShotResult> {
       // The target was checked before the browser started; a page can still send the browser elsewhere (a
       // redirect, location.replace, a meta refresh). What is photographed must be local too.
       const at = await run<string>("location.href");
-      if (!isLocal(at)) throw new FarmError(`${shot.url} went on to ${at}, which is not local; nothing was written.`, "farm_render photographs local work only: remove the redirect from the page, or render the page it goes to if that is local.");
+      if (!attached && !isLocal(at)) throw new FarmError(`${shot.url} went on to ${at}, which is not local; nothing was written.`, "farm_render photographs local work only: remove the redirect from the page, or render the page it goes to if that is local.");
       const clipped = await run<Clipped[]>(CLIPPED);
+      const probe = shot.probe ? await run<unknown>(shot.probe, true, LIMITS.loadMs) : undefined;
+      if (shot.noImage) return { out: "", width: shot.width, height: shot.height, bytes: 0, clipped, probe };
       const { data } = await page<{ data: string }>("Page.captureScreenshot", params);
       const png = Buffer.from(data, "base64");
       mkdirSync(dirname(resolve(shot.out)), { recursive: true });
       writeFileSync(shot.out, png);
-      return { out: shot.out, ...pngSize(png), bytes: png.length, clipped };
+      return { out: shot.out, ...pngSize(png), bytes: png.length, clipped, probe };
     } finally {
       off();
     }
@@ -267,11 +307,11 @@ async function shootOne(cdp: Cdp, shot: Shot): Promise<ShotResult> {
 }
 
 /** The whole list in this process: one browser, shots in order, the browser closed at the end whatever happens. */
-export async function shootHere(shots: Shot[], root: string): Promise<ShotResult[]> {
-  const cdp = await Cdp.launch(root);
+export async function shootHere(shots: Shot[], root: string, browser?: string): Promise<ShotResult[]> {
+  const cdp = browser ? await Cdp.attach(browser) : await Cdp.launch(root);
   try {
     const out: ShotResult[] = [];
-    for (const shot of shots) out.push(await shootOne(cdp, shot));
+    for (const shot of shots) out.push(await shootOne(cdp, shot, Boolean(browser)));
     return out;
   } finally {
     await cdp.close();
@@ -303,8 +343,9 @@ const REFUSAL = "Try again when the other browser has ended or memory is free (t
  * `browser run --name farm -- node farm/lib/browser.ts <job.json>`, and a refusal of the wrapper (memory floor,
  * a lock held too long) comes back as a FarmError that repeats the wrapper's own message.
  */
-export async function shoot(shots: Shot[], { root, lock = true }: ShootOptions): Promise<ShotResult[]> {
+export async function shoot(shots: Shot[], { root, lock = true, browser }: ShootOptions): Promise<ShotResult[]> {
   if (!shots.length) return [];
+  if (browser) { try { return await shootHere(shots, root, browser); } catch (e) { throw asFarmError(e); } }
   const wrapper = lock ? findLockWrapper() : undefined;
   if (!wrapper) {
     try { return await shootHere(shots, root); } catch (e) { throw asFarmError(e); }
@@ -315,7 +356,7 @@ export async function shoot(shots: Shot[], { root, lock = true }: ShootOptions):
   const result = job.replace(/\.json$/, ".result.json");
   writeFileSync(job, JSON.stringify({ shots, root }));
   try {
-    const stderr = await new Promise<string>((ok) => {
+    const attempt = () => new Promise<string>((ok) => {
       const child = spawn(process.execPath, [wrapper, "run", "--name", "farm", "--", process.execPath, fileURLToPath(import.meta.url), job], { stdio: ["ignore", "ignore", "pipe"], windowsHide: true });
       let text = "";
       child.stderr.on("data", (d) => { text += d; });
@@ -323,6 +364,8 @@ export async function shoot(shots: Shot[], { root, lock = true }: ShootOptions):
       child.on("close", () => { clearTimeout(timer); ok(text); });
       child.on("error", (e) => { clearTimeout(timer); ok(String(e)); });
     });
+    let stderr = await attempt();
+    for (const until = Date.now() + LIMITS.memoryMs; !existsSync(result) && /refused: \d+ MB free/.test(stderr) && Date.now() < until; stderr = await attempt()) await sleep(10000);
     if (!existsSync(result)) {
       const why = stderr.trim().split("\n").filter(Boolean).slice(-2).join(" ") || "no message";
       throw new FarmError(`The browser did not run: ${why}`, REFUSAL);

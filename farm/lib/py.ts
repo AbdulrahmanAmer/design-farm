@@ -8,7 +8,7 @@ import { FarmError } from "../ops.ts";
 
 export type PyRun = { code: number; stdout: string; stderr: string };
 
-export function py(root: string, script: "palette.py" | "remix.py", args: string[], timeoutMs = 120000): PyRun {
+export function py(root: string, script: "palette.py" | "remix.py" | "zoom.py", args: string[], timeoutMs = 120000): PyRun {
   const r = spawnSync(process.env.FARM_PYTHON || "python", ["-I", "-X", "utf8", join(root, "measure", script), ...args], {
     cwd: root, encoding: "utf8", timeout: timeoutMs, maxBuffer: 64 << 20, windowsHide: true,
   });
@@ -24,7 +24,7 @@ export function py(root: string, script: "palette.py" | "remix.py", args: string
 }
 
 /** Run a command that prints JSON on stdout. Exit codes 0 and 1 both carry a result (1 = a check failed). */
-export function pyJson<T>(root: string, script: "palette.py" | "remix.py", args: string[], timeoutMs?: number): { code: number; value: T } {
+export function pyJson<T>(root: string, script: "palette.py" | "remix.py" | "zoom.py", args: string[], timeoutMs?: number): { code: number; value: T } {
   const r = py(root, script, args, timeoutMs);
   try {
     return { code: r.code, value: JSON.parse(r.stdout) as T };

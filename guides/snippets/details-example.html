@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>details fixture: clean</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font: 16px/24px Arial, sans-serif; color: #1a1a1a; background: #fff; }
+  .page { display: flex; flex-direction: column; gap: 24px; padding: 16px; }
+  h1 { font-size: 24px; line-height: 32px; font-weight: 700; }
+  .lead { font-size: 16px; color: #555; max-width: 358px; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .card { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 16px; background: #f4f4f0; }
+  .card__arch { height: 80px; border-radius: 12px; background: #0f766e; }
+  .card__name { font-size: 14px; line-height: 20px; font-weight: 700; }
+  .card__meta { font-size: 12px; line-height: 16px; color: #555; }
+  .actions { display: flex; align-items: center; gap: 12px; }
+  .btn { min-width: 44px; height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: #0f766e; color: #fff; font: 700 14px/20px Arial, sans-serif; }
+  .btn:disabled { background: #e6e6e0; color: #8a8a86; }
+  .icon-btn { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 22px; background: #f4f4f0; }
+  .flip { position: relative; height: 120px; }
+  .flip__face { position: absolute; inset: 0; padding: 16px; border-radius: 16px; background: #f4f4f0; backface-visibility: hidden; }
+  /* the far side of a flip card, turned away: not drawn, so its seeded faults (6 px padding, gaps 0/8/20) must not count */
+  .flip__face--back { transform: rotateY(180deg); padding: 6px; }
+  .flip__line + .flip__line { margin-top: 8px; }
+  .flip__line--late { margin-top: 20px !important; }
+  /* a face faded out (the cross-fade a reduced-motion flip uses): its children have opacity 1 but are not drawn */
+  .fade { position: absolute; opacity: 0; }
+  .fade__line { padding: 6px; }
+</style>
+</head>
+<body>
+<main class="page">
+  <h1>Plants at home</h1>
+  <p class="lead">Every plant has one card. Water, light and soil sit on the same lines in each card, so a row of cards reads as one clean row and nothing drifts by a pixel.</p>
+  <section class="cards">
+    <article class="card"><div class="card__arch"></div><h2 class="card__name">Monstera</h2><p class="card__meta">Water in 3 days</p></article>
+    <article class="card"><div class="card__arch"></div><h2 class="card__name">Fern</h2><p class="card__meta">Watered today</p></article>
+    <article class="card"><div class="card__arch"></div><h2 class="card__name">Cactus</h2><p class="card__meta">New pot due soon</p></article>
+    <article class="card"><div class="card__arch"></div><h2 class="card__name">Ivy</h2><p class="card__meta">Trimmed last week</p></article>
+  </section>
+  <div class="flip">
+    <div class="flip__face"><p>The front of a flip card</p></div>
+    <div class="flip__face flip__face--back"><p class="flip__line">One</p><p class="flip__line">Two</p><p class="flip__line flip__line--late">Three</p></div>
+  </div>
+  <div class="fade"><p class="fade__line">Hidden one</p><p class="fade__line flip__line--late">Hidden two</p><p class="fade__line">Hidden three</p></div>
+  <div class="actions">
+    <button class="btn" type="button">Add a plant</button>
+    <button class="btn" type="button" disabled><span>Saving</span></button>
+    <button class="icon-btn" type="button" aria-label="Search"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6" fill="none" stroke="#1a1a1a" stroke-width="2"/><path d="M14 14l4 4" stroke="#1a1a1a" stroke-width="2"/></svg></button>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>details fixture: seeded faults</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font: 16px/24px Arial, sans-serif; color: #1a1a1a; background: #fff; }
+  section { margin: 16px; }
+  /* 1 grid4: a 6 px padding */
+  .pad6 { padding: 6px; background: #eee; }
+  /* 2 rhythm: gaps 16, 16, 23 */
+  .stack { padding: 16px; }
+  .item { height: 40px; background: #cfe8e0; }
+  .item + .item { margin-top: 16px; }
+  .item:nth-child(4) { margin-top: 23px; }
+  /* 3 near-miss: left edges 2 px apart */
+  .nm__a { width: 200px; height: 40px; background: #fdd; }
+  .nm__b { width: 200px; height: 40px; margin: 16px 0 0 2px; background: #dfd; }
+  /* 4 row-lock: the second card's arch starts 30 px lower */
+  .plants { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .plant { padding: 8px; background: #eee; }
+  .plant__arch { height: 80px; background: #aab; }
+  .plant:nth-child(2) .plant__arch { margin-top: 30px; }
+  .plant__name { font-size: 14px; line-height: 20px; }
+  /* 5 nested radius, small text */
+  .outer { padding: 8px; border-radius: 24px; background: #eee; }
+  .inner { height: 120px; border-radius: 24px; background: #888; }
+  .tiny { font-size: 9px; line-height: 12px; }
+  /* 6 contrast: white on #4C94C8 at 13 px */
+  .low { padding: 8px; background: #4C94C8; color: #fff; font-size: 13px; line-height: 16px; }
+  /* 5 small target: a 36 px button */
+  .small { width: 120px; height: 36px; border: 0; background: #333; color: #fff; font: 14px/20px Arial, sans-serif; }
+  /* 10 ellipsis on a title */
+  .title { width: 100px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* 11 two greys */
+  .grey-a { color: #777; }
+  .grey-b { color: #787878; }
+  /* 7 type scale: many sizes, two too close */
+  .s11 { font-size: 11px; } .s12 { font-size: 12px; } .s13 { font-size: 13px; } .s14 { font-size: 14px; } .s15 { font-size: 15px; }
+  .s18 { font-size: 18px; } .s20 { font-size: 20px; } .s165 { font-size: 16.5px; }
+  /* 8 line length, and 10 sideways scroll: 900 px wide */
+  .wide { width: 900px; }
+  .narrow { width: 100px; }
+  /* 9 optical centre: the icon 3 px right of centre */
+  .ring { display: flow-root; width: 44px; height: 44px; border-radius: 22px; background: #ddd; }
+  .ring svg { display: block; margin: 12px 0 0 15px; }
+  /* 6 contrast, unknown: white text over a picture (nothing opaque is under it in the CSS, the maths must not call it 1:1) */
+  .hero { position: relative; height: 80px; }
+  .hero img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+  .hero .over { position: absolute; left: 16px; top: 16px; color: #fff; }
+  /* 12 slop stack */
+  .stacked { width: 358px; height: 80px; padding: 16px; border: 1px solid #ccc; border-radius: 12px; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); }
+</style>
+</head>
+<body>
+<section class="pad6">Six pixel padding</section>
+<section class="stack"><div class="item"></div><div class="item"></div><div class="item"></div><div class="item"></div></section>
+<section><div class="nm__a"></div><div class="nm__b"></div></section>
+<section class="plants">
+  <article class="plant"><div class="plant__arch"></div><h3 class="plant__name">Monstera</h3></article>
+  <article class="plant"><div class="plant__arch"></div><h3 class="plant__name">Fern</h3></article>
+</section>
+<section class="outer"><div class="inner"></div></section>
+<section><p class="tiny">Nine pixel print</p></section>
+<section><p class="low">Low contrast label</p></section>
+<section><button class="small" type="button">Book</button></section>
+<section><h3 class="title">A very long plant name that will not fit</h3></section>
+<section><p class="grey-a">Grey text 777</p><p class="grey-b">Grey text 787878</p></section>
+<section><p class="s11">size 11</p><p class="s12">size 12</p><p class="s13">size 13</p><p class="s14">size 14</p><p class="s15">size 15</p><p class="s165">size 16.5</p><p class="s18">size 18</p><p class="s20">size 20</p></section>
+<section><p class="wide">This paragraph is nine hundred pixels wide, so a line of it holds far more than seventy-five characters and the eye loses its place going back to the start of the next one, which is the reading problem a line length check measures.</p></section>
+<section><p class="narrow">This paragraph is only one hundred pixels wide, so it breaks into a ragged column of a dozen short words per three lines at best.</p></section>
+<section><div class="ring"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="#333"/></svg></div></section>
+<section class="hero"><img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Crect width='10' height='10' fill='%23888'/%3E%3C/svg%3E"><p class="over">Text over a picture</p></section>
+<section><div class="stacked">A card with a border, a shadow, a fill and a radius</div></section>
+</body>
+</html>

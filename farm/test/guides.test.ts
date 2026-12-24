@@ -8,8 +8,8 @@ import { repo } from "./sandbox.ts";
 
 const names = new Set(ops.filter((op) => (op.faces ?? ["mcp"]).includes("mcp")).map((op) => "farm_" + op.name));
 // A job's guide is also a prompt of the MCP server: farm_harvest, farm_remix, …
-const prompts = new Set(["unslop", "component", "harvest", "remix", "knowledge"].map((job) => "farm_" + job));
-const docs = [...readdirSync(join(repo, "guides")).filter((f) => f.endsWith(".md")).map((f) => "guides/" + f), "AGENTS.md", "README.md", "docs/architecture.md"];
+const prompts = new Set(["unslop", "component", "harvest", "remix", "knowledge", "details", "house"].map((job) => "farm_" + job));
+const docs = [...readdirSync(join(repo, "guides")).filter((f) => f.endsWith(".md")).map((f) => "guides/" + f), "AGENTS.md", "README.md", "docs/architecture.md", "docs/house.md"];
 const mentioned = new Set<string>();
 
 for (const doc of docs) {
