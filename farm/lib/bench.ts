@@ -1,11 +1,14 @@
-import { execFileSync, spawn } from "node:child_process";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { createReadStream, cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
-import { createRequire } from "node:module";
 import { dirname, extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import ts from "typescript";
 import { FarmError } from "../ops.ts";
-import { FILE, type Placed } from "../../houses/react-vite/house/maker/config.ts";
+import { packageAt, tailwindOf } from "./tailwind.ts";
+import { FILE, under, type Placed } from "../../houses/react-vite/house/maker/config.ts";
+import { aliasesOf } from "../../houses/react-vite/house/maker/lists.ts";
+import { undrawnIn, type Undrawn } from "../../houses/react-vite/house/maker/seen.ts";
 import { finishedFiles, treeOf } from "../../houses/react-vite/house/maker/tree.ts";
 import { HISTORY, ROUNDS } from "../../houses/react-vite/house/maker/versions.ts";
 
@@ -52,39 +55,62 @@ export function copyOf(placed: Placed, dir: string, folder: string, swap: Bytes 
   }
 }
 
-function typeFaults(dir: string): string[] {
-  const config = join(dir, "tsconfig.json");
-  if (!existsSync(config)) return [];
-  const ts = createRequire(join(dir, "package.json"))("typescript") as typeof import("typescript");
-  const read = ts.getParsedCommandLineOfConfigFile(config, { noEmit: true, incremental: false, composite: false }, { ...ts.sys, onUnRecoverableConfigFileDiagnostic: () => undefined });
-  if (!read) return [];
-  const program = ts.createProgram(read.fileNames, read.options);
-  const own = `${realpathSync(dir).replaceAll("\\", "/")}/`.toLowerCase();
-  return ts.getPreEmitDiagnostics(program).flatMap((one) => {
-    const at = one.file?.fileName ?? "";
-    const line = one.file && one.start !== undefined ? one.file.getLineAndCharacterOfPosition(one.start).line + 1 : 0;
-    const near = at.toLowerCase().startsWith(own) ? at.slice(own.length) : at;
-    return near.includes("node_modules") ? [] : [`${near}:${line} ${ts.flattenDiagnosticMessageText(one.messageText, " ")}`];
+function configsIn(dir: string): string[] {
+  const file = join(dir, "tsconfig.json");
+  if (!existsSync(file)) return [];
+  const { config = {} } = ts.parseConfigFileTextToJson(file, readFileSync(file, "utf8")) as { config?: { files?: string[]; include?: string[]; references?: { path: string }[] } };
+  const isOnlyList = config.files?.length === 0 && !config.include;
+  return [...(isOnlyList ? [] : [file]), ...(config.references ?? []).map(({ path }) => join(dir, path)).map((at) => (at.endsWith(".json") ? at : join(at, "tsconfig.json")))];
+}
+
+const FAULT = /^(?:(\S.*?)\((\d+),\d+\): )?error TS\d+: (.*)$/;
+function typeFaults(placed: Placed, dir: string): string[] {
+  const configs = configsIn(dir);
+  const home = configs.length ? packageAt(placed.root, "typescript") : null;
+  if (configs.length && !home) throw new Error("the project has a tsconfig.json and no typescript package");
+  return configs.flatMap((config, at) => {
+    const { status, stdout, stderr } = spawnSync(process.execPath, [join(home!, "bin", "tsc"), "-p", config, "--noEmit", "--pretty", "false", "--incremental", "--tsBuildInfoFile", join(dir, ".farm-cache", `types-${at}.json`)], { cwd: dir, encoding: "utf8", timeout: LONGEST, maxBuffer: 1 << 26, windowsHide: true });
+    const found = stdout.split(/\r?\n/).flatMap((line) => { const fault = FAULT.exec(line); return fault ? [fault] : []; });
+    if (status !== 0 && !found.length) throw new Error(`tsc gave ${status}: ${(stderr || stdout).trim().slice(0, 400)}`);
+    return found.flatMap(([, file = "tsconfig.json", line = "0", says]) => (file.includes("node_modules") ? [] : [`${file.replaceAll("\\", "/")}:${line} ${says}`]));
   });
 }
 
 const NAMES = "farm-states";
-async function build(placed: Placed, dir: string, parts: readonly string[], out: string, withApp: boolean): Promise<void> {
+export interface Drawn extends Undrawn { isFresh: boolean }
+const drawnIn = (out: string): string[] => under(join(out, "stage"), (file) => file.endsWith(".css")).map((file) => readFileSync(join(out, "stage", file), "utf8"));
+async function build(placed: Placed, dir: string, parts: readonly string[], out: string, withApp: boolean): Promise<Drawn> {
   const { build: viteBuild } = await import("vite");
   const { default: react } = await import("@vitejs/plugin-react");
   const { house } = placed;
   if (!house.stage) throw new FarmError(`${house.name} has no stage.`, "Say in house.json where the stage is (docs/house.md): without it nothing can be shown.");
   const copy: Placed = { ...placed, root: dir };
-  const stated = treeOf(copy).parts.filter((part) => part.states && parts.includes(part.name));
+  const tree = treeOf(copy);
+  const stated = tree.parts.filter((part) => part.states && parts.includes(part.name));
   const stage = join(dir, house.stage);
   writeFileSync(join(stage, `${NAMES}.ts`), `${stated.map(({ states }, at) => `import { states as s${at} } from "${join(dir, states!.file).replaceAll("\\", "/")}";\n`).join("")}(window as unknown as { farmStates: unknown }).farmStates = { ${stated.map(({ name }, at) => `${JSON.stringify(name)}: s${at}.map(({ name }) => name)`).join(", ")} };\n`);
   writeFileSync(join(stage, `${NAMES}.html`), `<!doctype html><title>states</title><script type="module" src="./${NAMES}.ts"></script>`);
   const empty = join(dir, ".farm-no-env");
   mkdirSync(empty, { recursive: true });
-  const alias = Object.fromEntries(Object.entries(house.take).map(([name, file]) => [name, join(dir, file)]));
-  const common = { configFile: false as const, logLevel: "error" as const, envDir: empty, cacheDir: join(dir, ".farm-cache"), plugins: [react()], resolve: { alias, dedupe: ["react", "react-dom"] } };
+  const alias = aliasesOf(copy).filter(([name, file]) => name !== "*" && !/(?:^|\/)node_modules\/|\.d\.ts$/.test(file)).map(([name, file]) => ({ find: new RegExp(`^${name.replace(/[^\w*]/g, "\\$&").replace("*", "(.*)")}$`), replacement: join(dir, file).replaceAll("\\", "/").replaceAll("$", "$$$$").replace("*", "$$1") }));
+  let isFresh = false;
+  const common = { configFile: false as const, logLevel: "error" as const, envDir: empty, cacheDir: join(dir, ".farm-cache"), plugins: [...tailwindOf(placed.root, dir, () => { isFresh = true; }), react()], resolve: { alias, dedupe: ["react", "react-dom"] } };
   await viteBuild({ ...common, root: stage, base: "./", build: { outDir: join(out, "stage"), emptyOutDir: true, minify: false, rollupOptions: { input: [join(stage, "index.html"), join(stage, `${NAMES}.html`)] } } });
   if (withApp) await viteBuild({ ...common, root: dir, base: "/", build: { outDir: join(out, "app"), emptyOutDir: true, minify: false } });
+  return { ...undrawnIn(tree, parts.length ? parts : tree.parts.filter(({ states }) => states).map(({ name }) => name), drawnIn(out)), isFresh };
+}
+const some = (names: readonly string[]): string => `${names.slice(0, 6).join(", ")}${names.length > 6 ? ` and ${names.length - 6} more` : ""}`;
+export const undrawnText = ({ lost }: Drawn): string => `the stage draws it without ${lost.length} of its classes (${some(lost)})`;
+export function mustDraw(placed: Placed, drawn: Drawn): void {
+  if (drawn.lost.length) throw new FarmError(`${placed.house.name} cannot be drawn as it looks: ${undrawnText(drawn)}, so its pictures would show another look than the app.`, "Import the project's style sheet in the stage (docs/house.md). A Tailwind 4 sheet is compiled by the farm; of any other build the stage needs the finished sheet.");
+}
+export function wearDrawn(placed: Placed, dir: string, out: string): void {
+  const { classes } = placed.house;
+  if (!classes) return;
+  for (const file of finishedFiles({ ...placed, root: dir })) rmSync(join(dir, file), { force: true });
+  const to = join(dir, classes.endsWith(".css") ? classes : `${classes}/stage.css`);
+  mkdirSync(dirname(to), { recursive: true });
+  writeFileSync(to, drawnIn(out).join("\n"));
 }
 export const NAMES_PAGE = `${NAMES}.html`;
 
@@ -120,18 +146,20 @@ function apart<T>(job: Job): Promise<T> {
     child.on("error", fail);
     child.on("close", (code) => {
       clearTimeout(timer);
-      const answer = said.split("\n").find((line) => line.startsWith("{"));
-      if (code === 0 && answer) done((JSON.parse(answer) as { got: T }).got);
-      else fail(new FarmError(`${job.does === "types" ? "The type check" : "The build"} did not finish: ${cried.trim().split("\n").slice(-6).join(" ").slice(0, 700) || `code ${code}`}`, "Build the project itself once: the same fault shows there."));
+      const line = said.split("\n").find((one) => one.startsWith("{"));
+      const answer = line ? JSON.parse(line) as { got: T; fault?: string } : null;
+      if (code === 0 && answer && answer.fault === undefined) done(answer.got);
+      else fail(new FarmError(`${job.does === "types" ? "The type check" : "The build"} did not finish: ${(answer?.fault ?? cried.trim().split("\n").slice(-6).join(" ")).slice(0, 700) || `code ${code}`}`, "Build the project itself once: the same fault shows there."));
     });
     child.stdin.end(JSON.stringify(job));
   });
 }
 export const typesOf = (placed: Placed, dir: string): Promise<string[]> => apart({ placed, dir, parts: [], out: "", withApp: false, does: "types" });
-export const buildApart = (placed: Placed, dir: string, parts: readonly string[], out: string, withApp: boolean): Promise<null> => apart({ placed, dir, parts, out, withApp, does: "build" });
+export const buildApart = (placed: Placed, dir: string, parts: readonly string[], out: string, withApp: boolean): Promise<Drawn> => apart({ placed, dir, parts, out, withApp, does: "build" });
 
 if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   const { placed, dir, parts, out, withApp, does } = JSON.parse(readFileSync(0, "utf8")) as Job;
-  const got = does === "types" ? typeFaults(dir) : await build(placed, dir, parts, out, withApp).then(() => null);
-  process.stdout.write(`\n${JSON.stringify({ got })}\n`);
+  let answer: { got: unknown } | { fault: string };
+  try { answer = { got: does === "types" ? typeFaults(placed, dir) : await build(placed, dir, parts, out, withApp) }; } catch (error) { answer = { fault: (error as Error).message }; }
+  process.stdout.write(`\n${JSON.stringify(answer)}\n`);
 }

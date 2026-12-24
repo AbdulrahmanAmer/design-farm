@@ -71,15 +71,19 @@ export function destination(root: string, out: string, command: string): Destina
       const mark = claim(dir, command);
       const names = filesIn(work);
       for (const name of names) mayWrite(dir, name, mark);
-      for (const name of names) {
-        const to = join(dir, name);
-        mkdirSync(dirname(to), { recursive: true });
-        rmSync(to, { force: true });
-        copyFileSync(join(work, name), to, constants.COPYFILE_EXCL);
-        mark.files[name] = sha(to);
+      try {
+        for (const name of names) {
+          const to = join(dir, name);
+          mayWrite(dir, name, mark);
+          mkdirSync(dirname(to), { recursive: true });
+          if (mark.files[name]) rmSync(to, { force: true });
+          copyFileSync(join(work, name), to, constants.COPYFILE_EXCL);
+          mark.files[name] = sha(to);
+        }
+      } finally {
+        rmSync(join(dir, MARK), { force: true });
+        writeFileSync(join(dir, MARK), JSON.stringify(mark, null, 1), { flag: "wx" });
       }
-      rmSync(join(dir, MARK), { force: true });
-      writeFileSync(join(dir, MARK), JSON.stringify(mark, null, 1), { flag: "wx" });
     },
     dispose: () => rmSync(work, { recursive: true, force: true }),
   };

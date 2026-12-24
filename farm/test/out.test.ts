@@ -76,6 +76,20 @@ test("in an earlier result, a foreign or changed file is never overwritten, and 
   assert.equal(text(join(dir, "report.md")), "one, with a note");
 });
 
+test("a file somebody puts there while the results are written is neither deleted nor overwritten, and what was written stays ours", async () => {
+  const dir = join(away, "raced");
+  const first = join(dir, "f0000.txt");
+  const last = join(dir, "f0999.txt");
+  const place = destination(root, dir, "details");
+  for (let at = 0; at < 1000; at++) writeFileSync(join(place.work, `f${String(at).padStart(4, "0")}.txt`), "ours");
+  const other = spawn(process.execPath, ["-e", `const fs = require("fs"); const end = Date.now() + 20000; console.log("ready"); while (!fs.existsSync(process.argv[1]) && Date.now() < end); fs.writeFileSync(process.argv[2], "theirs", { flag: "wx" });`, first, last], { stdio: ["ignore", "pipe", "ignore"] });
+  const gone = new Promise<number | null>((ok) => other.once("exit", ok));
+  await new Promise((ok) => other.stdout.once("data", ok));
+  try { place.publish(); } catch (error) { assert.match((error as Error).message, /is already there/); } finally { place.dispose(); }
+  assert.equal(text(last), (await gone) === 0 ? "theirs" : "ours");
+  assert.equal(JSON.parse(text(join(dir, MARK))).files["f0000.txt"].length, 64);
+});
+
 test("a link inside an earlier result is not followed", () => {
   const dir = join(away, "linked");
   const target = folder("link-target");

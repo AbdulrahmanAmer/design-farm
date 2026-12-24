@@ -327,6 +327,40 @@ export const Foot = () => <a className={looks({ tone: "red" })} />;
   ]);
 });
 
+test("a part made of a library's parts is sorted by what that library draws, and a badge made by mergeProps is read", () => {
+  const sheet = `${SHEET} .border { border-width: 1px; }`;
+  const { looks, blind } = read(project({ "app.css": sheet, "house/parts/bar/Bar.tsx": `
+import { Button as ButtonPrimitive } from "@base-ui/react/button";
+import { Input as InputPrimitive } from "@base-ui/react/input";
+import { mergeProps } from "@base-ui/react/merge-props";
+import { useRender } from "@base-ui/react/use-render";
+import { Dialog as DialogPrimitive, Select as SelectPrimitive, Tabs as TabsPrimitive } from "radix-ui";
+export const Key = () => <ButtonPrimitive className="${KEY} bg-ink h-8" />;
+export const Tab = () => <TabsPrimitive.Trigger className="${KEY} bg-red" />;
+export const Field = () => <InputPrimitive className="${KEY} border" />;
+export const Choice = () => <SelectPrimitive.Trigger className="${KEY} border bg-ink" />;
+export const Title = () => <DialogPrimitive.Title className="text-lg" />;
+export const Panel = () => <DialogPrimitive.Content className="rounded-xl bg-ground px-4 py-2" />;
+export const Badge = ({ className, render, ...props }: any) => useRender({ defaultTagName: "a", props: mergeProps<"a">({ className: cn("${KEY} bg-ground", className) }, props), render });
+` }));
+  assert.deepEqual(looks.map(({ sort, places: [{ of }] }) => `${sort} ${of}`), [
+    "key Key <ButtonPrimitive>", "key Tab <TabsPrimitive.Trigger>", "field Field <InputPrimitive>", "field Choice <SelectPrimitive.Trigger>", "title Title <DialogPrimitive.Title>", "sheet Panel <DialogPrimitive.Content>", "key Badge <a>",
+  ]);
+  assert.deepEqual(blind.unread, []);
+});
+
+test("group and peer only mark an element for others: they are not classes a sheet has to explain", () => {
+  const { blind } = read(project({ "app.css": SHEET, ...Object.fromEntries([button("One", `"group/one peer group peer/two tw:group/three ${KEY}"`), button("Two", `"grouped ${KEY}"`)]) }));
+  assert.deepEqual(blind.names, [{ name: "grouped", times: 1 }]);
+});
+
+test("a later text size in a merged list takes the line height of the earlier one with it", () => {
+  const sheet = ".text-sm { font-size: 14px; line-height: 20px; } .text-tiny { font-size: 12.8px; } .leading-6 { line-height: 24px; }";
+  assert.deepEqual(wear(sheet, "text-sm text-tiny", true).rest, { "font-size": "12.8px" });
+  assert.deepEqual(wear(sheet, "text-sm text-tiny leading-6", true).rest, { "font-size": "12.8px", "line-height": "24px" });
+  assert.deepEqual(wear(sheet, "text-sm text-tiny").rest, { "font-size": "12.8px", "line-height": "20px" });
+});
+
 test("one look written in many places is one look with its number of places; taken from one list it is no look-alike", async () => {
   const names = Array.from({ length: 30 }, (_, at) => `Same${at}`);
   const written = project({ "app.css": SHEET, ...Object.fromEntries(names.map((name) => button(name, `"${KEY} bg-ink"`))) });

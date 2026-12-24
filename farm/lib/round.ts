@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, posix, resolve } from "node:path";
 import { FarmError } from "../ops.ts";
-import { buildApart, bytesOf, clear, copyOf, fromGit, isInGit, NAMES_PAGE, serveFolder, typesOf, type Bytes } from "./bench.ts";
+import { buildApart, bytesOf, clear, copyOf, fromGit, isInGit, mustDraw, NAMES_PAGE, serveFolder, typesOf, undrawnText, wearDrawn, type Bytes } from "./bench.ts";
 import { shoot, type Shot } from "./browser.ts";
 import { analyse, CHECKS, SOFT, type CheckName, type PageMap } from "./details-checks.ts";
 import { detailsProbe } from "./details-probe.ts";
@@ -185,15 +185,14 @@ export async function checkRound(root: string, placed: Placed, id: string): Prom
   const work = (name: string) => join(bench, name, "work");
   try {
     let known = new Set<string>();
+    let strange = new Set<string>();
+    const undrawn = new Map<string, string[]>();
     const worn = new Map<string, { habits: number; blind: string[] }>();
     for (const one of [null, ...round.candidates]) {
       const name = one?.id ?? "today";
       const swap = one ? swapOf(candidateDir(placed, round, one.id), piece) : null;
       copyOf(placed, work(name), piece.id.startsWith("style-") || piece.files.length < 2 ? "" : piece.folder, swap);
       const types = await typesOf(placed, work(name));
-      const now0 = treeOf({ ...placed, root: work(name) });
-      const own = piece.id.startsWith("style-") ? [] : parts;
-      worn.set(name, { habits: habitsWorn(now0, own).length, blind: blindIn(now0, own) });
       const why: string[] = [];
       if (!one) known = new Set(types);
       else {
@@ -203,11 +202,20 @@ export async function checkRound(root: string, placed: Placed, id: string): Prom
         if (sameFiles(files, round.today)) why.push("it is the version of today, unchanged");
         const broken = types.filter((fault) => !known.has(fault));
         if (broken.length) why.push(`it would break a page: ${broken[0]}${broken.length > 1 ? ` (and ${broken.length - 1} more)` : ""}`);
-        if (!why.length) why.push(...gateFaults(placed, work(name), piece).map((fault) => `the house refuses it: ${fault}`));
       }
-      if (one && why.length) refused.set(name, why);
+      if (!why.length) {
+        const drawn = await buildApart(placed, work(name), parts, join(bench, name), views.length > 0);
+        if (!one) { mustDraw(placed, drawn); strange = new Set(drawn.strange); }
+        const unknown = drawn.strange.filter((word) => !strange.has(word));
+        undrawn.set(name, [...(drawn.lost.length ? [undrawnText(drawn)] : []), ...(unknown.length ? [`it wears classes that no sheet explains: ${unknown.join(", ")}`] : [])]);
+        if (drawn.isFresh) wearDrawn(placed, work(name), join(bench, name));
+        if (one) why.push(...gateFaults(placed, work(name), piece).map((fault) => `the house refuses it: ${fault}`));
+      }
+      if (why.length) refused.set(name, why);
       else {
-        await buildApart(placed, work(name), parts, join(bench, name), views.length > 0);
+        const now0 = treeOf({ ...placed, root: work(name) });
+        const own = piece.id.startsWith("style-") ? [] : parts;
+        worn.set(name, { habits: habitsWorn(now0, own).length, blind: blindIn(now0, own) });
         faces.push({ id: name, dir: work(name), out: join(bench, name), parts: parts.filter((part) => tree.parts.some(({ name: has, states }) => has === part && states)) });
       }
       clear(work(name));
@@ -228,7 +236,7 @@ export async function checkRound(root: string, placed: Placed, id: string): Prom
       const lost = Object.entries(names).flatMap(([part, states]) => states.filter((state) => !mine[part]?.includes(state)).map((state) => `${part}: ${state}`));
       const isEmpty = got.get(one.id)!.maps.some(({ map }) => map.recs.length < 3);
       const worse = Object.entries(shown.numbers).filter(([check, count]) => MUST.includes(check as CheckName) ? count > 0 : !SOFT.has(check as CheckName) && count > (round.now!.numbers[check] ?? 0));
-      const why = [...(lost.length ? [`states are gone: ${lost.join(", ")}`] : []), ...(isEmpty ? ["it draws nothing"] : []), ...worse.map(([check, count]) => `${count} ${PLAIN[check] ?? check}${MUST.includes(check as CheckName) ? "" : `, today ${round.now!.numbers[check] ?? 0}`}`)];
+      const why = [...(lost.length ? [`states are gone: ${lost.join(", ")}`] : []), ...(isEmpty ? ["it draws nothing"] : []), ...(undrawn.get(one.id) ?? []), ...worse.map(([check, count]) => `${count} ${PLAIN[check] ?? check}${MUST.includes(check as CheckName) ? "" : `, today ${round.now!.numbers[check] ?? 0}`}`)];
       return { ...one, shown: { ...shown, ok: why.length === 0, why } };
     });
     round.checked = now();
@@ -288,7 +296,7 @@ export async function samePictures(root: string, placed: Placed, id: string): Pr
     const dir = join(bench, name, "work");
     try {
       copyOf(placed, dir, piece.id.startsWith("style-") || piece.files.length < 2 ? "" : piece.folder, swap);
-      await buildApart(placed, dir, parts, join(bench, name), false);
+      mustDraw(placed, await buildApart(placed, dir, parts, join(bench, name), false));
       faces.push({ id: name, dir, out: join(bench, name), parts });
     } finally { if (existsSync(dir)) clear(dir); }
   }

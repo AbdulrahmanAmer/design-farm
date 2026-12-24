@@ -101,7 +101,7 @@ export function dressOf(placings: readonly Placing[], book: Book, themes: Readon
   const [usual = ""] = Object.keys(themes);
   const has = new Set(placings.map(({ name }) => name));
   const worn = placings.map(({ name, index }) => ({ index, rules: (book.rules.get(name) ?? []).filter(({ isOwn, classes }) => isOwn && classes.every((one) => has.has(one))) }));
-  const isDropped = (rule: Rule, index: number): boolean => index > 0 && setsOnly(rule, "line-height") && worn.some((later) => later.index > index && later.rules.some((one) => sameStates(one, rule) && one.lines.some(({ prop }) => prop === "font-size")));
+  const isDropped = (rule: Rule, index: number): boolean => index > 0 && (setsOnly(rule, "line-height") || rule.lines.some(({ prop }) => prop === "font-size")) && worn.some((later) => later.index > index && later.rules.some((one) => sameStates(one, rule) && one.lines.some(({ prop }) => prop === "font-size")));
   const entries = worn.flatMap(({ index, rules }) => rules.filter((rule) => !isDropped(rule, index)).flatMap((rule): Entry[] => {
     const states = rule.states.filter((state) => state !== usual);
     return rule.lines.flatMap((line) => expanded(line).map(([prop, value]) => ({ states, prop, value, order: [line.isMust ? 1 : 0, book.rankOf(rule.layer), states.length, index, rule.at] })));

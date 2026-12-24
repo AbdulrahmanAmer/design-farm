@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { FarmError } from "../ops.ts";
-import { buildApart, clear, copyOf, serveFolder } from "./bench.ts";
+import { buildApart, clear, copyOf, mustDraw, serveFolder } from "./bench.ts";
 import { lookText, slugOf } from "./house.ts";
 import type { Placed } from "../../houses/react-vite/house/maker/config.ts";
 import { treeOf } from "../../houses/react-vite/house/maker/tree.ts";
@@ -23,7 +23,7 @@ export async function onStage<T>(root: string, placed: Placed, wear: { recipe?: 
   if (wear.recipe && !look) throw new FarmError(`${placed.house.name} has its own look, so it cannot put on a recipe of the farm.`, "Leave recipe out: its own themes are shown.");
   try {
     copyOf(placed, dir, "", wear.recipe && look ? new Map([[look.file, Buffer.from(lookText(root, { recipe: wear.recipe, dark: wear.dark }))]]) : null);
-    await buildApart(placed, dir, [], bench, false);
+    mustDraw(placed, await buildApart(placed, dir, [], bench, false));
   } finally { if (existsSync(dir)) clear(dir); }
   const { origin, close } = await serveFolder(join(bench, "stage"));
   try {

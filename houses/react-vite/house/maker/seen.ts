@@ -10,6 +10,7 @@ export interface Seen { book: Book; wearers: Wearer[]; blind: Blind; isStrange: 
 
 export const themesOf = (tree: Tree, names: readonly string[]): Themes => themesIn([...tree.tokens, ...tree.loose].map(({ text }) => text), names, tree.finished.map(({ text }) => text));
 
+const MARK = /^(?:[\w-]+:)?(?:group|peer)(?:\/\S+)?$/;
 const REMEMBERED = new WeakMap<Tree, Seen>();
 export function seenIn(tree: Tree): Seen {
   const known = REMEMBERED.get(tree);
@@ -20,7 +21,7 @@ export function seenIn(tree: Tree): Seen {
   const wearers = tree.parts.flatMap((part) => part.codes.flatMap(({ file }) => reader.wearersIn(part.name, file)));
   const plain = [...book.named].filter((name) => book.own.has(name) || !book.rules.has(name));
   const blocks = new Set([...book.own].filter((name) => /__|--/.test(name)).map(blockOf));
-  const isStrange = (name: string): boolean => !book.named.has(name) && !blocks.has(name);
+  const isStrange = (name: string): boolean => !book.named.has(name) && !blocks.has(name) && !MARK.test(name);
   const isKind = ({ start }: Unread): boolean => start !== undefined && start.length > 1 && plain.some((name) => name.startsWith(start));
   const times = new Map<string, number>();
   const lost = wearers.filter(({ names }) => {
@@ -53,6 +54,18 @@ export function blindTexts({ unexplained, parts, names, unread, missing }: Blind
 
 const isFromFinished = ({ rules, own }: Book, name: string): boolean => rules.has(name) && !own.has(name);
 export const isDressed = (tree: Tree, { name }: Part): boolean => tree.finished.length > 0 && seenIn(tree).wearers.some((wearer) => wearer.part === name && [...wearer.names].some((one) => isFromFinished(seenIn(tree).book, one)));
+
+const LEAST = 4;
+export interface Undrawn { lost: string[]; strange: string[] }
+export function undrawnIn(tree: Tree, names: readonly string[], drawn: readonly string[]): Undrawn {
+  const { book, wearers, isStrange } = seenIn(tree);
+  const { named } = bookOf(drawn, []);
+  const worn = new Set(wearers.filter(({ part }) => names.includes(part)).flatMap((wearer) => [...wearer.names]));
+  const bare = [...worn].filter((name) => !named.has(name));
+  const strange = bare.filter(isStrange);
+  if (tree.finished.length) return { lost: bare.filter((name) => isFromFinished(book, name)), strange };
+  return { lost: strange.length >= LEAST && strange.length * 2 > worn.size ? strange : [], strange: [] };
+}
 
 export interface Listed { wearer: Wearer; label: string; key: string; dressed: Dressed; beside: string[]; unsure: string[] }
 export function listedIn(tree: Tree, themes: Themes, isOnlyFinished = false): Listed[] {

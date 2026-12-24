@@ -19,6 +19,7 @@ const JOINS = new Set(["clsx", "cx", "classNames", "classnames", "twJoin"]);
 const DEEP = 24;
 const HANDED = /^(?:class|\w*className)$/i;
 const ENDS = ["", ".tsx", ".ts", ".jsx", ".js", ".mts", ".mjs", "/index.tsx", "/index.ts", "/index.jsx", "/index.js"];
+const MADE_OF: Readonly<Record<string, string>> = { Button: "button", Toggle: "button", Tab: "button", Trigger: "button", Close: "button", Input: "input", Textarea: "textarea", TextArea: "textarea", Title: "h2" };
 const isClassed = (name: string): boolean => name === "class" || name === "className";
 
 function bare(node: ts.Node): ts.Node {
@@ -42,7 +43,7 @@ function returnsOf(node: ts.ArrowFunction | ts.FunctionExpression | ts.FunctionD
   return out;
 }
 
-function aliasesOf(placed: Placed): [string, string][] {
+export function aliasesOf(placed: Placed): [string, string][] {
   const found = Object.entries(placed.house.take);
   for (const file of ["tsconfig.json", "tsconfig.app.json", "jsconfig.json"]) {
     const at = path.join(placed.root, file);
@@ -367,6 +368,9 @@ export function readerOf(placed: Placed, partNames: ReadonlySet<string>): Reader
   function tagsOf(tag: ts.JsxTagNameExpression, opened: Opened): { tags: Set<string>; isAddition: boolean } {
     const text = tag.getText();
     const tags = new Set([text, ...(/\.[a-z]\w*$/.test(text) ? [text.replace(/^.*\./, "")] : [])]);
+    const [holder, ...inner] = text.split(".");
+    const taken = opened.imports.get(holder);
+    if (taken && moduleAt(taken.from, opened.file) === null) { const made = /^(?:Select|Combobox)\w*\.Trigger$/.test(text) ? "select" : MADE_OF[inner.at(-1) ?? taken.name]; if (made) tags.add(made); }
     if (!ts.isIdentifier(tag) || /^[a-z]/.test(text)) return { tags, isAddition: false };
     if (partNames.has(text)) return { tags, isAddition: true };
     const what = meaning(text, tag.parent, opened);
@@ -417,6 +421,12 @@ export function readerOf(placed: Placed, partNames: ReadonlySet<string>): Reader
         const way = find({ node: node.arguments[1], opened });
         const worn0 = "one" in way && ts.isObjectLiteralExpression(way.one.node) ? properties(way.one.node, way.one.opened, 0).get("className") : undefined;
         if (worn0) put(worn0, node, null, { tags: new Set([literal(node.arguments[0]) ?? short(node.arguments[0])]), isAddition: false });
+      }
+      if (ts.isCallExpression(node) && lastName(node.expression) === "mergeProps") for (const one of node.arguments) {
+        const given0 = bare(one);
+        const worn0 = ts.isObjectLiteralExpression(given0) ? properties(given0, opened, 0).get("className") : undefined;
+        const [kind] = node.typeArguments ?? [];
+        if (worn0) put(worn0, one, null, { tags: new Set([kind && ts.isLiteralTypeNode(kind) && ts.isStringLiteral(kind.literal) ? kind.literal.text : "mergeProps"]), isAddition: false });
       }
       ts.forEachChild(node, look);
     };
