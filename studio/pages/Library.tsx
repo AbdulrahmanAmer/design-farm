@@ -107,7 +107,7 @@ export function Components({ name }: { name?: string }) {
   );
 }
 
-const JOBS = [["unslop", "Fix AI slop in a screen"], ["component", "Make a new component"], ["harvest", "Reference to design language"], ["remix", "A new language from farmed designs"], ["knowledge", "A component from what the farm knows"]];
+const JOBS = [["unslop", "Fix AI slop in a screen"], ["component", "Make a new component"], ["harvest", "Reference to design language"], ["remix", "A new language from farmed designs"], ["knowledge", "A component from what the farm knows"], ["style-sheet", "References to the look of an app's house"], ["details", "A screen checked to the pixel"], ["house", "One house per project, better in rounds"]];
 
 export function Tools({ job }: { job?: string }) {
   const [tools, setTools] = useState<Tool[]>([]);
@@ -122,7 +122,7 @@ export function Tools({ job }: { job?: string }) {
         <p className="ds-lede">Everything an agent can do with the farm. The same table is the MCP server, the command line and this Studio; each tool has one purpose and says what it changed.</p>
         <Problem text={problem} />
       </Section>
-      <Section label="Five jobs" note="A job is a path through the tools; the agent's model makes the design decisions between them.">
+      <Section label="The jobs" note="A job is a path through the tools; the agent's model makes the design decisions between them.">
         <div className="ds-rows" style={{ ["--cols" as string]: "2rem minmax(0, 1fr)" }}>
           {JOBS.map(([id, title], i) => (
             <a key={id} className={"ds-row" + (job === id ? " is-current" : "")} href={"#/tools/" + id}>
@@ -138,7 +138,7 @@ export function Tools({ job }: { job?: string }) {
             {tools.filter((t) => t.kind === kind).map((t) => (
               <div key={t.name} className={"ds-row" + (used.has("farm_" + t.name) ? " is-current" : "")}>
                 <span className="ds-row__title ds-mono">{t.faces.includes("mcp") ? "farm_" + t.name : "farm " + t.name}</span>
-                <span className="ds-row__key ds-dots" aria-label={"Jobs " + t.jobs.join(", ")}>{[1, 2, 3, 4, 5].map((j) => (t.jobs.includes(j) ? j : "·")).join("")}</span>
+                <span className="ds-row__key ds-dots" aria-label={"Jobs " + t.jobs.join(", ")}>{[1, 2, 3, 4, 5, 6, 7, 8].map((j) => (t.jobs.includes(j) ? j : "·")).join("")}</span>
                 <span className="ds-row__rest">{t.description}</span>
               </div>
             ))}

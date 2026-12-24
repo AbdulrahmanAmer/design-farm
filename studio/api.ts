@@ -52,9 +52,9 @@ export function useFarmVersion(): number {
 }
 
 /** The answer of an operation, asked again when its input or the farm changes. */
-export function useOp<T>(name: string | null, input: object = {}): { data?: T; error?: string } {
+export function useOp<T>(name: string | null, input: object = {}, turn = 0): { data?: T; error?: string } {
   const v = useFarmVersion();
-  const key = name + JSON.stringify(input);
+  const key = name + JSON.stringify(input) + turn;
   const [state, set] = useState<{ key: string; data?: T; error?: string }>({ key });
   useEffect(() => {
     if (!name) return;

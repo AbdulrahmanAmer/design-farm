@@ -8,8 +8,9 @@ import { MixContext } from "./parts";
 import { Home } from "./pages/Home";
 import { Components, Styles, Tools } from "./pages/Library";
 import { Languages, Recipes, References, Remix } from "./pages/Lists";
+import { Rounds } from "./pages/Rounds";
 
-const PAGES: [string, string][] = [["", "Home"], ["references", "References"], ["styles", "Styles"], ["components", "Components"], ["recipes", "Recipes"], ["languages", "Languages"], ["remix", "Remix runs"], ["tools", "Tools"]];
+const PAGES: [string, string][] = [["", "Home"], ["rounds", "Rounds"], ["references", "References"], ["styles", "Styles"], ["components", "Components"], ["recipes", "Recipes"], ["languages", "Languages"], ["remix", "Remix runs"], ["tools", "Tools"]];
 
 /** "#/references/004-quiet-glass" -> ["references", "004-quiet-glass"] */
 function useRoute(): [string, string | undefined, string | undefined] {
@@ -66,6 +67,7 @@ function App() {
         </header>
         <main className="ds-ledger__page">
           {page === "" && <Home />}
+          {page === "rounds" && <Rounds house={id} piece={view} />}
           {page === "references" && <References id={id} />}
           {page === "styles" && <Styles />}
           {page === "components" && <Components name={id} />}

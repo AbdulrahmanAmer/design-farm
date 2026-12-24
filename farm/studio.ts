@@ -16,8 +16,9 @@ import { dirname, extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as z from "./lib/schema.ts";
 import { createServer, type Plugin } from "vite";
-import { call, type Op } from "./ops.ts";
+import { call, FarmError, type Op } from "./ops.ts";
 import { findOp, ops } from "./ops/index.ts";
+import { DESK, pictureAt } from "./lib/desk.ts";
 import { loadRegistry } from "./lib/registry.ts";
 
 const CODE = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -143,10 +144,11 @@ function farmPlugin(root: string, getPort: () => number, flagLook: string | unde
         const site = req.headers["sec-fetch-site"];
         if ((origin !== undefined && origin !== `http://127.0.0.1:${port}` && origin !== `http://localhost:${port}`) || (site !== undefined && site !== "same-origin" && site !== "none"))
           return refuse(res, 403, `A request from ${origin ?? "another site"} is not allowed.`, "The Studio answers only to its own pages and to local tools.");
-        if (!path.startsWith("/api/") && !path.startsWith("/farm/")) return next();
+        if (!["/api/", "/farm/", "/house/"].some((start) => path.startsWith(start))) return next();
         try {
-          if (path.startsWith("/farm/")) {
-            const file = req.method === "GET" || req.method === "HEAD" ? farmFile(root, path) : null;
+          if (path.startsWith("/farm/") || path.startsWith("/house/")) {
+            const isRead = req.method === "GET" || req.method === "HEAD";
+            const file = !isRead ? null : path.startsWith("/house/") ? pictureAt(path) : farmFile(root, path);
             if (!file) return refuse(res, 404, "No such file.", `Only files under ${SERVED.join("/ ")}/ of the farm are served, read-only.`);
             res.writeHead(200, { "content-type": TYPES[extname(file).toLowerCase()] ?? "application/octet-stream", "content-length": statSync(file).size, "cache-control": "no-store", "x-content-type-options": "nosniff" });
             return req.method === "HEAD" ? void res.end() : void createReadStream(file).pipe(res);
@@ -163,6 +165,14 @@ function farmPlugin(root: string, getPort: () => number, flagLook: string | unde
             clients.add(res);
             req.on("close", () => clients.delete(res));
             return;
+          }
+          const desk = DESK[path.slice("/api/".length)];
+          if (desk) {
+            if (req.method !== "POST" || !String(req.headers["content-type"] ?? "").toLowerCase().startsWith("application/json")) return refuse(res, 405, "A decision is a POST with a JSON body.", "The Studio's own page sends it.");
+            try { return send(res, 200, { ok: true, data: desk(JSON.parse((await readBody(req)) || "{}") as Record<string, unknown>, root) }); } catch (e) {
+              if (!(e instanceof FarmError)) throw e;
+              return send(res, 200, { ok: false, error: e.message, hint: e.hint });
+            }
           }
           const op = findOp(path.slice("/api/".length));
           if (!op || !apiOffered(op)) return refuse(res, 404, `No operation "${path.slice(5)}".`, "GET /api/tools lists the operations.");
