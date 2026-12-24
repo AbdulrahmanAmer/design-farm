@@ -1,0 +1,6 @@
+/* Type · exo: a squared, technical sans with soft corners, from reference 019: headings in semibold, labels in medium,
+   an l with a foot. One family for display and text. Google Fonts: Exo 2 400/500/600/700. */
+[data-type="exo"] {
+  --ds-font-sans: "Exo 2", "Bahnschrift", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ds-font-display: var(--ds-font-sans);
+}

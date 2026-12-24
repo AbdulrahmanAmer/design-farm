@@ -74,4 +74,13 @@
   --ds-text-hero: var(--ds-text-display);
   --ds-leading-hero: var(--ds-leading-tight);
   --ds-tracking-hero: normal;
+
+  /* the painted card (a hero that is a lit object). Default: flat accent, no light, no mark. depth/sheen (022) paints it. */
+  --ds-paint-from: var(--ds-bg-accent);
+  --ds-paint-to: var(--ds-bg-accent);
+  --ds-paint-hero: var(--ds-bg-accent);
+  --ds-paint-mark: transparent;
+  --ds-paint-glass: color-mix(in srgb, var(--ds-light) 14%, transparent);
+  --ds-paint-glass-line: inset 0 0 0 1px color-mix(in srgb, var(--ds-light) 22%, transparent);
+  --ds-paint-track: color-mix(in srgb, var(--ds-light) 18%, transparent);
 }

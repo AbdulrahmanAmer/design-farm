@@ -1,0 +1,57 @@
+/* Palette · cream-caramel: warm cream ground, cards one step lighter, soft black ink and a single caramel accent, from
+   reference 020 (a pet care app; the calmest of 018 to 020). The reference's caramel is #ae7e56 with white text on it
+   (3.5 to 1); the accent here is the same hue taken darker until white holds 4.5 to 1, and the measured caramel stays
+   as the focus edge and the highlight. Its pastel icon tiles (green, orange, blue, violet) ride on the success, warn
+   and accent soft grounds. Measured values are marked in refs/020-pet-care-warm-cream/notes.md. */
+[data-palette="cream-caramel"] {
+  color-scheme: light;
+
+  --ds-bg-canvas: #efe8e1;
+  --ds-bg-app: #f8f4f1;
+  --ds-bg-surface: #faf9f7;
+  --ds-bg-sunken: #f3f2f0;
+  --ds-bg-hover: #f1ece7;
+  --ds-bg-inverse: #1c1b1a;
+  --ds-bg-accent: #9a6b45;
+  --ds-bg-accent-hover: #875c3a;
+  --ds-bg-accent-soft: #f3e6d9;
+  --ds-bg-accent-subtle: #f9efe5;
+  --ds-bg-success: #4f7a66;
+  --ds-bg-success-soft: #ebf5ed;
+  --ds-bg-danger: #c43c4e;
+  --ds-bg-danger-soft: #fbe6e8;
+  --ds-bg-warn-soft: #faecd6;
+
+  --ds-text-primary: #1c1b1a;
+  --ds-text-secondary: #6b6763;
+  --ds-text-muted: #726d68;
+  --ds-text-inverse: #ffffff;
+  --ds-text-on-accent: #ffffff;
+  --ds-text-accent: #8a5c36;
+  --ds-text-success: #3f6b57;
+  --ds-text-danger: #b3303f;
+  --ds-text-on-danger: #ffffff;
+  --ds-text-warn: #8a5a1c;
+
+  --ds-border-subtle: #efeae5;
+  --ds-border-default: #e3dbd3;
+  --ds-border-dashed: #cfae90;
+  --ds-border-focus: #ae7e56;
+
+  --ds-status-online: #5f8a77;
+  --ds-status-new: #6b7db7;
+  --ds-status-attention: #d3975f;
+  --ds-chart-track: #efeae5;
+
+  --ds-bg-selected: var(--ds-bg-accent);
+  --ds-text-on-selected: var(--ds-text-on-accent);
+  --ds-bg-highlight: #ae7e56;
+  --ds-text-on-highlight: #1c1b1a;
+  --ds-ink: #1c1b1a;
+  --ds-promo-cta-bg: #9a6b45;
+  --ds-promo-cta-fg: #ffffff;
+
+  --ds-light: rgba(255, 255, 255, 0.95);
+  --ds-shade: rgba(90, 60, 30, 0.38);
+  --ds-glass: #ffffff;
+}

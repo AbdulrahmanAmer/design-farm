@@ -1,0 +1,7 @@
+/* Type · outfit: a wide geometric sans with a one-storey a, from reference 018. Titles are set in medium, not bold;
+   figures are large with a small unit beside them. The reference's own face is probably a commercial one (Lufga-like);
+   Outfit is the nearest free face by letter structure and width. Google Fonts: Outfit 400/500/600/700. */
+[data-type="outfit"] {
+  --ds-font-sans: "Outfit", "Century Gothic", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ds-font-display: var(--ds-font-sans);
+}

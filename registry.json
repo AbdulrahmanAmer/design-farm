@@ -115,6 +115,34 @@
       "file": "refs/017-flowly-dispatch/reference.png",
       "origin": "Own work: docs/proof/e2e/job1/after.html, rendered by farm_render at 1280 px",
       "harvested": "2026-11-20"
+    },
+    {
+      "id": "018-pet-tracker-sky",
+      "title": "Pet tracker: grey canvas, sky-blue hero, map and lost mode",
+      "file": "refs/018-pet-tracker-sky/reference.jpg",
+      "origin": "Shot supplied by the owner; author unknown. Image kept locally (gitignored), not redistributed.",
+      "harvested": "2026-12-14"
+    },
+    {
+      "id": "019-pet-care-teal-orange",
+      "title": "Pet care: deep teal and orange on cream, blob hero",
+      "file": "refs/019-pet-care-teal-orange/reference.jpg",
+      "origin": "Shot supplied by the owner; author unknown. Image kept locally (gitignored), not redistributed.",
+      "harvested": "2026-12-14"
+    },
+    {
+      "id": "020-pet-care-warm-cream",
+      "title": "Pet care: warm cream, caramel actions, pastel icon tiles",
+      "file": "refs/020-pet-care-warm-cream/reference.jpg",
+      "origin": "Shot supplied by the owner; author unknown. Image kept locally (gitignored), not redistributed.",
+      "harvested": "2026-12-14"
+    },
+    {
+      "id": "022-pet-wellness-teal",
+      "title": "Pet wellness: textured teal score card, glass stat tiles, needs-attention cards",
+      "file": "refs/022-pet-wellness-teal/reference.jpg",
+      "origin": "Shot supplied by the owner; author unknown. Image kept locally (gitignored), not redistributed.",
+      "harvested": "2026-12-14"
     }
   ],
   "facets": {
@@ -235,6 +263,27 @@
         "id": "slate-indigo",
         "ref": "012-stripe-api-reference",
         "note": "White paper, slate ink, one indigo for links and the current page; code tints on the success, warn and accent text roles."
+      },
+      {
+        "id": "tracker-sky",
+        "ref": "018-pet-tracker-sky",
+        "status": "picked"
+      },
+      {
+        "id": "pawcare-teal",
+        "ref": "019-pet-care-teal-orange",
+        "status": "picked"
+      },
+      {
+        "id": "cream-caramel",
+        "ref": "020-pet-care-warm-cream",
+        "status": "picked"
+      },
+      {
+        "id": "wellness-teal",
+        "ref": "022-pet-wellness-teal",
+        "status": "picked",
+        "note": "Harvested from 022 (measured; notes.md)."
       }
     ],
     "depth": [
@@ -257,6 +306,22 @@
       {
         "id": "glass-still",
         "ref": "004-quiet-glass"
+      },
+      {
+        "id": "tonal",
+        "ref": "018-pet-tracker-sky",
+        "status": "picked"
+      },
+      {
+        "id": "whisper",
+        "ref": "020-pet-care-warm-cream",
+        "status": "picked"
+      },
+      {
+        "id": "sheen",
+        "ref": "022-pet-wellness-teal",
+        "status": "picked",
+        "note": "Harvested from 022 (measured; notes.md)."
       }
     ],
     "shape": [
@@ -280,6 +345,17 @@
         "id": "steady",
         "ref": "012-stripe-api-reference",
         "note": "One 8 px corner for controls and panes, 4 px for small marks."
+      },
+      {
+        "id": "cushion",
+        "ref": "018-pet-tracker-sky",
+        "status": "picked"
+      },
+      {
+        "id": "trim",
+        "ref": "022-pet-wellness-teal",
+        "status": "picked",
+        "note": "Harvested from 022 (measured; notes.md)."
       }
     ],
     "type": [
@@ -321,6 +397,25 @@
         "remix": "001-farm-home",
         "status": "candidate",
         "ref": "001-planify-dashboard"
+      },
+      {
+        "id": "outfit",
+        "ref": "018-pet-tracker-sky",
+        "status": "picked",
+        "fonts": "family=Outfit:wght@400;500;600;700"
+      },
+      {
+        "id": "exo",
+        "ref": "019-pet-care-teal-orange",
+        "status": "picked",
+        "fonts": "family=Exo+2:wght@400;500;600;700"
+      },
+      {
+        "id": "figtree",
+        "ref": "022-pet-wellness-teal",
+        "status": "picked",
+        "fonts": "family=Figtree:wght@400;500;600;700",
+        "note": "Harvested from 022 (measured; notes.md)."
       }
     ],
     "density": [
@@ -486,6 +581,27 @@
       "shape": "steady",
       "type": "system",
       "density": "comfortable"
+    },
+    "tracker-sky": {
+      "palette": "tracker-sky",
+      "depth": "tonal",
+      "shape": "cushion",
+      "type": "outfit",
+      "density": "comfortable"
+    },
+    "pawcare-teal": {
+      "palette": "pawcare-teal",
+      "depth": "lifted",
+      "shape": "capsule",
+      "type": "exo",
+      "density": "comfortable"
+    },
+    "cream-caramel": {
+      "palette": "cream-caramel",
+      "depth": "whisper",
+      "shape": "capsule",
+      "type": "urbanist",
+      "density": "roomy"
     }
   },
   "recipeRefs": {
@@ -508,7 +624,10 @@
     "map-still-night": "014-isometric-workflow",
     "ledger": "001-planify-dashboard",
     "dispatch": "017-flowly-dispatch",
-    "manual": "012-stripe-api-reference"
+    "manual": "012-stripe-api-reference",
+    "tracker-sky": "018-pet-tracker-sky",
+    "pawcare-teal": "019-pet-care-teal-orange",
+    "cream-caramel": "020-pet-care-warm-cream"
   },
   "recipeNotes": {
     "ledger": {
@@ -521,6 +640,15 @@
     },
     "manual": {
       "note": "The look of a reference manual: white paper, one rule colour, indigo links."
+    },
+    "tracker-sky": {
+      "status": "picked"
+    },
+    "pawcare-teal": {
+      "status": "picked"
+    },
+    "cream-caramel": {
+      "status": "picked"
     }
   },
   "roles": [
@@ -1104,6 +1232,12 @@
       "from": [
         "012-stripe-api-reference"
       ]
+    },
+    {
+      "name": "Page",
+      "file": "ui/components/navigation/Page.tsx",
+      "layer": "layout",
+      "note": "The frame of one page: its title, one line under it, the work, and a side when there is one."
     }
   ],
   "kits": [

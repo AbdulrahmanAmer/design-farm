@@ -1,0 +1,56 @@
+/* Palette · tracker-sky: a cool grey ground (#e3e3e5) under pure white cards, near-black ink and one saturated action
+   blue, from reference 018 (a pet tracker). Red exists only as the alarm, so it sits in the danger roles. The highlight
+   is the sky of the hero picture. Measured values are marked in refs/018-pet-tracker-sky/notes.md; the two greys for
+   secondary and muted text are darker than the reference's (#a2a2a2, #969698) so that they can be read. */
+[data-palette="tracker-sky"] {
+  color-scheme: light;
+
+  --ds-bg-canvas: #d5d5d9;
+  --ds-bg-app: #e3e3e5;
+  --ds-bg-surface: #ffffff;
+  --ds-bg-sunken: #f3f3f3;
+  --ds-bg-hover: #ececee;
+  --ds-bg-inverse: #0b0b0c;
+  --ds-bg-accent: #0761e4;
+  --ds-bg-accent-hover: #0553c6;
+  --ds-bg-accent-soft: #dbe8fd;
+  --ds-bg-accent-subtle: #edf4fe;
+  --ds-bg-success: #1b7a45;
+  --ds-bg-success-soft: #dff2e5;
+  --ds-bg-danger: #e3173f;
+  --ds-bg-danger-soft: #fde4e9;
+  --ds-bg-warn-soft: #fdf0d5;
+
+  --ds-text-primary: #0b0b0c;
+  --ds-text-secondary: #56565b;
+  --ds-text-muted: #6a6a70;
+  --ds-text-inverse: #ffffff;
+  --ds-text-on-accent: #ffffff;
+  --ds-text-accent: #0553c6;
+  --ds-text-success: #17693b;
+  --ds-text-danger: #c20f2f;
+  --ds-text-on-danger: #ffffff;
+  --ds-text-warn: #8a5300;
+
+  --ds-border-subtle: #ececee;
+  --ds-border-default: #d3d3d8;
+  --ds-border-dashed: #9dbcf3;
+  --ds-border-focus: #0761e4;
+
+  --ds-status-online: #3169b0;
+  --ds-status-new: #0466f9;
+  --ds-status-attention: #e8a13a;
+  --ds-chart-track: #ececee;
+
+  --ds-bg-selected: var(--ds-bg-accent);
+  --ds-text-on-selected: var(--ds-text-on-accent);
+  --ds-bg-highlight: #a2d6ed;
+  --ds-text-on-highlight: #0b0b0c;
+  --ds-ink: #0b0b0c;
+  --ds-promo-cta-bg: #0b0b0c;
+  --ds-promo-cta-fg: #ffffff;
+
+  --ds-light: rgba(255, 255, 255, 0.95);
+  --ds-shade: rgba(20, 20, 28, 0.4);
+  --ds-glass: #ffffff;
+}

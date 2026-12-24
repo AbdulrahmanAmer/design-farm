@@ -1,0 +1,58 @@
+/* Palette · pawcare-teal: a two-tone brand on cream, from reference 019 (a pet care app). The deep teal is the accent:
+   it carries the bar, the banner and white text. The orange is the highlight and the call to action; white text on it
+   has a contrast of 2.2, so here it takes the ink instead (the reference sets it white). The ground is a cream that
+   lightens downward (--ds-wall). Measured values are marked in refs/019-pet-care-teal-orange/notes.md. */
+[data-palette="pawcare-teal"] {
+  color-scheme: light;
+
+  --ds-bg-canvas: #efe3cc;
+  --ds-bg-app: #f7efe0;
+  --ds-bg-surface: #ffffff;
+  --ds-bg-sunken: #f3ead8;
+  --ds-bg-hover: #f1e7d3;
+  --ds-bg-inverse: #14120c;
+  --ds-bg-accent: #1b7f71;
+  --ds-bg-accent-hover: #166a5e;
+  --ds-bg-accent-soft: #d5ebe6;
+  --ds-bg-accent-subtle: #eaf5f2;
+  --ds-bg-success: #2a7d4f;
+  --ds-bg-success-soft: #dcefe2;
+  --ds-bg-danger: #c8321f;
+  --ds-bg-danger-soft: #fbe4dc;
+  --ds-bg-warn-soft: #fde9c4;
+
+  --ds-text-primary: #14120c;
+  --ds-text-secondary: #5a554a;
+  --ds-text-muted: #6f695d;
+  --ds-text-inverse: #ffffff;
+  --ds-text-on-accent: #ffffff;
+  --ds-text-accent: #17705f;
+  --ds-text-success: #1f6b42;
+  --ds-text-danger: #b52c1b;
+  --ds-text-on-danger: #ffffff;
+  --ds-text-warn: #8a5300;
+
+  --ds-border-subtle: #efe5d2;
+  --ds-border-default: #e2d6bf;
+  --ds-border-dashed: #8fc4ba;
+  --ds-border-focus: #1b7f71;
+
+  --ds-status-online: #2a7d4f;
+  --ds-status-new: #1b7f71;
+  --ds-status-attention: #fa9006;
+  --ds-chart-track: #efe5d2;
+
+  --ds-bg-selected: var(--ds-bg-accent);
+  --ds-text-on-selected: var(--ds-text-on-accent);
+  --ds-bg-highlight: #fa9006;
+  --ds-text-on-highlight: #14120c;
+  --ds-ink: #14120c;
+  --ds-promo-cta-bg: #fa9006;
+  --ds-promo-cta-fg: #14120c;
+
+  --ds-light: rgba(255, 255, 255, 0.95);
+  --ds-shade: rgba(70, 50, 15, 0.45);
+  --ds-glass: #ffffff;
+
+  --ds-wall: linear-gradient(180deg, #f7eddb 0%, #f7f1e4 48%, #f7f3e9 86%);
+}

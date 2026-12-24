@@ -1,0 +1,13 @@
+/* Shape · trim: medium corners that step with the size of the piece, from reference 022. Measured at 390 pt (bench
+   trace / 0.74, checked by the diagonal read): badges 2 to 4, 33 pt icon tiles about 10, the 38 pt button and the
+   white cards on the tray 13, the 61 pt glass tiles 14, the score card and the tray 22. The button is NOT a capsule
+   (13 on 38 pt); only chips and round buttons are. 2xl (28) is designed. Between rounded (10 / 16 / 24) and soft
+   (14 / 22 / 32): inner pieces are a little rounder than rounded's, cards a little tighter. */
+[data-shape="trim"] {
+  --ds-radius-xs: 4px;
+  --ds-radius-sm: 10px;
+  --ds-radius-md: 13px;
+  --ds-radius-lg: 14px;
+  --ds-radius-xl: 22px;
+  --ds-radius-2xl: 28px;
+}

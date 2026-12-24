@@ -1,0 +1,28 @@
+/* Depth · tonal: surfaces part by tone alone, from reference 018. No shadow under a card and no hairline round it
+   (measured: white, then the ground at once); the one floating bar has a shade that can barely be seen, and the main
+   action wears a 3 px ring of light instead of a shadow. Level 1 keeps a hairline one could not find on the
+   reference, so that a card is still there on a palette whose surface equals its ground. */
+[data-depth="tonal"] {
+  --ds-shadow-0: none;
+  --ds-shadow-1: 0 0 0 1px color-mix(in srgb, var(--ds-shade) 4%, transparent);
+  --ds-shadow-2: 0 3px 6px color-mix(in srgb, var(--ds-shade) 8%, transparent);
+  --ds-shadow-3: 0 6px 16px -4px color-mix(in srgb, var(--ds-shade) 16%, transparent);
+  --ds-shadow-frame: 0 30px 60px -30px color-mix(in srgb, var(--ds-shade) 30%, transparent);
+  --ds-shadow-accent: 0 0 0 3px color-mix(in srgb, var(--ds-light) 80%, transparent);
+  --ds-filter-1: none;
+  --ds-filter-2: drop-shadow(0 3px 6px color-mix(in srgb, var(--ds-shade) 8%, transparent));
+
+  --ds-shadow-inset: none;
+  --ds-shadow-inset-sm: none;
+  --ds-shadow-control: none;
+  --ds-shadow-tile: none;
+  --ds-shadow-selected: 0 0 0 3px var(--ds-bg-accent-soft);
+  --ds-track-size: 10px;
+
+  --ds-rail-fill: var(--ds-bg-surface);
+  --ds-rail-fg: var(--ds-text-primary);
+  --ds-rail-active-bg: var(--ds-bg-accent);
+  --ds-rail-active-fg: var(--ds-text-on-accent);
+  --ds-rail-active-shadow: none;
+  --ds-rail-filter: drop-shadow(0 3px 6px color-mix(in srgb, var(--ds-shade) 8%, transparent));
+}

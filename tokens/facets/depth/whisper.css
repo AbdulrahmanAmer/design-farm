@@ -1,0 +1,31 @@
+/* Depth · whisper: shadows at the edge of sight, from reference 020. Under a card the ground is 2 to 3 levels darker
+   for about 6 px and that is all; buttons carry no shadow, only a 1 px line of light below; the chosen item is marked
+   by a ring that stands off it, not by a lift. Weaker than lifted at every level, and not flat: no hairline draws
+   an edge. */
+[data-depth="whisper"] {
+  --ds-shadow-0: 0 0 0 1px color-mix(in srgb, var(--ds-shade) 3%, transparent);
+  --ds-shadow-1: 0 0 0 1px color-mix(in srgb, var(--ds-shade) 3%, transparent),
+    0 2px 6px color-mix(in srgb, var(--ds-shade) 6%, transparent);
+  --ds-shadow-2: 0 1px 2px color-mix(in srgb, var(--ds-shade) 6%, transparent),
+    0 4px 12px -2px color-mix(in srgb, var(--ds-shade) 12%, transparent);
+  --ds-shadow-3: 0 2px 4px color-mix(in srgb, var(--ds-shade) 6%, transparent),
+    0 12px 28px -8px color-mix(in srgb, var(--ds-shade) 22%, transparent);
+  --ds-shadow-frame: 0 30px 70px -30px color-mix(in srgb, var(--ds-shade) 35%, transparent);
+  --ds-shadow-accent: 0 1px 0 color-mix(in srgb, var(--ds-light) 70%, transparent);
+  --ds-filter-1: drop-shadow(0 2px 4px color-mix(in srgb, var(--ds-shade) 6%, transparent));
+  --ds-filter-2: drop-shadow(0 4px 10px color-mix(in srgb, var(--ds-shade) 12%, transparent));
+
+  --ds-shadow-inset: none;
+  --ds-shadow-inset-sm: none;
+  --ds-shadow-control: none;
+  --ds-shadow-tile: none;
+  --ds-shadow-selected: 0 0 0 3px var(--ds-bg-app), 0 0 0 5px var(--ds-bg-accent);
+  --ds-track-size: 4px;
+
+  --ds-rail-fill: var(--ds-bg-surface);
+  --ds-rail-fg: var(--ds-text-muted);
+  --ds-rail-active-bg: transparent;
+  --ds-rail-active-fg: var(--ds-text-accent);
+  --ds-rail-active-shadow: none;
+  --ds-rail-filter: none;
+}

@@ -1,0 +1,7 @@
+/* Type · figtree: a friendly geometric grotesk (double-storey a, single-storey g, slanted t) from reference 022.
+   Nearest Google font by a Pillow specimen against the reference's "Health", "Doing well", "Bordetella" (Figtree,
+   DM Sans, Plus Jakarta Sans, Manrope, Inter): Figtree. Sure of the class, fairly sure of the face. */
+[data-type="figtree"] {
+  --ds-font-sans: "Figtree", "Segoe UI", system-ui, sans-serif;
+  --ds-font-display: "Figtree", "Segoe UI", system-ui, sans-serif;
+}

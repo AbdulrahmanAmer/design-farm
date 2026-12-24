@@ -1,0 +1,12 @@
+/* Shape · cushion: capsule controls and very round cards, from reference 018. Measured at 390 pt (bench trace, corrected
+   by its calibration of 0.74): buttons, tabs and chips are full capsules (26 px true on 54 to 58 px), small cards 30 pt,
+   wide cards 36 pt. Rounder than soft on every container (22 / 32 / 40) and, unlike capsule (16 / 24 / 32), its cards
+   are rounder than its controls are tall. */
+[data-shape="cushion"] {
+  --ds-radius-xs: 8px;
+  --ds-radius-sm: 14px;
+  --ds-radius-md: 26px;
+  --ds-radius-lg: 30px;
+  --ds-radius-xl: 36px;
+  --ds-radius-2xl: 44px;
+}

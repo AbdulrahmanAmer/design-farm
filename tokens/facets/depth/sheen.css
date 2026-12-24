@@ -1,0 +1,45 @@
+/* Depth · sheen: flat white surfaces and a lit, coloured one, from reference 022. Cards on the tray and the tray on
+   the page carry no shadow (measured: 1 to 2 levels at most); what is raised is coloured, and its shadow is its own
+   colour, not grey: under the score card the teal at 0.23 one pixel out, gone 22 pt below and 8 pt to the side; under
+   the button the teal at 0.16, gone at 11 pt. The texture of the score card is the --sheen-* recipe below, built only
+   from --ds-bg-accent and --ds-light so it works on any palette: a diagonal ramp of the accent (lighter top left,
+   146 deg), a soft light top right, a watermark at 7.5 % light, glass tiles at 13 % light with a 22 % light hairline,
+   and a ring track at 17 % light. The painted card reads the --ds-paint-* roles (defaults in tokens/base.css: a flat accent).
+   Levels 3 and frame, the rail and the selected ring are designed: the frame shows none of them. */
+[data-depth="sheen"] {
+  --ds-shadow-0: none;
+  --ds-shadow-1: 0 0 0 1px color-mix(in srgb, var(--ds-shade) 3%, transparent);
+  --ds-shadow-2: 0 6px 18px -5px color-mix(in srgb, var(--ds-bg-accent) 42%, transparent),
+    0 1px 3px color-mix(in srgb, var(--ds-shade) 12%, transparent);
+  --ds-shadow-3: 0 12px 28px -8px color-mix(in srgb, var(--ds-bg-accent) 40%, transparent),
+    0 2px 4px color-mix(in srgb, var(--ds-shade) 12%, transparent);
+  --ds-shadow-frame: 0 30px 60px -30px color-mix(in srgb, var(--ds-shade) 40%, transparent);
+  --ds-shadow-accent: 0 4px 12px -2px color-mix(in srgb, var(--ds-bg-accent) 30%, transparent);
+  --ds-filter-1: none;
+  --ds-filter-2: drop-shadow(0 4px 8px color-mix(in srgb, var(--ds-bg-accent) 28%, transparent));
+
+  --ds-shadow-inset: none;
+  --ds-shadow-inset-sm: none;
+  --ds-shadow-control: 0 0 0 1px var(--ds-border-subtle);
+  --ds-shadow-tile: none;
+  --ds-shadow-selected: 0 0 0 3px var(--ds-bg-accent-soft);
+  --ds-track-size: 10px;
+
+  --ds-rail-fill: var(--ds-bg-surface);
+  --ds-rail-fg: var(--ds-text-secondary);
+  --ds-rail-active-bg: var(--ds-bg-accent);
+  --ds-rail-active-fg: var(--ds-text-on-accent);
+  --ds-rail-active-shadow: var(--ds-shadow-accent);
+  --ds-rail-filter: drop-shadow(0 3px 8px color-mix(in srgb, var(--ds-shade) 10%, transparent));
+
+  /* the painted card (score card, hero): measured on 022, see notes.md "Texture" */
+  --ds-paint-from: color-mix(in oklab, var(--ds-bg-accent), white 8%); /* 022 measures +14 %; standards.md caps it where white small text keeps 4.5:1 */
+  --ds-paint-to: color-mix(in oklab, var(--ds-bg-accent), black 32%);
+  --ds-paint-hero: radial-gradient(130px 95px at 76% 6%, color-mix(in srgb, var(--ds-light) 25%, transparent),
+      color-mix(in srgb, var(--ds-light) 8%, transparent) 55%, transparent 100%),
+    linear-gradient(146deg, var(--ds-paint-from), var(--ds-paint-to));
+  --ds-paint-mark: color-mix(in srgb, var(--ds-light) 8%, transparent);
+  --ds-paint-glass: color-mix(in srgb, var(--ds-light) 14%, transparent);
+  --ds-paint-glass-line: inset 0 0 0 1px color-mix(in srgb, var(--ds-light) 23%, transparent);
+  --ds-paint-track: color-mix(in srgb, var(--ds-light) 18%, transparent);
+}

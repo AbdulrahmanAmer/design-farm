@@ -1,0 +1,56 @@
+/* Palette · wellness-teal: white page, a warm off-white tray (#faf9f7) holding white cards, near-black ink and one
+   deep teal for the action and the score card, from reference 022 (a pet wellness app). Gold is the score ring
+   (the highlight); rose and honey are tinted pairs for overdue and due-soon. Measured values and their crops are in
+   refs/022-pet-wellness-teal/notes.md; muted text, danger fill, success and the hover and border greys are designed. */
+[data-palette="wellness-teal"] {
+  color-scheme: light;
+
+  --ds-bg-canvas: #f0f0ee;
+  --ds-bg-app: #ffffff;
+  --ds-bg-surface: #ffffff;
+  --ds-bg-sunken: #faf9f7;
+  --ds-bg-hover: #f3f2ef;
+  --ds-bg-inverse: #121212;
+  --ds-bg-accent: #136b65;
+  --ds-bg-accent-hover: #0f5a55;
+  --ds-bg-accent-soft: #d3e9e6;
+  --ds-bg-accent-subtle: #ecf8f6;
+  --ds-bg-success: #1d7a4c;
+  --ds-bg-success-soft: #e3f3ea;
+  --ds-bg-danger: #b3304f;
+  --ds-bg-danger-soft: #fef1f4;
+  --ds-bg-warn-soft: #fffae6;
+
+  --ds-text-primary: #121212;
+  --ds-text-secondary: #5f5e5c;
+  --ds-text-muted: #6b6a68;
+  --ds-text-inverse: #ffffff;
+  --ds-text-on-accent: #ffffff;
+  --ds-text-accent: #136b65;
+  --ds-text-success: #1d6b44;
+  --ds-text-danger: #8f3d55;
+  --ds-text-on-danger: #ffffff;
+  --ds-text-warn: #85693a;
+
+  --ds-border-subtle: #ececec;
+  --ds-border-default: #dedcd8;
+  --ds-border-dashed: #9cc7c1;
+  --ds-border-focus: #136b65;
+
+  --ds-status-online: #1d7a4c;
+  --ds-status-new: #136b65;
+  --ds-status-attention: #efc04c;
+  --ds-chart-track: #e7f1ef;
+
+  --ds-bg-selected: var(--ds-bg-accent);
+  --ds-text-on-selected: var(--ds-text-on-accent);
+  --ds-bg-highlight: #efc04c;
+  --ds-text-on-highlight: #121212;
+  --ds-ink: #121212;
+  --ds-promo-cta-bg: #136b65;
+  --ds-promo-cta-fg: #ffffff;
+
+  --ds-light: rgba(255, 255, 255, 0.95);
+  --ds-shade: rgba(14, 72, 66, 0.42);
+  --ds-glass: #ffffff;
+}
