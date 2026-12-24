@@ -44,6 +44,14 @@ export function noteRanges(text: string): ts.CommentRange[] {
 
 export function exportsOf(text: string): string[] {
   const names = [...text.matchAll(/^export (?:default )?(?:async )?(?:const|function|class) ([A-Z]\w*)/gm)].map(([, name]) => name);
+  if (/^export\s*(?:\{|default\s+[A-Z])/m.test(text)) {
+    const { statements } = parse(text);
+    const made = new Set(statements.flatMap((one) => (ts.isVariableStatement(one) ? one.declarationList.declarations.map(({ name }) => name.getText()) : (ts.isFunctionDeclaration(one) || ts.isClassDeclaration(one)) && one.name ? [one.name.text] : [])));
+    for (const one of statements) {
+      if (ts.isExportAssignment(one) && ts.isIdentifier(one.expression) && made.has(one.expression.text)) names.push(one.expression.text);
+      if (ts.isExportDeclaration(one) && !one.moduleSpecifier && !one.isTypeOnly && one.exportClause && ts.isNamedExports(one.exportClause)) for (const { name, propertyName, isTypeOnly } of one.exportClause.elements) if (!isTypeOnly && made.has((propertyName ?? name).text) && /^[A-Z]/.test(name.text)) names.push(name.text);
+    }
+  }
   return [...new Set(names.filter((name) => !/^[A-Z0-9_]+$/.test(name) || name.length === 1))];
 }
 

@@ -7,7 +7,7 @@ import { made } from "./make.ts";
 import { pageFaults, partFaults, sheetFaults, type Kind } from "./rules.ts";
 import { blindTexts, isDressed, seenIn, themesOf, usedIn } from "./seen.ts";
 import { placedHere, treeOf, type Tree } from "./tree.ts";
-import { nearTokens, nearWeights, weightsIn } from "./values.ts";
+import { aliasesIn, nearTokens, nearWeights, weightsIn } from "./values.ts";
 import { ROUNDS, versionFaults } from "./versions.ts";
 
 export interface Red { kind: Kind | "made" | "version"; at: string; line?: number; says: string }
@@ -50,7 +50,7 @@ export function alikeFaults(placed: Placed, tree: Tree): Red[] {
   const sheets = [...tree.parts.flatMap((part) => part.sheets), ...tree.loose];
   const weights = [...sheets.flatMap(({ file, text }) => weightsIn(file, text)), ...usedIn(tree, values).filter(({ prop }) => prop === "font-weight").map(({ file, value }) => ({ name: file, value }))];
   return [
-    ...[...nearTokens(themes, [...sheets, ...tree.finished].map(({ text }) => text)), ...nearWeights(weights, values)].map(({ says }) => ({ kind: "alike" as const, at: placed.house.tokens[0] ?? placed.house.house, says })),
+    ...[...nearTokens(themes, [...sheets, ...tree.finished].map(({ text }) => text), aliasesIn([...tree.tokens, ...tree.loose].map(({ text }) => text))), ...nearWeights(weights, values)].map(({ says }) => ({ kind: "alike" as const, at: placed.house.tokens[0] ?? placed.house.house, says })),
     ...comparedIn(tree).pairs.filter(({ isWithin }) => !isWithin).map((pair) => ({ kind: "alike" as const, at: pair.two.file, line: pair.two.line, says: `${pair.two.of} is nearly ${pair.one.of} of ${pair.one.part} (${pair.sort}): ${differenceOf(pair)}` })),
   ];
 }

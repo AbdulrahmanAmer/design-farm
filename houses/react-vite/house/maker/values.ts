@@ -78,7 +78,9 @@ function stepsNear(what: "text" | "radius", tokens: readonly string[], values: V
   });
 }
 
-export function nearTokens(themes: Themes, sheets: readonly string[]): Near[] {
+export const aliasesIn = (sheets: readonly string[]): Set<string> => { const found = new Set<string>(); for (const sheet of sheets) postcss.parse(sheet).walkAtRules("theme", (theme) => { theme.each((line) => { if (isVar(line) && /^var\(--[\w-]+\)$/.test(line.value.trim())) found.add(line.prop); }); }); return found; };
+
+export function nearTokens(themes: Themes, sheets: readonly string[], aliases: ReadonlySet<string> = new Set()): Near[] {
   const [values] = Object.values(themes);
   if (!values) return [];
   const usedFor = (prop: RegExp) => {
@@ -86,7 +88,7 @@ export function nearTokens(themes: Themes, sheets: readonly string[]): Near[] {
     const stems = new Set([...used].map(stemOf));
     return [...values.keys()].filter((token) => used.has(token) || (stemOf(token) !== token && stems.has(stemOf(token))));
   };
-  const colours = [...values.keys()].flatMap((token) => {
+  const colours = [...values.keys()].filter((token) => !aliases.has(token)).flatMap((token) => {
     const seen = Object.values(themes).map((one) => colourOf(workedOut(one.get(token)!, one)));
     return seen.every((colour): colour is Colour => colour !== null) ? [{ token, text: JSON.stringify(seen), seen }] : [];
   });

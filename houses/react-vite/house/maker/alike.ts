@@ -242,7 +242,7 @@ const COMPARED = new WeakMap<Tree, { looks: Look[]; pairs: Alike[] }>();
 export function comparedIn(tree: Tree): { looks: Look[]; pairs: Alike[] } {
   const known = COMPARED.get(tree);
   if (known) return known;
-  const looks = looksOf(tree, themesOf(tree, tree.placed.house.themes));
+  const looks = looksOf(tree, themesOf(tree, [...new Set([...tree.placed.house.themes, "dark"])]));
   const compared = { looks, pairs: alikeIn(looks) };
   COMPARED.set(tree, compared);
   return compared;

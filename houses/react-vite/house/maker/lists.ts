@@ -186,7 +186,7 @@ export function readerOf(placed: Placed, partNames: ReadonlySet<string>): Reader
       const from = moduleAt(what.import.from, opened.file);
       if (from && what.import.name === "*") return { one: { node: from.source, opened: from } };
       const got = from && given(from, what.import.name);
-      return got ? find(got, depth + 1) : { says: `${node.text} comes from ${what.import.from}, which was not found in the project` };
+      return got ? find(got, depth + 1) : { says: `${node.text} comes from ${what.import.from}, ${/\.(?:css|scss|less)$/.test(what.import.from) ? "whose names a build makes up" : "which was not found in the project"}` };
     }
     if (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) {
       const key = ts.isPropertyAccessExpression(node) ? node.name.text : literal(node.argumentExpression);
@@ -397,7 +397,13 @@ export function readerOf(placed: Placed, partNames: ReadonlySet<string>): Reader
       if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
         let last: { found: Found; way: Way | null } | null = null;
         for (const one of node.attributes.properties) {
-          if (ts.isJsxAttribute(one)) { if (isClassed(one.name.getText()) && one.initializer) last = { found: { node: ts.isJsxExpression(one.initializer) ? one.initializer.expression ?? one.initializer : one.initializer, opened }, way: null }; }
+          if (ts.isJsxAttribute(one)) {
+            const name = one.name.getText();
+            if (!one.initializer || !HANDED.test(name)) continue;
+            const found = { node: ts.isJsxExpression(one.initializer) ? one.initializer.expression ?? one.initializer : one.initializer, opened };
+            if (isClassed(name)) last = { found, way: null };
+            else put(found, one, null, { tags: new Set([node.tagName.getText()]), isAddition: true });
+          }
           else {
             const way = find({ node: one.expression, opened });
             const at = "one" in way || isPick(way) ? within(way, "className", { node: one.expression, opened }, 0) : null;

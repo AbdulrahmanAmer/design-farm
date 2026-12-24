@@ -5,7 +5,7 @@ import { after, test } from "node:test";
 import { call, type Op } from "../ops.ts";
 import { houseOps } from "../ops/house.ts";
 import { classMoves, habitsWorn, blindIn } from "../lib/worn.ts";
-import { alikeIn, countsOf, differenceOf, looksOf, type Alike } from "../../houses/react-vite/house/maker/alike.ts";
+import { alikeIn, comparedIn, countsOf, differenceOf, looksOf, type Alike } from "../../houses/react-vite/house/maker/alike.ts";
 import { apartIn, colourOf } from "../../houses/react-vite/house/maker/colour.ts";
 import { readHouse, shapeFaults } from "../../houses/react-vite/house/maker/config.ts";
 import { dressOf } from "../../houses/react-vite/house/maker/dress.ts";
@@ -76,6 +76,7 @@ for (const [size, classes] of [["written out", "styles/finished"], ["minified", 
   assert.match(text, /`Button <button> variant=outline` \(button:19\) and `OrderButton <button>` \(order:2\): border-radius 6px \/ 8px/);
   assert.match(text, /\| text sizes \| 8 \| 4 \| 1 \|/, "text-[13px] is bare, text-sm is a token");
   assert.match(text, /--color-brand beside --color-brand-strong: 0\.1 apart/);
+  assert.match(text, /## What this report could not see\s+- 1 class list not readable, put together at run time: house\/parts\/tag\/Tag\.tsx:6 built at run time/);
   assert.match(summary, /6 parts, 0 without style.*\(0 without any difference\).*1 class list not readable/);
 });
 
@@ -213,6 +214,11 @@ test("two colours that are one in light and two in dark differ in dark", () => {
   assert.deepEqual(pairOf(`${KEY} bg-ink`, `${KEY} bg-night`), ["One <button> | Two <button> | dark: background #f3f4f6 / #101418"]);
 });
 
+test("a dark set of tokens counts also when house.json does not name the theme", () => {
+  const { tree } = read(project({ "app.css": SHEET, ...Object.fromEntries([button("One", `"${KEY} bg-ink"`), button("Two", `"${KEY} bg-night"`)]) }, { themes: ["light"] }));
+  assert.deepEqual(said(comparedIn(tree).pairs), ["One <button> | Two <button> | dark: background #f3f4f6 / #101418"]);
+});
+
 test("a wider screen holds what a narrower one set: the same width twice is no difference", () => {
   assert.deepEqual(pairOf(`${KEY} bg-ink md:px-9`, `${KEY} bg-ink md:px-9 lg:px-9`), ["One <button> | Two <button> | no difference"]);
 });
@@ -284,6 +290,8 @@ test("class lists are read where people write them", () => {
   assert.deepEqual(one("className={`px-4 bg-${kind}`}"), ["px-4", "built at run time: bg-${kind}"]);
   assert.match(one("className={cn(\"px-4\", rest.tone)}")[1], /rest/, "a value of the props is not dropped");
   assert.match(one("className={gone.card}", 'import { gone } from "elsewhere";\n')[1], /gone comes from elsewhere, which was not found in the project/);
+  assert.match(one("className={styles.card}", 'import styles from "./one.module.css";\n')[1], /styles comes from \.\/one\.module\.css, whose names a build makes up/);
+  assert.deepEqual(one('overlayClassName="bg-ink"'), ["bg-ink", ""], "a list handed to a part under another name counts where it is written");
   assert.match(one("className={worked()}")[1], /worked\(\) is worked out at run time/);
   assert.deepEqual(one("className={className}"), ["", ""], "what the user of a part hands in is read where he writes it");
 });
@@ -352,6 +360,16 @@ test("colours: oklch, oklab, a mix in oklab, transparency as its own number", ()
 test("a colour token that cannot be read is counted in the report", async () => {
   const { summary } = await report(project({ "app.css": `${SHEET} :root { --odd: lab(50% 40 59.5); }`, ...Object.fromEntries([button("One", '"px-4"')]) }));
   assert.match(summary, /1 colour token\(s\) not readable, so not compared: --odd/);
+});
+
+test("a token that @theme only passes on is not compared beside the one it stands for", () => {
+  const sheet = ":root { --brand: oklch(0.55 0.2 260); --primary: oklch(0.551 0.2 260); } @theme inline { --color-brand: var(--brand); --color-primary: var(--primary); }";
+  assert.deepEqual(gate(read(project({ "app.css": "", "theme.css": sheet }, { tokens: ["theme.css"] })).placed).red.filter(({ kind }) => kind === "alike").map(({ says }) => says), ["--brand beside --primary: 0.1 apart, nobody sees two colours"]);
+});
+
+test("a part given out by name at the end of its file is a part", () => {
+  const { tree } = read(project({ "app.css": SHEET, "house/parts/one.tsx": `const One = () => <button className="${KEY} bg-ink" />;\nfunction Two() { return null; }\nconst looks = {};\ntype Three = string;\nexport { One, Two as Second, looks, type Three };\n`, "house/parts/last.tsx": "const Last = () => null;\nexport default Last;\n", "house/parts/index.tsx": 'export { One } from "./one";\n' }));
+  assert.deepEqual(tree.parts.map((part) => [part.name, part.exports]), [["last", ["Last"]], ["one", ["One", "Second"]]]);
 });
 
 test("@theme and @theme inline give base values, a :root beside them wins, and a finished sheet's own dark scheme counts", () => {
