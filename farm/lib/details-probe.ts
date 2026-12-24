@@ -57,34 +57,13 @@ export function detailsProbe(select?: string): string {
     return metrics.get(font);
   };
   const BLOCKISH = /^(block|flow-root|list-item|table-cell)$/;
-  const fadedCache = new Map();
-  const faded = (el) => {
-    if (!el || el.nodeType !== 1) return false;
-    if (fadedCache.has(el)) return fadedCache.get(el);
-    const v = Number(getComputedStyle(el).opacity) === 0 || faded(el.parentElement);
-    fadedCache.set(el, v);
-    return v;
-  };
-  const away = new Map();
-  const facesAway = (el) => {
-    let a = el;
-    while (a && a.nodeType === 1 && getComputedStyle(a).backfaceVisibility !== "hidden") a = a.parentElement;
-    if (!a || a.nodeType !== 1) return false;
-    if (away.has(a)) return away.get(a);
-    let m = new DOMMatrix();
-    for (let e = a; e && e.nodeType === 1; e = e.parentElement) { const t = getComputedStyle(e).transform; if (t && t !== "none") m = new DOMMatrix(t).multiply(m); }
-    const v = m.m33 < 0;
-    away.set(a, v);
-    return v;
-  };
-
   const recs = [], idx = new Map(), els = [], acc = { radius: [], targets: [], text: [] };
   for (const el of set) {
     if (SKIP.test(el.tagName)) continue;
     if (el.tagName.toLowerCase() !== "svg" && el.closest("svg")) continue;
     const s = getComputedStyle(el);
     const r = el.getBoundingClientRect();
-    if (!visible(el, r, s) || (r.width <= 1 && r.height <= 1) || faded(el) || facesAway(el)) continue;
+    if (!shown(el, r, s)) continue;
     scanGeometry(el, s, r, acc);
     let p = -1;
     for (let a = el.parentElement; a; a = a.parentElement) if (idx.has(a)) { p = idx.get(a); break; }

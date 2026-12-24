@@ -1,10 +1,11 @@
 import { mkdirSync, writeFileSync } from "node:fs";
-import { join, resolve, sep } from "node:path";
+import { join, resolve } from "node:path";
 import * as z from "../lib/schema.ts";
 import { defineOp, FarmError, type Op } from "../ops.ts";
 import { loopbackBrowser, shoot } from "../lib/browser.ts";
 import { analyse, CHECKS, hex, rank, SOFT, TOL, verdictOf, type Box, type CheckName, type Finding, type PageMap, type Rec, type Rgb, type Verdict } from "../lib/details-checks.ts";
 import { detailsProbe } from "../lib/details-probe.ts";
+import { destination } from "../lib/out.ts";
 import { pyJson } from "../lib/py.ts";
 import { rel } from "../lib/root.ts";
 import { targetUrl } from "./render.ts";
@@ -14,7 +15,6 @@ const SHOT_SCALE = 2;
 const ZOOM_PER_WIDTH = 40;
 const HEIGHT = 844;
 export const REPORT_SOFT_CAP = 12;
-const inside = (root: string, path: string) => path === root || path.startsWith(root + sep);
 
 export function mapEntry(r: Rec) {
   const side = (v: (number | null)[]) => ({ top: v[0], right: v[1], bottom: v[2], left: v[3] });
@@ -92,7 +92,7 @@ export const details = defineOp({
     ...ofHouse,
     widths: z.array(z.number().int().min(200).max(4000)).min(1).max(4).default([390, 820, 1440]).describe("Viewport widths in CSS pixels"),
     select: z.string().optional().describe("A CSS selector: map and check only these elements and what is inside them (the sideways-scroll check still reads the whole page)"),
-    out: z.string().optional().describe("The folder to write into, inside the farm (default details/<page>-<yyyymmdd-hhmm>)"),
+    out: z.string().optional().describe("The folder to write into (default details/<page>-<yyyymmdd-hhmm>): inside the farm, or the full path of a folder outside it that is new, empty or written by an earlier details run"),
     browser: z.string().optional().describe("The DevTools address of a browser that is already running (http://127.0.0.1:9555, loopback only): attach to it instead of starting one, so signed-in pages can be measured; target may then be an https URL"),
   }),
   example: { target: "guides/snippets/details-example.html", widths: [390] },
@@ -100,88 +100,96 @@ export const details = defineOp({
     const absRoot = resolve(root);
     if (browser) loopbackBrowser(browser);
     const { url, slug } = project ? { url: `${project} ${target}`, slug: target.replace(/[^a-z0-9]+/gi, "-").toLowerCase() } : targetUrl(absRoot, target, Boolean(browser));
-    const dir = out ? resolve(absRoot, out) : join(absRoot, "details", `${slug}-${stamp()}`);
-    if (!inside(absRoot, dir) || dir === absRoot) throw new FarmError(`out ${dir} is outside the farm.`, "Give a folder inside the farm root, for example details/mine.");
-    mkdirSync(join(dir, "zoom"), { recursive: true });
-    const t0 = Date.now();
-    const read = (at: string) => shoot(widths.map((width) => ({ url: at, width, height: HEIGHT, out: join(dir, `shot-${width}@2x.png`), fullPage: true, scale: SHOT_SCALE, probe: detailsProbe(select) })), { root: absRoot, browser });
-    const done = project ? await atTarget(absRoot, { target, project, config, theme, lang }, read) : await read(url);
+    const wanted = out ?? join("details", `${slug}-${stamp()}`);
+    if (resolve(absRoot, wanted) === absRoot) throw new FarmError("out is the farm folder itself, not a folder outside the farm or in it.", "Give a folder for the results, for example details/mine.");
+    const place = destination(absRoot, wanted, "details");
+    const dir = place.work;
+    const named = (path: string) => rel(absRoot, place.shown(path));
+    try {
+      mkdirSync(join(dir, "zoom"), { recursive: true });
+      const t0 = Date.now();
+      const read = (at: string) => shoot(widths.map((width) => ({ url: at, width, height: HEIGHT, out: join(dir, `shot-${width}@2x.png`), fullPage: true, scale: SHOT_SCALE, probe: detailsProbe(select) })), { root: absRoot, browser });
+      const done = project ? await atTarget(absRoot, { target, project, config, theme, lang }, read) : await read(url);
 
-    const changed: string[] = [];
-    const wrote = (path: string, text: string) => { writeFileSync(path, text); changed.push(rel(absRoot, path)); };
-    const all: Finding[] = [];
-    const mapped: Record<number, number> = {};
-    const scales: Record<number, number> = {};
-    for (const [i, width] of widths.entries()) {
-      const d = done[i];
-      const page = d?.probe as (PageMap & { error?: string }) | undefined;
-      if (!page || typeof page !== "object") throw new FarmError("The page could not be read.", "Check that the page loads in a browser, then try again.");
-      if (page.error) throw new FarmError(page.error, "Check the selector against the page, or leave select out.");
-      mapped[width] = page.recs.length;
-      scales[width] = d.width / width;
-      wrote(join(dir, `map-${width}.json`), JSON.stringify({ target, url, width, scale: scales[width], document: page.doc, elements: page.recs.map(mapEntry) }, null, 1));
-      changed.push(rel(absRoot, d.out));
-      all.push(...analyse(width, page));
-    }
-
-    const findings = rank(all);
-    const counts = Object.fromEntries(CHECKS.map((c) => [c, findings.filter((f) => f.check === c && f.severity !== "unknown").length])) as Record<CheckName, number>;
-    const unknown = findings.filter((f) => f.severity === "unknown").length;
-    let zoomError: string | undefined;
-    const jobs: { width: number; list: { f: Finding; out: string }[] }[] = widths.map((width) => ({ width, list: [] }));
-    let n = 0;
-    for (const f of findings) {
-      const slot = jobs.find((j) => j.width === f.width)!;
-      if (slot.list.length >= ZOOM_PER_WIDTH || !f.boxes.length) continue;
-      const file = `zoom/${String(++n).padStart(2, "0")}-${f.check}.png`;
-      slot.list.push({ f, out: file });
-      f.zoom = file;
-    }
-    for (const { width, list } of jobs) {
-      if (!list.length) continue;
-      const spec = {
-        image: join(dir, `shot-${width}@2x.png`), scale: scales[width], pad: 16, up: 4, max_side: 2400,
-        jobs: list.map(({ f, out: file }) => ({
-          out: join(dir, file), boxes: f.boxes as Box[],
-          title: `${f.check} | ${width} px | ${f.selector}`,
-          lines: [numbersOf(f), `expected: ${f.expected}`],
-        })),
-      };
-      const specFile = join(dir, "zoom", `.job-${width}.json`);
-      writeFileSync(specFile, JSON.stringify(spec));
-      try {
-        const r = pyJson<{ ok: boolean; files: { out: string; error?: string }[]; error?: string }>(absRoot, "zoom.py", [specFile], 180000);
-        for (const [k, file] of r.value.files.entries()) {
-          if (file.error) { zoomError = `${list[k].out}: ${file.error}`; delete list[k].f.zoom; } else changed.push(rel(absRoot, join(dir, list[k].out)));
-        }
-        if (r.value.error) zoomError = r.value.error;
-      } catch (e) {
-        zoomError = (e as Error).message;
-        for (const { f } of list) delete f.zoom;
-      } finally {
-        try { (await import("node:fs")).rmSync(specFile, { force: true }); } catch {  }
+      const changed: string[] = [];
+      const wrote = (path: string, text: string) => { writeFileSync(path, text); changed.push(named(path)); };
+      const all: Finding[] = [];
+      const mapped: Record<number, number> = {};
+      const scales: Record<number, number> = {};
+      for (const [i, width] of widths.entries()) {
+        const d = done[i];
+        const page = d?.probe as (PageMap & { error?: string }) | undefined;
+        if (!page || typeof page !== "object") throw new FarmError("The page could not be read.", "Check that the page loads in a browser, then try again.");
+        if (page.error) throw new FarmError(page.error, "Check the selector against the page, or leave select out.");
+        mapped[width] = page.recs.length;
+        scales[width] = d.width / width;
+        wrote(join(dir, `map-${width}.json`), JSON.stringify({ target, url, width, scale: scales[width], document: page.doc, elements: page.recs.map(mapEntry) }, null, 1));
+        changed.push(named(d.out));
+        all.push(...analyse(width, page));
       }
-    }
 
-    const verdict = verdictOf(findings);
-    const report = reportOf(target, widths, findings, verdict, counts, mapped);
-    wrote(join(dir, "report.md"), report);
-    wrote(join(dir, "findings.json"), JSON.stringify({ target, url, widths, verdict, counts, unknown, findings }, null, 1));
-    const outRel = rel(absRoot, dir);
-    const real = findings.length - unknown;
-    const worst = findings.find((f) => f.severity !== "unknown");
-    const summary = real
-      ? `${real} detail finding(s) above tolerance in ${target} at ${widths.join(", ")} px (verdict ${verdict}): ${CHECKS.filter((c) => counts[c]).map((c) => `${counts[c]} ${c}`).join(", ")}. Worst: ${worst!.check} at ${worst!.selector}, ${numbersOf(worst!)}. Report: ${outRel}/report.md.${zoomError ? ` Zoom cut-outs incomplete: ${zoomError}` : ""}`
-      : `${target} at ${widths.join(", ")} px: nothing above tolerance (${Object.values(mapped).reduce((a, b) => a + b, 0)} elements measured)${unknown ? `; ${unknown} text colour(s) over an image could not be measured` : ""}. Report: ${outRel}/report.md.${zoomError ? ` Zoom cut-outs incomplete: ${zoomError}` : ""}`;
-    return {
-      summary,
-      failed: real > 0,
-      data: { widths, counts, unknown, findings: findings.slice(0, 50), total: findings.length, report: `${outRel}/report.md`, out: outRel, verdict, ms: Date.now() - t0, ...(zoomError ? { zoom_error: zoomError } : {}) },
-      changed,
-      next: real
-        ? [`Read ${outRel}/report.md (worst first) and look at the zoom/ PNGs of the worst findings`, "Fix each finding from its numbers, then farm_details again: the count must reach 0", "farm_render: look at it"]
-        : ["farm_slop_audit: the static signs", "farm_render: look at it"],
-    };
+      const findings = rank(all);
+      const counts = Object.fromEntries(CHECKS.map((c) => [c, findings.filter((f) => f.check === c && f.severity !== "unknown").length])) as Record<CheckName, number>;
+      const unknown = findings.filter((f) => f.severity === "unknown").length;
+      let zoomError: string | undefined;
+      const jobs: { width: number; list: { f: Finding; out: string }[] }[] = widths.map((width) => ({ width, list: [] }));
+      let n = 0;
+      for (const f of findings) {
+        const slot = jobs.find((j) => j.width === f.width)!;
+        if (slot.list.length >= ZOOM_PER_WIDTH || !f.boxes.length) continue;
+        const file = `zoom/${String(++n).padStart(2, "0")}-${f.check}.png`;
+        slot.list.push({ f, out: file });
+        f.zoom = file;
+      }
+      for (const { width, list } of jobs) {
+        if (!list.length) continue;
+        const spec = {
+          image: join(dir, `shot-${width}@2x.png`), scale: scales[width], pad: 16, up: 4, max_side: 2400,
+          jobs: list.map(({ f, out: file }) => ({
+            out: join(dir, file), boxes: f.boxes as Box[],
+            title: `${f.check} | ${width} px | ${f.selector}`,
+            lines: [numbersOf(f), `expected: ${f.expected}`],
+          })),
+        };
+        const specFile = join(dir, "zoom", `.job-${width}.json`);
+        writeFileSync(specFile, JSON.stringify(spec));
+        try {
+          const r = pyJson<{ ok: boolean; files: { out: string; error?: string }[]; error?: string }>(absRoot, "zoom.py", [specFile], 180000);
+          for (const [k, file] of r.value.files.entries()) {
+            if (file.error) { zoomError = `${list[k].out}: ${file.error}`; delete list[k].f.zoom; } else changed.push(named(join(dir, list[k].out)));
+          }
+          if (r.value.error) zoomError = r.value.error;
+        } catch (e) {
+          zoomError = (e as Error).message;
+          for (const { f } of list) delete f.zoom;
+        } finally {
+          try { (await import("node:fs")).rmSync(specFile, { force: true }); } catch {  }
+        }
+      }
+
+      const verdict = verdictOf(findings);
+      const report = reportOf(target, widths, findings, verdict, counts, mapped);
+      wrote(join(dir, "report.md"), report);
+      wrote(join(dir, "findings.json"), JSON.stringify({ target, url, widths, verdict, counts, unknown, findings }, null, 1));
+      place.publish();
+      const outRel = named(dir);
+      const real = findings.length - unknown;
+      const worst = findings.find((f) => f.severity !== "unknown");
+      const summary = real
+        ? `${real} detail finding(s) above tolerance in ${target} at ${widths.join(", ")} px (verdict ${verdict}): ${CHECKS.filter((c) => counts[c]).map((c) => `${counts[c]} ${c}`).join(", ")}. Worst: ${worst!.check} at ${worst!.selector}, ${numbersOf(worst!)}. Report: ${outRel}/report.md.${zoomError ? ` Zoom cut-outs incomplete: ${zoomError}` : ""}`
+        : `${target} at ${widths.join(", ")} px: nothing above tolerance (${Object.values(mapped).reduce((a, b) => a + b, 0)} elements measured)${unknown ? `; ${unknown} text colour(s) over an image could not be measured` : ""}. Report: ${outRel}/report.md.${zoomError ? ` Zoom cut-outs incomplete: ${zoomError}` : ""}`;
+      return {
+        summary,
+        failed: real > 0,
+        data: { widths, counts, unknown, findings: findings.slice(0, 50), total: findings.length, report: `${outRel}/report.md`, out: outRel, verdict, ms: Date.now() - t0, ...(zoomError ? { zoom_error: zoomError } : {}) },
+        changed,
+        next: real
+          ? [`Read ${outRel}/report.md (worst first) and look at the zoom/ PNGs of the worst findings`, "Fix each finding from its numbers, then farm_details again: the count must reach 0", "farm_render: look at it"]
+          : ["farm_slop_audit: the static signs", "farm_render: look at it"],
+      };
+    } finally {
+      place.dispose();
+    }
   },
 });
 

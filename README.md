@@ -14,7 +14,7 @@ Version 0.3.0. Today it holds 20 references, 25 palettes, 8 depths, 7 shapes, 10
 git clone --recurse-submodules https://github.com/AbdulrahmanAmer/design-farm.git
 cd design-farm
 npm install                       # Node 22.18+; runs scripts/setup.mjs
-pip install -r requirements.txt   # Pillow, for the pixel measures (measure_image, compare, remix_check)
+pip install -r requirements.txt   # Pillow (Python 3.11 or newer), for the pixel measures (measure_image, compare, remix_check)
 npm run doctor                    # checks Node, node_modules, Python + Pillow, Edge or Chrome, the submodule
 node bin/farm.mjs sync            # builds the languages in kits/ (build output, not committed)
 node bin/farm.mjs status          # what the farm holds; "registry and files agree" means ready

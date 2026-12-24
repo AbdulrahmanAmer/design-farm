@@ -118,11 +118,11 @@ class Cutout(unittest.TestCase):
         out = os.path.join(self.tmp, "z.png")
         with open(job, "w", encoding="utf-8") as f:
             json.dump({"image": shot(self.tmp), "scale": 2, "jobs": [{"out": out, "boxes": [{"x": 20, "y": 20, "w": 5, "h": 5}], "title": "t"}]}, f)
-        r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "zoom.py"), job], capture_output=True, text=True, timeout=60)
+        r = subprocess.run([sys.executable, "-E", "-P", os.path.join(HERE, "zoom.py"), job], capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertTrue(json.loads(r.stdout)["ok"])
         self.assertTrue(os.path.exists(out))
-        r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "zoom.py"), os.path.join(self.tmp, "nope.json")], capture_output=True, text=True, timeout=60)
+        r = subprocess.run([sys.executable, "-E", "-P", os.path.join(HERE, "zoom.py"), os.path.join(self.tmp, "nope.json")], capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 1)
         self.assertFalse(json.loads(r.stdout)["ok"])
 
