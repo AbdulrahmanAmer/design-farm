@@ -163,8 +163,10 @@ function readColour(text: string): Colour | null {
 
 export const isColour = (value: string): boolean => { const text = value.trim().toLowerCase(); return text === "transparent" || text in NAMED || /^#[0-9a-f]{3,8}$/.test(text) || (FUNCTION.test(text) && cutAt(text, (sign) => sign === "," || /\s/.test(sign)).length === 1); };
 
-export const CLEAR = 1 / 255;
+const CLEAR = 1 / 255;
+const CLEAR_SHARE = 0.1;
+const isAsClear = (one: number, two: number): boolean => one === two || Math.abs(one - two) < Math.min(CLEAR, CLEAR_SHARE * Math.max(one, two)) - 1e-9;
 export function apartIn(one: Colour, two: Colour): number {
   if (one.alpha === 0 && two.alpha === 0) return 0;
-  return Math.abs(one.alpha - two.alpha) < CLEAR - 1e-9 ? deltaE2000(lab(one.rgb), lab(two.rgb)) : Infinity;
+  return isAsClear(one.alpha, two.alpha) ? deltaE2000(lab(one.rgb), lab(two.rgb)) : Infinity;
 }

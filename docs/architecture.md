@@ -142,7 +142,7 @@ an app that writes its own buttons beside it soon has hundreds of them. So a pro
 | An agent with a browser presses his key | A press needs a PIN he sets himself, right after he typed a line that made the device his. A slow salted hash lies outside every project; five wrong tries lock it for an hour. Without a PIN no key counts. |
 | The report says 0 where a look is class lists (Tailwind) | It reads the finished sheet the project names and works out what each class sets, never what its name suggests. What it cannot see is counted and named in the report, its summary and the gate. |
 | Two looks are equal because they are equal at rest | Every state either of them sets is worked out for both, dark also through the tokens. The share stays the one at rest; a difference in a state is named beside it. |
-| Newly readable colours turn green houses red | Transparency is compared within one of 255 steps, so two steps a palette sets on purpose (8 % and 9 %) stay two. |
+| Newly readable colours turn green houses red | Transparency is compared within one of 255 steps and a tenth of itself, so two steps a palette sets on purpose (8 % and 9 %) stay two. |
 | Numbers choose the winner | They only sort out. What is red he never sees; what is left he decides. |
 
 ## The Studio

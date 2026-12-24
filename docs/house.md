@@ -104,7 +104,7 @@ things by number:
 
 A pair that is the same at rest and differs under a finger, in dark, when switched off or on a wider screen is named with that
 state, never "no difference". Two things that are nearly the same inside one part are a finding of the report; the gate does
-not refuse them. Transparency is its own number: two colours are near only if theirs is within one of 255 steps.
+not refuse them. Transparency is its own number: two colours are near only if theirs is within one of 255 steps and within a tenth of it.
 
 ## A house whose look is class lists (Tailwind)
 

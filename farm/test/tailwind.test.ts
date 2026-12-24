@@ -6,6 +6,8 @@ import { call, type Op } from "../ops.ts";
 import { details } from "../ops/details.ts";
 import { geometry } from "../ops/geometry.ts";
 import { houseOps } from "../ops/house.ts";
+import { lookText } from "../lib/house.ts";
+import { loadRegistry } from "../lib/registry.ts";
 import { classMoves, habitsWorn, blindIn } from "../lib/worn.ts";
 import { alikeIn, comparedIn, countsOf, differenceOf, looksOf, type Alike } from "../../houses/react-vite/house/maker/alike.ts";
 import { apartIn, colourOf } from "../../houses/react-vite/house/maker/colour.ts";
@@ -16,7 +18,7 @@ import { gate } from "../../houses/react-vite/house/maker/gate.ts";
 import { seenIn, themesOf } from "../../houses/react-vite/house/maker/seen.ts";
 import { mediaStates, meet } from "../../houses/react-vite/house/maker/selector.ts";
 import { treeOf } from "../../houses/react-vite/house/maker/tree.ts";
-import { nearTokens, themesIn, unreadColours } from "../../houses/react-vite/house/maker/values.ts";
+import { nearTokens, themesIn, unreadColours, workedOut } from "../../houses/react-vite/house/maker/values.ts";
 import { repo } from "./sandbox.ts";
 
 const FIXTURE = join(repo, "farm", "test", "fixtures", "tailwind");
@@ -364,6 +366,17 @@ test("colours: oklch, oklab, a mix in oklab, transparency as its own number", ()
   assert.deepEqual(says(":root { --a: oklch(0.55 0.2 260); --b: oklch(0.551 0.2 260); }"), ["--a --b"]);
   assert.deepEqual(says(":root { --a: #fff; --b: oklch(1 0 0 / 10%); --c: rgb(255 255 255 / 9%); }"), []);
   assert.deepEqual(unreadColours(themesIn([":root { --a: lab(50% 40 59.5); --b: #fff; --c: 4px; --d: var(--a); }"], ["light"])), ["--a", "--d"]);
+});
+
+test("no recipe of the farm gets a new fault from transparency that is read now", () => {
+  const { recipes } = loadRegistry(repo);
+  assert.ok(Object.keys(recipes).length > 20);
+  const near = Object.keys(recipes).flatMap((recipe) => {
+    const themes = themesIn([lookText(repo, { recipe })], ["light"]);
+    const isClear = (token: string) => (colourOf(workedOut(themes.light.get(token)!, themes.light))?.alpha ?? 1) < 1;
+    return nearTokens(themes, []).filter(({ one, two }) => isClear(one) || isClear(two)).map(({ says }) => `${recipe}: ${says}`);
+  });
+  assert.deepEqual(near, []);
 });
 
 test("a colour token that cannot be read is counted in the report", async () => {
