@@ -9,7 +9,7 @@ import { details } from "../ops/details.ts";
 import { render } from "../ops/render.ts";
 import { destination, MARK } from "../lib/out.ts";
 import { rel } from "../lib/root.ts";
-import { makeSandbox } from "./sandbox.ts";
+import { makeSandbox, repo } from "./sandbox.ts";
 
 const sandbox = makeSandbox("out");
 const root = sandbox.root;
@@ -110,7 +110,7 @@ button { width: 20px; height: 20px; padding: 0; }</style>
 
 test("details writes into a folder outside the farm, cut-outs and all, and names it whole", { skip }, async () => {
   const dir = join(away, "project", "details");
-  const input = { target: "farm/test/fixtures/details/faults.html", widths: [390], out: dir };
+  const input = { target: join(repo, "farm/test/fixtures/details/faults.html"), widths: [390], out: dir };
   const r = await call(details, input, { root });
   assert.equal((r.data as { zoom_error?: string }).zoom_error, undefined);
   assert.ok(readdirSync(join(dir, "zoom")).some((f) => f.endsWith(".png")));
