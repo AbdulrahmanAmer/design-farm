@@ -1,4 +1,5 @@
 import { strict as assert } from "node:assert";
+import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -7,6 +8,7 @@ import { call } from "../ops.ts";
 import { compareSheet } from "../ops/check.ts";
 import { details } from "../ops/details.ts";
 import { render } from "../ops/render.ts";
+import { findBrowser } from "../lib/browser.ts";
 import { destination, MARK } from "../lib/out.ts";
 import { rel } from "../lib/root.ts";
 import { makeSandbox, repo } from "./sandbox.ts";
@@ -14,7 +16,7 @@ import { makeSandbox, repo } from "./sandbox.ts";
 const sandbox = makeSandbox("out");
 const root = sandbox.root;
 const away = realpathSync.native(mkdtempSync(join(tmpdir(), "farm-out-test-")));
-after(() => { sandbox.dispose(); rmSync(away, { recursive: true, force: true }); });
+after(() => { sandbox.dispose(); rmSync(away, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }); });
 const skip = process.env.FARM_TEST_NO_BROWSER === "1" ? "FARM_TEST_NO_BROWSER=1: the browser is not started" : false;
 
 const slashed = (path: string) => path.replace(/\\/g, "/");
@@ -146,4 +148,22 @@ test("render takes a running browser with a target only, and only on loopback", 
   const absent = await call(render, { target: "https://example.com", browser: "http://127.0.0.1:1" }, { root });
   assert.equal(absent.ok, false);
   if (!absent.ok) assert.match(absent.error, /No browser answered/);
+});
+
+test("render photographs a page in a browser that is already running, and leaves that browser running", { skip }, async () => {
+  writeFileSync(join(root, "speck.html"), PAGE);
+  const profile = join(away, "profile");
+  const browser = spawn(findBrowser()!, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run", "--disable-gpu", "about:blank"], { stdio: "ignore" });
+  try {
+    const portFile = join(profile, "DevToolsActivePort");
+    for (let i = 0; i < 400 && !(existsSync(portFile) && text(portFile).includes("\n")); i++) await new Promise((ok) => setTimeout(ok, 50));
+    const address = `http://127.0.0.1:${text(portFile).split("\n")[0]}`;
+    const r = await call(render, { target: "speck.html", widths: [390], out_dir: join(away, "attached"), browser: address }, { root });
+    assert.ok(r.ok, JSON.stringify(r));
+    assert.ok(existsSync(join(away, "attached", "shot-390.png")));
+    assert.ok((await fetch(`${address}/json/version`, { signal: AbortSignal.timeout(5000) })).ok);
+  } finally {
+    const gone = new Promise((ok) => browser.once("exit", ok));
+    if (browser.kill()) await Promise.race([gone, new Promise((ok) => setTimeout(ok, 5000).unref())]);
+  }
 });
