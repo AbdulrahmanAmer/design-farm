@@ -28,7 +28,7 @@ function bodyOf(worn: Worn): string {
 export interface Habit { file: string; line: number; found: string; rule: string }
 export function habitsWorn(tree: Tree, names: readonly string[]): Habit[] {
   const { themes } = tree.placed.house;
-  const listed = listedIn(tree, themesOf(tree, themes)).filter(({ wearer }) => names.includes(wearer.part));
+  const listed = listedIn(tree, themesOf(tree, themes), true).filter(({ wearer }) => names.includes(wearer.part));
   return names.flatMap((name) => {
     const seen = new Set<unknown>();
     const mine = listed.filter(({ wearer, dressed }) => wearer.part === name && !seen.has(dressed) && seen.add(dressed));

@@ -55,14 +55,14 @@ const isFromFinished = ({ rules, own }: Book, name: string): boolean => rules.ha
 export const isDressed = (tree: Tree, { name }: Part): boolean => tree.finished.length > 0 && seenIn(tree).wearers.some((wearer) => wearer.part === name && [...wearer.names].some((one) => isFromFinished(seenIn(tree).book, one)));
 
 export interface Listed { wearer: Wearer; label: string; key: string; dressed: Dressed; beside: string[]; unsure: string[] }
-export function listedIn(tree: Tree, themes: Themes): Listed[] {
+export function listedIn(tree: Tree, themes: Themes, isOnlyFinished = false): Listed[] {
   if (!tree.finished.length) return [];
   const { book, wearers, isStrange } = seenIn(tree);
   const known = new Map<string, Dressed>();
   return wearers.flatMap((wearer): Listed[] => {
     if (![...wearer.names].some((name) => isFromFinished(book, name))) return [];
     return choicesOf(wearer.bits).map(({ label, chosen }) => {
-      const placings = wornBy(wearer.bits, chosen);
+      const placings = wornBy(wearer.bits, chosen).filter(({ name }) => !isOnlyFinished || isFromFinished(book, name));
       const text = placings.map(({ name, index }) => `${index ? "+" : ""}${name}`).join(" ");
       const dressed = known.get(text) ?? dressOf(placings, book, themes);
       known.set(text, dressed);

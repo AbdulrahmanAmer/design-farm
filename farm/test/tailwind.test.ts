@@ -397,6 +397,8 @@ test("a round looks at class lists through the finished sheet, and says so when 
   assert.deepEqual([habitsWorn(seen, ["one"]).map(({ rule }) => rule), blindIn(seen, ["one"])], [["coloured-glow"], []]);
   const kinds = read(project({ "app.css": sheet, ...Object.fromEntries([button("One", `{cn("${KEY} shadow-glow", on ? "bg-ink" : "bg-red", wide && "px-9")}`)]) })).tree;
   assert.equal(habitsWorn(kinds, ["one"]).length, 1, "one element with three looks has one habit");
+  const both = read(project({ "app.css": sheet, ...Object.fromEntries([button("One", '"own shadow-glow"')]), "house/parts/one/one.css": ".own { box-shadow: 0 0 9px #3355ff; letter-spacing: -0.04em; }\n" })).tree;
+  assert.deepEqual(habitsWorn(both, ["one"]).map(({ rule }) => rule), ["coloured-glow"], "what the part's own sheet brings is counted there, once");
   const blind = read(project(files, { classes: undefined })).tree;
   assert.deepEqual(habitsWorn(blind, ["one"]), []);
   assert.match(blindIn(blind, ["one"]).join(), /1 class list in 1 part wears classes that no named sheet explains/);
@@ -429,6 +431,7 @@ test("details writes its result into the project, cut-outs and all, and counts t
   const target = join(root, "page.html");
   const out = join(root, "proof", "details");
   const seen = await call(details, { target, widths: [390], out }, { root: repo });
+  assert.ok("data" in seen && seen.data, JSON.stringify(seen));
   const { counts, zoom_error } = seen.data as { counts: Record<string, number>; zoom_error?: string };
   assert.equal(zoom_error, undefined);
   assert.ok(readdirSync(join(out, "zoom")).some((file) => file.endsWith(".png")), "the cut-outs lie in the project");
